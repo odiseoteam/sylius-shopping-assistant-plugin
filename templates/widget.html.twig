@@ -1,0 +1,65 @@
+{# Widget del asistente de compras: lanzador flotante y panel. El principal (cliente o
+   invitado) viaja como valor del controller para que un login abra una sesión nueva. #}
+{% set principal = sylius.customer is not null ? 'customer-' ~ sylius.customer.id : 'guest' %}
+{% set showcase = showcase|default(null) %}
+<div class="agent-widget{{ showcase ? ' agent-widget--showcase' : '' }}"
+     data-controller="agent-chat"
+     {% if showcase %}data-agent-chat-showcase-value="{{ showcase|json_encode }}"{% endif %}
+     data-agent-chat-principal-value="{{ principal }}"
+     data-agent-chat-session-url-value="{{ path('odiseo_sylius_shopping_assistant_session_start') }}"
+     data-agent-chat-chat-url-value="{{ path('odiseo_sylius_shopping_assistant_chat') }}"
+     data-agent-chat-cart-add-url-value="{{ path('odiseo_sylius_shopping_assistant_cart_add') }}">
+
+    <button type="button" class="agent-widget__launcher" data-agent-chat-target="launcher"
+            data-action="agent-chat#toggle" aria-expanded="false" aria-controls="agent-chat-panel">
+        <svg class="agent-widget__launcher-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3c4.97 0 9 3.36 9 7.5S16.97 18 12 18c-.72 0-1.42-.07-2.09-.2L5.5 20l.62-3.36C4.2 15.3 3 13.02 3 10.5 3 6.36 7.03 3 12 3Z"/>
+            <path class="agent-widget__launcher-spark" d="M17.5 2.5l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z"/>
+        </svg>
+        <span>Asistente</span>
+    </button>
+
+    <section id="agent-chat-panel" class="agent-widget__panel" data-agent-chat-target="panel" hidden
+             role="dialog" aria-label="Asistente de compras">
+        <header class="agent-widget__head">
+            <div class="agent-widget__identity">
+                <span class="agent-widget__avatar" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M12 3c4.97 0 9 3.36 9 7.5S16.97 18 12 18c-.72 0-1.42-.07-2.09-.2L5.5 20l.62-3.36C4.2 15.3 3 13.02 3 10.5 3 6.36 7.03 3 12 3Z"/></svg>
+                </span>
+                <div>
+                    <strong class="agent-widget__title">Asistente de {{ sylius.channel.name }}</strong>
+                    <span class="agent-widget__status" data-agent-chat-target="status">En línea</span>
+                </div>
+            </div>
+            <button type="button" class="agent-widget__close" data-action="agent-chat#toggle" aria-label="Cerrar">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </header>
+
+        <div class="agent-widget__thread" data-agent-chat-target="thread" data-action="scroll->agent-chat#trackScroll" aria-live="polite">
+            <div class="agent-widget__welcome" data-agent-chat-target="welcome">
+                <p class="agent-widget__welcome-title">¿Qué estás buscando?</p>
+                <p>Contame para quién es el regalo, qué querés armar o sobre qué pedido tenés dudas.</p>
+            </div>
+        </div>
+
+        {# Chips de arranque: la tienda las escribe, el controller las reemplaza por las del turno. #}
+        <div class="agent-widget__chips" data-agent-chat-target="chips" data-action="click->agent-chat#pick">
+            <button type="button" class="agent-chip">Un regalo para un chico de 5 años</button>
+            <button type="button" class="agent-chip">Qué hay en liquidación</button>
+            <button type="button" class="agent-chip">Seguimiento de mi pedido</button>
+            <button type="button" class="agent-chip">Cuánto cuesta el envío</button>
+        </div>
+
+        <form class="agent-widget__composer" data-agent-chat-target="form" data-action="agent-chat#send">
+            <label class="visually-hidden" for="agent-chat-input">Tu mensaje</label>
+            <textarea id="agent-chat-input" rows="1" maxlength="1000" autocomplete="off"
+                      placeholder="Escribí tu consulta"
+                      data-agent-chat-target="input"
+                      data-action="keydown->agent-chat#keydown input->agent-chat#draft"></textarea>
+            <button type="submit" class="agent-widget__send" data-agent-chat-target="submit" aria-label="Enviar" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+            </button>
+        </form>
+    </section>
+</div>

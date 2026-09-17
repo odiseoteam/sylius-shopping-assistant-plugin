@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Odiseo\SyliusShoppingAssistantPlugin\Model;
+
+final readonly class SearchFilters
+{
+    /** @param array<string, string> $attributes */
+    public function __construct(
+        public ?string $category = null,
+        public ?float $minPrice = null,
+        public ?float $maxPrice = null,
+        public array $attributes = [],
+        public string $sort = 'relevance',
+    ) {
+    }
+
+    /** @param array<string, mixed> $input */
+    public static function fromToolInput(array $input): self
+    {
+        $attributes = [];
+        foreach (\is_array($input['attributes'] ?? null) ? $input['attributes'] : [] as $name => $value) {
+            if (\is_scalar($value) && '' !== trim((string) $value)) {
+                $attributes[(string) $name] = trim((string) $value);
+            }
+        }
+
+        $sort = (string) ($input['sort'] ?? 'relevance');
+
+        return new self(
+            category: isset($input['category']) && \is_scalar($input['category']) ? trim((string) $input['category']) : null,
+            minPrice: is_numeric($input['min_price'] ?? null) ? (float) $input['min_price'] : null,
+            maxPrice: is_numeric($input['max_price'] ?? null) ? (float) $input['max_price'] : null,
+            attributes: $attributes,
+            sort: \in_array($sort, ['relevance', 'price_asc', 'price_desc'], true) ? $sort : 'relevance',
+        );
+    }
+}

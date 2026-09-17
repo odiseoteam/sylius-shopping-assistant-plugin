@@ -1,0 +1,62 @@
+{
+    "name": "odiseoteam/sylius-shopping-assistant",
+    "description": "Shopping assistant for Sylius: a conversational assistant over the catalog, cart, orders and policies, built on odiseoteam/ai-agent-bundle.",
+    "type": "sylius-plugin",
+    "keywords": [
+        "sylius",
+        "sylius-plugin",
+        "ai",
+        "agent",
+        "shopping-assistant"
+    ],
+    "license": "MIT",
+    "require": {
+        "php": "^8.2",
+        "odiseoteam/ai-agent-bundle": "^0.1@dev",
+        "sylius/sylius": "^2.0"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.75",
+        "phpstan/phpstan": "^2.0",
+        "phpunit/phpunit": "^10.5"
+    },
+    "suggest": {},
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/odiseoteam/ai-agent-bundle"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "Odiseo\\SyliusShoppingAssistantPlugin\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Odiseo\\SyliusShoppingAssistantPlugin\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "php-http/discovery": false,
+            "symfony/flex": false,
+            "symfony/runtime": false,
+            "phpstan/extension-installer": false
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "phpstan": "phpstan analyse",
+        "cs": "php-cs-fixer fix --dry-run --diff",
+        "cs:fix": "php-cs-fixer fix"
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-master": "0.1-dev"
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

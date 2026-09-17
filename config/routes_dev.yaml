@@ -1,0 +1,5 @@
+# Solo en dev: la tienda lo importa bajo `when@dev`.
+odiseo_sylius_shopping_assistant_showcase:
+    path: /agent/showcase
+    controller: Odiseo\SyliusShoppingAssistantPlugin\Controller\ShowcaseController::show
+    methods: [GET]

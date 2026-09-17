@@ -1,0 +1,152 @@
+# Cableado del agente de compras. Las capabilities se registran solas (autoconfigure las
+# etiqueta `odiseo_ai_agent.capability`); los ports se atan acá a sus implementaciones Sylius.
+# Los parámetros `odiseo_sylius_shopping_assistant.*` los fija la extensión desde la config.
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        public: false
+        bind:
+            $timezone: '%odiseo_sylius_shopping_assistant.timezone%'
+
+    Odiseo\SyliusShoppingAssistantPlugin\:
+        resource: '../src/*'
+        exclude:
+            - '../src/Model'
+            - '../src/Port'
+            - '../src/DependencyInjection'
+            - '../src/OdiseoSyliusShoppingAssistantPlugin.php'
+
+    Odiseo\SyliusShoppingAssistantPlugin\Controller\:
+        resource: '../src/Controller'
+        tags: ['controller.service_arguments']
+
+    # Defaults neutros; la tienda los redefine.
+    Odiseo\SyliusShoppingAssistantPlugin\CommerceAgentConfig: ~
+
+    # -- Ports → Sylius --------------------------------------------------------------
+    # CatalogReader, PolicyReader, PostalCodeHint y TrackingUrlResolver los ata
+    # RegisterDefaultAdaptersPass: según lo instalado, o al default si la tienda no fijó un alias.
+
+    Odiseo\SyliusShoppingAssistantPlugin\Port\CartOperator: '@Odiseo\SyliusShoppingAssistantPlugin\Sylius\SyliusCartOperator'
+    Odiseo\SyliusShoppingAssistantPlugin\Port\OrderReader: '@Odiseo\SyliusShoppingAssistantPlugin\Sylius\SyliusOrderReader'
+    Odiseo\SyliusShoppingAssistantPlugin\Port\FulfillmentReader: '@Odiseo\SyliusShoppingAssistantPlugin\Sylius\SyliusFulfillmentReader'
+    Odiseo\SyliusShoppingAssistantPlugin\Port\ShopperContext: '@Odiseo\SyliusShoppingAssistantPlugin\Sylius\SyliusShopperContext'
+
+    Odiseo\SyliusShoppingAssistantPlugin\Sylius\ProductMapper:
+        arguments:
+            $channelContext: '@sylius.context.channel'
+            $localeContext: '@sylius.context.locale'
+            $prices: '@sylius.calculator.product_variant_price'
+            $availability: '@sylius.checker.inventory.availability'
+            $images: '@liip_imagine.cache.manager'
+
+    Odiseo\SyliusShoppingAssistantPlugin\Sylius\ProductLookup:
+        arguments:
+            $products: '@sylius.repository.product'
+            $variants: '@sylius.repository.product_variant'
+
+    Odiseo\SyliusShoppingAssistantPlugin\Sylius\DoctrineCatalogReader:
+        arguments:
+            $channelContext: '@sylius.context.channel'
+
+    Odiseo\SyliusShoppingAssistantPlugin\Sylius\SyliusCartOperator:
+        arguments:
+            $cartContext: '@sylius.context.cart'
+            $cartStorage: '@sylius_shop.storage.cart_session'
+            $products: '@sylius.repository.product'
+            $variants: '@sylius.repository.product_variant'
+            $cartItemFactory: '@sylius.factory.order_item'
+            $quantityModifier: '@sylius.modifier.order_item_quantity'
+            $orderModifier: '@sylius.modifier.order'
+            $orderProcessor: '@sylius.order_processing.order_processor'
+            $availability: '@sylius.checker.inventory.availability'
+            $checkoutRoute: 'sylius_shop_checkout_start'
+
+    Odiseo\SyliusShoppingAssistantPlugin\Sylius\SyliusOrderReader:
+        arguments:
+            $orders: '@sylius.repository.order'
+            $customerContext: '@sylius.context.customer'
+
+    Odiseo\SyliusShoppingAssistantPlugin\Policy\MarkdownPolicyReader:
+        arguments:
+            $directory: '%odiseo_sylius_shopping_assistant.policies_dir%'
+
+    Odiseo\SyliusShoppingAssistantPlugin\Sylius\SyliusFulfillmentReader:
+        arguments:
+            $shippingMethods: '@sylius.repository.shipping_method'
+            $methodsResolver: '@sylius.resolver.shipping_methods'
+            $calculator: '@sylius.calculator.shipping'
+            $countries: '@sylius.repository.country'
+            $channelContext: '@sylius.context.channel'
+            $localeContext: '@sylius.context.locale'
+            $cartContext: '@sylius.context.cart'
+
+    Odiseo\SyliusShoppingAssistantPlugin\Sylius\CartPostalCodeHint:
+        arguments:
+            $cartContext: '@sylius.context.cart'
+
+    Odiseo\SyliusShoppingAssistantPlugin\Sylius\SyliusShopperContext:
+        arguments:
+            $customerContext: '@sylius.context.customer'
+
+    # -- Shells ------------------------------------------------------------------------
+
+    Odiseo\SyliusShoppingAssistantPlugin\Controller\SessionController:
+        arguments:
+            $limiter: '@limiter.agent_session_start'
+        tags: ['controller.service_arguments']
+
+    Odiseo\SyliusShoppingAssistantPlugin\Controller\ChatController:
+        arguments:
+            $perIp: '@limiter.agent_chat_turn'
+            $perSession: '@limiter.agent_chat_turn_per_session'
+        tags: ['controller.service_arguments']
+
+    Odiseo\SyliusShoppingAssistantPlugin\Controller\CartController:
+        arguments:
+            $limiter: '@limiter.agent_cart_action'
+        tags: ['controller.service_arguments']
+
+    Odiseo\SyliusShoppingAssistantPlugin\Showcase\ShowcaseBuilder:
+        arguments:
+            $fixturePath: '%odiseo_sylius_shopping_assistant.showcase_fixture%'
+
+    Odiseo\SyliusShoppingAssistantPlugin\Controller\ShowcaseController:
+        arguments:
+            $template: '%odiseo_sylius_shopping_assistant.showcase_template%'
+        tags: ['controller.service_arguments']
+
+    Odiseo\SyliusShoppingAssistantPlugin\Command\ChatCommand:
+        arguments:
+            $shopHost: '%env(default:odiseo_sylius_shopping_assistant.console_host:ROUTER_REQUEST_CONTEXT_HOST)%'
+
+    # -- Core: lo que la tienda le fija al bundle ------------------------------------
+
+    Odiseo\AiAgentBundle\Agent\ContextProvider: '@Odiseo\SyliusShoppingAssistantPlugin\Prompt\ShopContextProvider'
+
+    Odiseo\AiAgentBundle\Execution\ExecutorWording:
+        arguments:
+            $displayedText: 'Displayed to the customer.'
+            $unavailableText: '{name} is temporarily unavailable. Work with what you already have or let the customer know.'
+            $tooManyComponentsText: 'This turn has already presented {count} components; say the rest in text or end the turn.'
+            $statusReader: 'the customer'
+
+    Odiseo\AiAgentBundle\Eval\EvalRunner:
+        arguments:
+            $timezone: '%odiseo_sylius_shopping_assistant.timezone%'
+
+# Los lectores por defecto no tienen referencias cuando el adaptador opcional está instalado;
+# la suite de integración los prueba igual, así que en test quedan alcanzables.
+when@test:
+    services:
+        _defaults:
+            autowire: true
+            public: true
+
+        Odiseo\SyliusShoppingAssistantPlugin\Sylius\DoctrineCatalogReader:
+            arguments:
+                $channelContext: '@sylius.context.channel'
+        Odiseo\SyliusShoppingAssistantPlugin\Policy\MarkdownPolicyReader:
+            arguments:
+                $directory: '%odiseo_sylius_shopping_assistant.policies_dir%'

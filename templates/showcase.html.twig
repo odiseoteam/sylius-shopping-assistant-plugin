@@ -1,0 +1,19 @@
+{# Muestra de los componentes del asistente sobre productos reales, sin modelo. Solo en dev.
+   Sin el layout de la tienda: solo sus hojas y scripts, por los mismos hooks que usa el shop. #}
+<!DOCTYPE html>
+<html lang="{{ app.request.locale|split('_')[0] }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Showcase del asistente · {{ sylius.channel.name }}</title>
+    {% hook 'sylius_shop.base#stylesheets' %}
+</head>
+<body class="agent-showcase">
+    <main class="agent-showcase__page">
+        <p class="agent-showcase__kicker">{{ sylius.channel.name }} · showcase de componentes (datos de muestra)</p>
+        {% include '@OdiseoSyliusShoppingAssistantPlugin/widget.html.twig' with { showcase: showcase } %}
+    </main>
+    {% hook 'sylius_shop.base#javascripts' %}
+</body>
+</html>

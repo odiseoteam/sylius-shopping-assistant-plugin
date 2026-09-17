@@ -1,0 +1,109 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Odiseo\SyliusShoppingAssistantPlugin\Showcase;
+
+use Odiseo\AiAgentBundle\Capability\CapabilityRegistry;
+use Odiseo\AiAgentBundle\Capability\Limits;
+use Odiseo\AiAgentBundle\Capability\ToolContext;
+use Odiseo\AiAgentBundle\Fencing\Fence;
+use Odiseo\AiAgentBundle\Presentation\PresentationRunner;
+use Odiseo\AiAgentBundle\Session\SeenRecord;
+use Odiseo\AiAgentBundle\Session\SessionContext;
+use Odiseo\AiAgentBundle\Session\TurnState;
+use Odiseo\AiAgentBundle\Streaming\EventType;
+use Odiseo\SyliusShoppingAssistantPlugin\Capability\Provenance;
+use Odiseo\SyliusShoppingAssistantPlugin\Port\CartOperator;
+use Odiseo\SyliusShoppingAssistantPlugin\Port\CatalogReader;
+
+/**
+ * Arma las cards de la página de muestra con el mismo camino que un turno real: los
+ * productos del fixture se leen del catálogo y entran a la proveniencia, y cada componente
+ * pasa por su validación y enriquecimiento. Lo que no sale de una tool (el checkout, que
+ * lee el carrito de quien mira) viene ya armado en el fixture. El fixture es de cada tienda
+ * (ids de su catálogo): sin uno configurado no hay muestra.
+ */
+final class ShowcaseBuilder
+{
+    public function __construct(
+        private readonly CapabilityRegistry $capabilities,
+        private readonly CatalogReader $catalog,
+        private readonly CartOperator $cart,
+        private readonly Fence $fence,
+        private readonly Limits $limits,
+        private readonly string $timezone,
+        private readonly string $fixturePath,
+    ) {
+    }
+
+    public function isConfigured(): bool
+    {
+        return '' !== $this->fixturePath && is_file($this->fixturePath);
+    }
+
+    /** @return array{cards: list<array{label: string, component: string, payload: array<string, mixed>}>, suggestions: list<string>} */
+    public function build(): array
+    {
+        /** @var array{products: list<string>, orders: list<array<string, mixed>>, cards: list<array<string, mixed>>, suggestions: list<string>} $fixture */
+        $fixture = json_decode((string) file_get_contents($this->fixturePath), true, 512, \JSON_THROW_ON_ERROR);
+
+        $state = new TurnState();
+        $this->seed($state, $fixture['products'], $fixture['orders']);
+        $session = new SessionContext('showcase', 'guest-showcase', $this->timezone);
+        $tools = new ToolContext($session, $state, $this->fence, $this->limits);
+        $components = $this->capabilities->components();
+
+        $cards = [];
+        foreach ($fixture['cards'] as $card) {
+            $label = (string) $card['label'];
+            if (isset($card['payload'])) {
+                /** @var array<string, mixed> $payload */
+                $payload = $card['payload'];
+                if ('checkout' === $card['component']) {
+                    $payload['checkout_url'] = $this->cart->checkoutUrl();
+                }
+                $cards[] = ['label' => $label, 'component' => (string) $card['component'], 'payload' => $payload];
+
+                continue;
+            }
+
+            $tool = (string) $card['tool'];
+            $component = $components[$tool] ?? throw new \RuntimeException(\sprintf('%s is not a presentation tool', $tool));
+            /** @var array<string, mixed> $input */
+            $input = $card['input'];
+            $outcome = PresentationRunner::run($component, $input, $tools, '');
+            $ui = null;
+            foreach ($outcome->events as $event) {
+                if (EventType::Ui === $event->type) {
+                    $ui = $event;
+                }
+            }
+            if (null === $ui) {
+                throw new \RuntimeException(\sprintf('%s produced no card: %s', $tool, $outcome->resultText));
+            }
+
+            /** @var array{component: string, payload: array<string, mixed>} $data */
+            $data = $ui->data;
+            $cards[] = ['label' => $label, 'component' => $data['component'], 'payload' => $data['payload']];
+        }
+
+        return ['cards' => $cards, 'suggestions' => $fixture['suggestions']];
+    }
+
+    /**
+     * @param list<string>               $productIds
+     * @param list<array<string, mixed>> $orders
+     */
+    private function seed(TurnState $state, array $productIds, array $orders): void
+    {
+        foreach ($productIds as $productId) {
+            $details = $this->catalog->details($productId)
+                ?? throw new \RuntimeException(\sprintf('product %s is not in the catalog; update the fixture', $productId));
+            Provenance::remember($state, $details->product, ...$details->variants);
+        }
+        foreach ($orders as $order) {
+            $state->remember(new SeenRecord((string) $order['order_id'], Provenance::KIND_ORDER, $order));
+        }
+    }
+}
