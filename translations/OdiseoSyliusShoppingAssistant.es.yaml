@@ -1,0 +1,87 @@
+# Los mismos textos en español rioplatense, que es como estaban escritos a mano antes de que
+# el copy saliera del código. Ver OdiseoSyliusShoppingAssistant.en.yaml para qué es cada grupo.
+
+widget:
+    launcher: 'Asistente'
+    dialog_label: 'Asistente de compras'
+    title: 'Asistente de %channel%'
+    close: 'Cerrar'
+    welcome:
+        title: '¿Qué estás buscando?'
+        body: 'Contame para quién es el regalo, qué querés armar o sobre qué pedido tenés dudas.'
+    chips:
+        first: 'Un regalo para un chico de 5 años'
+        second: 'Qué hay en liquidación'
+        third: 'Seguimiento de mi pedido'
+        fourth: 'Cuánto cuesta el envío'
+    input:
+        label: 'Tu mensaje'
+        placeholder: 'Escribí tu consulta'
+        placeholder_busy: 'Pensando…'
+    send: 'Enviar'
+    status:
+        online: 'En línea'
+        typing: 'Escribiendo…'
+        thinking: 'Pensando'
+
+card:
+    pros: 'Pros'
+    cons: 'Contras'
+    recommended: 'Recomendado'
+    out_of_stock: 'Sin stock'
+    add: 'Agregar'
+    adding: 'Agregando…'
+    added: 'Agregado'
+    add_failed: 'No se agregó'
+    choose_options: 'Elegir opciones'
+    cart_title: 'Tu carrito'
+    total: 'Total'
+    checkout: 'Ir al checkout'
+    track_shipment: 'Seguir el envío'
+    retry: 'Reintentar'
+    price_from: 'desde'
+    best_for: 'Ideal para'
+    sources: 'Fuentes'
+    order:
+        payment: 'Pago'
+        shipping: 'Envío'
+        eta: 'Llega'
+        number: 'Pedido #'
+
+tool:
+    search_products: 'Buscando en el catálogo…'
+    get_product_details: 'Leyendo la ficha…'
+    search_policies: 'Revisando las políticas…'
+    get_orders: 'Buscando tus pedidos…'
+    get_order_status: 'Buscando tu pedido…'
+    get_fulfillment_options: 'Consultando envíos y retiro…'
+    get_cart: 'Revisando el carrito…'
+    add_to_cart: 'Actualizando el carrito…'
+    update_cart_item: 'Actualizando el carrito…'
+    remove_from_cart: 'Actualizando el carrito…'
+    checkout: 'Preparando el resumen…'
+    recall_memories: 'Recordando lo que me contaste…'
+    save_memory: 'Anotando para la próxima…'
+    load_skill: 'Cargando…'
+    presenting: 'Armando la respuesta…'
+
+error:
+    js:
+        connection_lost: 'Se cortó la conexión. Probá de nuevo.'
+        unavailable: 'El asistente no está disponible en este momento.'
+        session_expired: 'La conversación venció. Escribile al asistente de nuevo.'
+        add_refused: 'No se pudo agregar. Pedíselo al asistente.'
+
+    http:
+        too_many_sessions: 'Demasiadas sesiones desde esta conexión. Probá más tarde.'
+        too_many_messages: 'Demasiados mensajes en poco tiempo. Probá en un rato.'
+        too_many_cart_changes: 'Demasiados cambios en poco tiempo. Probá en un rato.'
+        empty_message: 'El mensaje está vacío.'
+        missing_product: 'Falta el producto.'
+        out_of_stock: 'No hay stock suficiente de ese producto.'
+        add_failed: 'No pudimos agregarlo. Probá de nuevo en un momento.'
+        add_refused: 'No se pudo agregar. Pedíselo al asistente.'
+        not_in_conversation: 'Ese producto no salió en esta conversación.'
+        choose_options: 'Elegí las opciones con el asistente antes de agregarlo.'
+        not_configured: 'El asistente no está configurado en este entorno. Escribinos y te respondemos igual.'
+        turn_failed: 'Se nos complicó algo de este lado. Probá de nuevo en un momento.'

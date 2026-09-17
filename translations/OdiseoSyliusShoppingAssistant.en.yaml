@@ -1,0 +1,96 @@
+# Every string the shopper can see, in English.
+#
+# The widget template renders the `widget.*`, `card.*`, `tool.*` and `error.js.*` groups into a
+# JSON dictionary and hands it to the Stimulus controller, so the browser never needs a
+# translation runtime. The `error.http.*` group is used by the controllers for JSON responses.
+#
+# A store overrides any of these the usual Symfony way, by dropping a file of the same name in
+# its own translations/ directory — no template override needed.
+
+widget:
+    launcher: 'Ask the assistant'
+    dialog_label: 'Shopping assistant'
+    title: '%channel% assistant'
+    close: 'Close'
+    welcome:
+        title: 'What are you looking for?'
+        body: 'Tell me who it is for, what you are putting together, or which order you have a question about.'
+    chips:
+        first: 'What do you have in navy?'
+        second: 'What is on sale?'
+        third: 'Track my order'
+        fourth: 'How much is shipping?'
+    input:
+        label: 'Your message'
+        placeholder: 'Type your question'
+        placeholder_busy: 'Thinking…'
+    send: 'Send'
+    status:
+        online: 'Online'
+        typing: 'Typing…'
+        thinking: 'Thinking'
+
+card:
+    pros: 'Pros'
+    cons: 'Cons'
+    recommended: 'Recommended'
+    out_of_stock: 'Out of stock'
+    add: 'Add'
+    adding: 'Adding…'
+    added: 'Added'
+    add_failed: 'Not added'
+    choose_options: 'Choose options'
+    cart_title: 'Your cart'
+    total: 'Total'
+    checkout: 'Go to checkout'
+    track_shipment: 'Track the shipment'
+    retry: 'Try again'
+    price_from: 'from'
+    best_for: 'Best for'
+    sources: 'Sources'
+    order:
+        payment: 'Payment'
+        shipping: 'Shipping'
+        eta: 'Arrives'
+        number: 'Order'
+
+# Status line shown while each tool runs, when the model sent no label of its own.
+tool:
+    search_products: 'Searching the catalog…'
+    get_product_details: 'Reading the product page…'
+    search_policies: 'Checking the policies…'
+    get_orders: 'Looking up your orders…'
+    get_order_status: 'Looking up your order…'
+    get_fulfillment_options: 'Checking delivery and pickup…'
+    get_cart: 'Checking the cart…'
+    add_to_cart: 'Updating the cart…'
+    update_cart_item: 'Updating the cart…'
+    remove_from_cart: 'Updating the cart…'
+    checkout: 'Preparing the summary…'
+    recall_memories: 'Remembering what you told me…'
+    save_memory: 'Noting that for next time…'
+    load_skill: 'Loading…'
+    presenting: 'Putting the answer together…'
+
+error:
+    # Raised in the browser, by the widget itself.
+    js:
+        connection_lost: 'The connection dropped. Please try again.'
+        unavailable: 'The assistant is unavailable right now.'
+        session_expired: 'The conversation expired. Write to the assistant again.'
+        add_refused: 'That could not be added. Ask the assistant for it.'
+
+    # Returned by the controllers as JSON, or streamed as an SSE error event.
+    http:
+        too_many_sessions: 'Too many sessions from this connection. Please try later.'
+        too_many_messages: 'Too many messages in a short time. Please try again shortly.'
+        too_many_cart_changes: 'Too many cart changes in a short time. Please try again shortly.'
+        empty_message: 'The message is empty.'
+        missing_product: 'The product is missing.'
+        out_of_stock: 'There is not enough stock of that product.'
+        add_failed: 'We could not add it. Please try again in a moment.'
+        add_refused: 'That could not be added. Ask the assistant for it.'
+        not_in_conversation: 'That product did not come up in this conversation.'
+        choose_options: 'Choose the options with the assistant before adding it.'
+        not_configured: 'The assistant is not configured in this environment. Write to us and we will reply anyway.'
+        turn_failed: 'Something went wrong on our side. Please try again in a moment.'
