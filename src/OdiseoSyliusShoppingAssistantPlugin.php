@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Odiseo\SyliusShoppingAssistantPlugin;
 
 use Odiseo\SyliusShoppingAssistantPlugin\DependencyInjection\Compiler\RegisterDefaultAdaptersPass;
+use Odiseo\SyliusShoppingAssistantPlugin\DependencyInjection\Compiler\RemoveDocblockTypeExtractorPass;
 use Sylius\Bundle\CoreBundle\Application\SyliusPluginTrait;
+use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpKernel\Bundle\Bundle;
 
@@ -23,5 +25,8 @@ final class OdiseoSyliusShoppingAssistantPlugin extends Bundle
         parent::build($container);
 
         $container->addCompilerPass(new RegisterDefaultAdaptersPass());
+        // Prioridad baja para correr después de que los demás bundles armen la cadena de
+        // extractores de property_info.
+        $container->addCompilerPass(new RemoveDocblockTypeExtractorPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, -1000);
     }
 }

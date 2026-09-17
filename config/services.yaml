@@ -15,6 +15,7 @@ services:
             - '../src/Model'
             - '../src/Port'
             - '../src/DependencyInjection'
+            - '../src/PropertyInfo'
             - '../src/OdiseoSyliusShoppingAssistantPlugin.php'
 
     Odiseo\SyliusShoppingAssistantPlugin\Controller\:
