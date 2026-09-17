@@ -12,6 +12,7 @@ use Odiseo\AiAgentBundle\Capability\ToolSpec;
 use Odiseo\AiAgentBundle\Presentation\EnrichmentContext;
 use Odiseo\AiAgentBundle\Presentation\PresentationComponent;
 use Odiseo\AiAgentBundle\Streaming\ToolOutcome;
+use Odiseo\SyliusShoppingAssistantPlugin\Model\Product;
 
 /**
  * Las cards de productos: una selección, una comparación, un plan por pasos y una guía. El
@@ -177,10 +178,10 @@ final class PresentationCapability implements Capability
     public function components(): array
     {
         return [
-            new PresentationComponent(self::PRODUCTS, 'products', $this->validateProducts(...), $this->enrichProducts(...)),
-            new PresentationComponent(self::COMPARISON, 'comparison', $this->validateComparison(...), $this->enrichComparison(...)),
-            new PresentationComponent(self::PLAN, 'plan', $this->validatePlan(...), $this->enrichPlan(...)),
-            new PresentationComponent(self::GUIDE, 'guide', $this->validateGuide(...), $this->enrichGuide(...)),
+            new PresentationComponent(self::PRODUCTS, 'products', $this->validateProducts(...), $this->enrichProducts(...), $this->partialProducts(...)),
+            new PresentationComponent(self::COMPARISON, 'comparison', $this->validateComparison(...), $this->enrichComparison(...), $this->partialComparison(...)),
+            new PresentationComponent(self::PLAN, 'plan', $this->validatePlan(...), $this->enrichPlan(...), $this->partialPlan(...)),
+            new PresentationComponent(self::GUIDE, 'guide', $this->validateGuide(...), $this->enrichGuide(...), $this->partialGuide(...)),
         ];
     }
 
@@ -224,6 +225,33 @@ final class PresentationCapability implements Capability
             'title' => $payload['title'],
             'layout' => $payload['layout'],
             'picks' => PayloadGuard::requireAny($picks, 'shortlist'),
+        ], static fn (mixed $v): bool => null !== $v);
+    }
+
+    // Frames parciales: misma forma que la card final con lo que ya está escrito. Sólo entran
+    // los ids que la sesión vio; un id desconocido o a medio escribir se saltea sin nota, y
+    // nada se rechaza: si al final no queda nada, lo dice la validación de la llamada completa.
+
+    /**
+     * @param array<string, mixed> $input
+     *
+     * @return array<string, mixed>
+     */
+    private function partialProducts(array $input, EnrichmentContext $context): array
+    {
+        $picks = [];
+        foreach (self::partialRows($input['picks'] ?? null) as $pick) {
+            $product = self::seen($context, $pick['product_id'] ?? null);
+            if (null !== $product) {
+                $picks[] = PayloadGuard::card($product) + ['reason' => PayloadGuard::optionalText($pick['reason'] ?? null, 140)];
+            }
+        }
+        $layout = $input['layout'] ?? 'carousel';
+
+        return array_filter([
+            'title' => PayloadGuard::optionalText($input['title'] ?? null, 80),
+            'layout' => \in_array($layout, ['carousel', 'grid', 'list'], true) ? $layout : 'carousel',
+            'picks' => $picks,
         ], static fn (mixed $v): bool => null !== $v);
     }
 
@@ -293,6 +321,39 @@ final class PresentationCapability implements Capability
      *
      * @return array<string, mixed>
      */
+    private function partialComparison(array $input, EnrichmentContext $context): array
+    {
+        $entries = [];
+        foreach (self::partialRows($input['entries'] ?? null) as $entry) {
+            $product = self::seen($context, $entry['product_id'] ?? null);
+            if (null !== $product) {
+                $entries[] = PayloadGuard::card($product) + [
+                    'pros' => PayloadGuard::textList($entry['pros'] ?? null, 4, 120),
+                    'cons' => PayloadGuard::textList($entry['cons'] ?? null, 3, 120),
+                    'best_for' => PayloadGuard::optionalText($entry['best_for'] ?? null, 80),
+                ];
+            }
+        }
+        $prices = array_map(static fn (array $e): float => (float) $e['price'], $entries);
+        $cheapest = [] === $prices ? 0.0 : min($prices);
+        foreach ($entries as &$entry) {
+            $entry['price_delta'] = round((float) $entry['price'] - $cheapest, 2);
+        }
+        unset($entry);
+        $dimensions = PayloadGuard::textList($input['dimensions'] ?? null, 6, 60);
+
+        return array_filter([
+            'title' => PayloadGuard::optionalText($input['title'] ?? null, 80),
+            'dimensions' => [] !== $dimensions ? $dimensions : null,
+            'entries' => $entries,
+        ], static fn (mixed $v): bool => null !== $v);
+    }
+
+    /**
+     * @param array<string, mixed> $input
+     *
+     * @return array<string, mixed>
+     */
     private function validatePlan(array $input): array
     {
         $steps = [];
@@ -346,6 +407,40 @@ final class PresentationCapability implements Capability
      *
      * @return array<string, mixed>
      */
+    private function partialPlan(array $input, EnrichmentContext $context): array
+    {
+        $steps = [];
+        foreach (self::partialRows($input['steps'] ?? null) as $step) {
+            $label = PayloadGuard::optionalText($step['label'] ?? null, 120);
+            if (null === $label) {
+                continue;
+            }
+            $products = [];
+            foreach (PayloadGuard::textList($step['product_ids'] ?? null, 8, 64) as $id) {
+                $product = self::seen($context, $id);
+                if (null !== $product) {
+                    $products[] = PayloadGuard::card($product);
+                }
+            }
+            $steps[] = array_filter([
+                'label' => $label,
+                'detail' => PayloadGuard::optionalText($step['detail'] ?? null, 240),
+                'products' => $products,
+            ], static fn (mixed $v): bool => null !== $v);
+        }
+
+        return array_filter([
+            'title' => PayloadGuard::optionalText($input['title'] ?? null, 80),
+            'intro' => PayloadGuard::optionalText($input['intro'] ?? null, 240),
+            'steps' => $steps,
+        ], static fn (mixed $v): bool => null !== $v);
+    }
+
+    /**
+     * @param array<string, mixed> $input
+     *
+     * @return array<string, mixed>
+     */
     private function validateGuide(array $input): array
     {
         $sections = [];
@@ -385,5 +480,53 @@ final class PresentationCapability implements Capability
             'related_products' => [] !== $related ? $related : null,
             'sources' => [] !== $payload['sources'] ? $payload['sources'] : null,
         ], static fn (mixed $v): bool => null !== $v);
+    }
+
+    /**
+     * @param array<string, mixed> $input
+     *
+     * @return array<string, mixed>|null
+     */
+    private function partialGuide(array $input, EnrichmentContext $context): ?array
+    {
+        $sections = [];
+        foreach (self::partialRows($input['sections'] ?? null) as $section) {
+            $heading = PayloadGuard::optionalText($section['heading'] ?? null, 80);
+            $body = PayloadGuard::optionalText($section['body'] ?? null, 600);
+            if (null !== $heading && null !== $body) {
+                $sections[] = ['heading' => $heading, 'body' => $body];
+            }
+        }
+        $related = [];
+        foreach (PayloadGuard::textList($input['related_product_ids'] ?? null, 8, 64) as $id) {
+            $product = self::seen($context, $id);
+            if (null !== $product) {
+                $related[] = PayloadGuard::card($product);
+            }
+        }
+        $title = PayloadGuard::optionalText($input['title'] ?? null, 80);
+        if (null === $title && [] === $sections) {
+            return null;
+        }
+
+        return array_filter([
+            'title' => $title,
+            'sections' => $sections,
+            'related_products' => [] !== $related ? $related : null,
+        ], static fn (mixed $v): bool => null !== $v);
+    }
+
+    /** @return list<array<string, mixed>> */
+    private static function partialRows(mixed $value): array
+    {
+        return \is_array($value) ? array_values(array_filter($value, 'is_array')) : [];
+    }
+
+    /** El producto visto en la sesión detrás de un id, sin nota cuando no está. */
+    private static function seen(EnrichmentContext $context, mixed $rawId): ?Product
+    {
+        $id = \is_scalar($rawId) ? trim((string) $rawId) : '';
+
+        return '' === $id ? null : Provenance::product($context->tools->state, $id);
     }
 }

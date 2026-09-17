@@ -238,7 +238,7 @@ export default class extends Controller {
         if (data.key === 'cart') this.cartChanged(data.value);
         break;
       case 'ui_partial':
-        this.renderComponent(data.component, data.payload, data.stream_id);
+        this.renderComponent(data.component, data.payload, data.stream_id, true);
         break;
       case 'ui':
         this.renderComponent(data.component, data.payload, data.stream_id ?? null);
@@ -344,6 +344,12 @@ export default class extends Controller {
     if (!this.turn) return;
     this.turn.activity.remove();
     for (const skeleton of this.turn.pending.values()) skeleton.remove();
+    // Una card que quedó en parcial nunca recibió su ui: la llamada terminó rechazada.
+    for (const node of this.turn.streams.values()) {
+      if (node.dataset.partial === undefined) continue;
+      this.turn.record.segments = this.turn.record.segments.filter((segment) => segment !== node.record);
+      node.remove();
+    }
     clearTimeout(this.turn.messageTimer);
     this.turn = null;
     this.setStatus('En línea');
@@ -487,7 +493,7 @@ export default class extends Controller {
 
   // -- cards -------------------------------------------------------------------
 
-  renderComponent(component, payload, streamId) {
+  renderComponent(component, payload, streamId, partial = false) {
     if (component === 'suggestions') {
       this.renderChips(payload.suggestions ?? []);
       if (this.turn) this.turn.record.chips = payload.suggestions ?? [];
@@ -495,9 +501,18 @@ export default class extends Controller {
     }
     if (!this.turn) this.openTurn();
 
-    const node = this.card(component, payload);
+    const node = this.card(component, payload, partial);
     node.dataset.component = component;
     const existing = (streamId && this.turn.streams.get(streamId)) || this.turn.pending.get(component) || null;
+
+    // Un frame parcial que reemplaza a otro no vuelve a animar la card entera: sólo entran
+    // con reveal los productos que no estaban en el frame anterior.
+    if (partial) node.dataset.partial = '';
+    if (existing?.dataset.partial !== undefined) {
+      node.classList.remove('agent-reveal');
+      const shown = existing.querySelectorAll('.agent-product').length;
+      node.querySelectorAll('.agent-product').forEach((product, index) => { if (index >= shown) product.classList.add('agent-reveal'); });
+    }
 
     // Un parcial reemplazado conserva su registro; un skeleton no tiene ninguno.
     const record = existing?.record ?? { type: 'ui' };
@@ -520,14 +535,16 @@ export default class extends Controller {
     this.scroll();
   }
 
-  card(component, payload) {
+  // Un frame parcial lleva al final un esqueleto: el producto, la columna, el paso o la
+  // sección que el modelo está escribiendo en ese momento.
+  card(component, payload, partial = false) {
     const node = this.element('section', undefined, `agent-card agent-card--${component} agent-reveal`);
 
     const render = {
-      products: () => this.renderProducts(node, payload),
-      comparison: () => this.renderComparison(node, payload),
-      plan: () => this.renderPlan(node, payload),
-      guide: () => this.renderGuide(node, payload),
+      products: () => this.renderProducts(node, payload, partial),
+      comparison: () => this.renderComparison(node, payload, partial),
+      plan: () => this.renderPlan(node, payload, partial),
+      guide: () => this.renderGuide(node, payload, partial),
       order_status: () => this.renderOrderStatus(node, payload),
       checkout: () => this.renderCheckout(node, payload),
     }[component];
@@ -541,14 +558,30 @@ export default class extends Controller {
     return node;
   }
 
-  renderProducts(node, payload) {
+  renderProducts(node, payload, partial = false) {
     if (payload.title) node.append(this.element('h3', payload.title, 'agent-card__title'));
 
-    const list = this.element('div', undefined, `agent-products agent-products--${payload.layout ?? 'carousel'}`);
+    const layout = payload.layout ?? 'carousel';
+    const list = this.element('div', undefined, `agent-products agent-products--${layout}`);
     for (const pick of payload.picks ?? []) {
       list.append(this.productCard(pick, pick.reason));
     }
+    if (partial) list.append(this.skeletonTile(layout));
     node.append(list);
+  }
+
+  skeletonTile(layout = 'carousel') {
+    return this.element('div', undefined, `agent-skeleton agent-skeleton--tile${layout === 'list' ? ' agent-skeleton--row' : ''}`);
+  }
+
+  skeletonLines(widths) {
+    const block = this.element('div', undefined, 'agent-skeleton__lines');
+    for (const width of widths) {
+      const line = this.element('div', undefined, 'agent-skeleton agent-skeleton--line');
+      line.style.width = width;
+      block.append(line);
+    }
+    return block;
   }
 
   productCard(product, note) {
@@ -612,7 +645,7 @@ export default class extends Controller {
     return wrapper;
   }
 
-  renderComparison(node, payload) {
+  renderComparison(node, payload, partial = false) {
     if (payload.title) node.append(this.element('h3', payload.title, 'agent-card__title'));
 
     const grid = this.element('div', undefined, 'agent-comparison');
@@ -633,11 +666,12 @@ export default class extends Controller {
       }
       grid.append(column);
     }
+    if (partial) grid.append(this.skeletonTile());
     node.append(grid);
   }
 
-  renderPlan(node, payload) {
-    node.append(this.element('h3', payload.title, 'agent-card__title'));
+  renderPlan(node, payload, partial = false) {
+    if (payload.title) node.append(this.element('h3', payload.title, 'agent-card__title'));
     if (payload.intro) node.append(this.element('p', payload.intro, 'agent-card__intro'));
 
     const steps = this.element('ol', undefined, 'agent-plan');
@@ -652,15 +686,21 @@ export default class extends Controller {
       }
       steps.append(item);
     }
+    if (partial) {
+      const item = document.createElement('li');
+      item.append(this.skeletonLines(['40%', '70%']));
+      steps.append(item);
+    }
     node.append(steps);
   }
 
-  renderGuide(node, payload) {
-    node.append(this.element('h3', payload.title, 'agent-card__title'));
+  renderGuide(node, payload, partial = false) {
+    if (payload.title) node.append(this.element('h3', payload.title, 'agent-card__title'));
     for (const section of payload.sections ?? []) {
       node.append(this.element('h4', section.heading));
       node.append(this.element('p', section.body));
     }
+    if (partial) node.append(this.skeletonLines(['35%', '90%', '75%']));
     if ((payload.related_products ?? []).length > 0) {
       const list = this.element('div', undefined, 'agent-products agent-products--carousel');
       for (const product of payload.related_products) list.append(this.productCard(product));
