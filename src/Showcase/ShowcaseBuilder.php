@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusShoppingAssistantPlugin\Showcase;
 
-use Odiseo\AiAgentBundle\Capability\CapabilityRegistry;
-use Odiseo\AiAgentBundle\Capability\Limits;
-use Odiseo\AiAgentBundle\Capability\ToolContext;
-use Odiseo\AiAgentBundle\Fencing\Fence;
-use Odiseo\AiAgentBundle\Presentation\PresentationRunner;
-use Odiseo\AiAgentBundle\Session\SeenRecord;
-use Odiseo\AiAgentBundle\Session\SessionContext;
-use Odiseo\AiAgentBundle\Session\TurnState;
-use Odiseo\AiAgentBundle\Streaming\EventType;
+use Odiseo\AiConversationalAgentBundle\Capability\CapabilityRegistry;
+use Odiseo\AiConversationalAgentBundle\Capability\Limits;
+use Odiseo\AiConversationalAgentBundle\Capability\ToolContext;
+use Odiseo\AiConversationalAgentBundle\Fencing\Fence;
+use Odiseo\AiConversationalAgentBundle\Presentation\PresentationRunner;
+use Odiseo\AiConversationalAgentBundle\Session\SeenRecord;
+use Odiseo\AiConversationalAgentBundle\Session\SessionContext;
+use Odiseo\AiConversationalAgentBundle\Session\TurnState;
+use Odiseo\AiConversationalAgentBundle\Streaming\EventType;
 use Odiseo\SyliusShoppingAssistantPlugin\Capability\Provenance;
 use Odiseo\SyliusShoppingAssistantPlugin\Port\CartOperator;
 use Odiseo\SyliusShoppingAssistantPlugin\Port\CatalogReader;

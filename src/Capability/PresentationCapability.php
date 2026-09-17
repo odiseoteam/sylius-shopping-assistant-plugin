@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusShoppingAssistantPlugin\Capability;
 
-use Odiseo\AiAgentBundle\Capability\Capability;
-use Odiseo\AiAgentBundle\Capability\PromptFragment;
-use Odiseo\AiAgentBundle\Capability\PromptSection;
-use Odiseo\AiAgentBundle\Capability\ToolContext;
-use Odiseo\AiAgentBundle\Capability\ToolSpec;
-use Odiseo\AiAgentBundle\Presentation\EnrichmentContext;
-use Odiseo\AiAgentBundle\Presentation\PayloadGuard;
-use Odiseo\AiAgentBundle\Presentation\PresentationComponent;
-use Odiseo\AiAgentBundle\Streaming\ToolOutcome;
+use Odiseo\AiConversationalAgentBundle\Capability\Capability;
+use Odiseo\AiConversationalAgentBundle\Capability\PromptFragment;
+use Odiseo\AiConversationalAgentBundle\Capability\PromptSection;
+use Odiseo\AiConversationalAgentBundle\Capability\ToolContext;
+use Odiseo\AiConversationalAgentBundle\Capability\ToolSpec;
+use Odiseo\AiConversationalAgentBundle\Presentation\EnrichmentContext;
+use Odiseo\AiConversationalAgentBundle\Presentation\PayloadGuard;
+use Odiseo\AiConversationalAgentBundle\Presentation\PresentationComponent;
+use Odiseo\AiConversationalAgentBundle\Streaming\ToolOutcome;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\Product;
 
 /**

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusShoppingAssistantPlugin\Capability;
 
-use Odiseo\AiAgentBundle\Presentation\EnrichmentContext;
-use Odiseo\AiAgentBundle\Presentation\PayloadGuard;
+use Odiseo\AiConversationalAgentBundle\Presentation\EnrichmentContext;
+use Odiseo\AiConversationalAgentBundle\Presentation\PayloadGuard;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\Product;
 
 /** Lo que un producto es en una card: resuelto por proveniencia y con valores canónicos de la sesión, nunca del modelo. */

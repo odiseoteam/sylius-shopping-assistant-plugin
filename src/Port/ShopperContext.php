@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusShoppingAssistantPlugin\Port;
 
-use Odiseo\AiAgentBundle\Host\PrincipalResolver;
+use Odiseo\AiConversationalAgentBundle\Host\PrincipalResolver;
 
 /**
  * Quién es el que habla, resuelto por el host a partir de la sesión de la tienda. Es lo único

@@ -75,7 +75,7 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
         if (null !== $config['evals_dir']) {
             $core['evals_dir'] = $config['evals_dir'];
         }
-        $container->prependExtensionConfig('odiseo_ai_agent', $core);
+        $container->prependExtensionConfig('odiseo_ai_conversational_agent', $core);
 
         // Los de sesión y chat los trae el core; éste es el de la acción del sitio.
         $container->prependExtensionConfig('framework', ['rate_limiter' => [

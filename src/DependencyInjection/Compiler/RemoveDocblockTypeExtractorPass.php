@@ -14,7 +14,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
  *
  * FrameworkBundle registra `property_info.phpstan_extractor` solo si están instalados
  * `phpstan/phpdoc-parser` Y `phpdocumentor/type-resolver`. Sylius ya trae el primero; el segundo
- * llega con `symfony/ai-platform`, que odiseoteam/ai-agent-bundle necesita para el adaptador de
+ * llega con `symfony/ai-platform`, que odiseoteam/ai-conversational-agent-bundle necesita para el adaptador de
  * Anthropic. O sea que instalar el plugin enciende por primera vez un extractor que en un Sylius
  * pelado nunca existió.
  *

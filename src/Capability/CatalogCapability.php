@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusShoppingAssistantPlugin\Capability;
 
-use Odiseo\AiAgentBundle\Capability\Capability;
-use Odiseo\AiAgentBundle\Capability\PromptFragment;
-use Odiseo\AiAgentBundle\Capability\PromptSection;
-use Odiseo\AiAgentBundle\Capability\ToolContext;
-use Odiseo\AiAgentBundle\Capability\ToolSpec;
-use Odiseo\AiAgentBundle\Grounding\GroundingRule;
-use Odiseo\AiAgentBundle\Grounding\Matcher;
-use Odiseo\AiAgentBundle\Session\TurnState;
-use Odiseo\AiAgentBundle\Streaming\ToolOutcome;
+use Odiseo\AiConversationalAgentBundle\Capability\Capability;
+use Odiseo\AiConversationalAgentBundle\Capability\PromptFragment;
+use Odiseo\AiConversationalAgentBundle\Capability\PromptSection;
+use Odiseo\AiConversationalAgentBundle\Capability\ToolContext;
+use Odiseo\AiConversationalAgentBundle\Capability\ToolSpec;
+use Odiseo\AiConversationalAgentBundle\Grounding\GroundingRule;
+use Odiseo\AiConversationalAgentBundle\Grounding\Matcher;
+use Odiseo\AiConversationalAgentBundle\Session\TurnState;
+use Odiseo\AiConversationalAgentBundle\Streaming\ToolOutcome;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\Product;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\SearchFilters;
 use Odiseo\SyliusShoppingAssistantPlugin\Port\CatalogReader;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusShoppingAssistantPlugin\Tests;
 
-use Odiseo\AiAgentBundle\Grounding\GroundingRule;
-use Odiseo\AiAgentBundle\Session\TurnState;
+use Odiseo\AiConversationalAgentBundle\Grounding\GroundingRule;
+use Odiseo\AiConversationalAgentBundle\Session\TurnState;
 use Odiseo\SyliusShoppingAssistantPlugin\Tests\Fixture\ShoppingAssistantBuilder;
 use PHPUnit\Framework\TestCase;
 

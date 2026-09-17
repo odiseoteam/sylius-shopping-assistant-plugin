@@ -1,5 +1,5 @@
 # Cableado del agente de compras. Las capabilities se registran solas (autoconfigure las
-# etiqueta `odiseo_ai_agent.capability`); los ports se atan acá a sus implementaciones Sylius.
+# etiqueta `odiseo_ai_conversational_agent.capability`); los ports se atan acá a sus implementaciones Sylius.
 # Los parámetros `odiseo_sylius_shopping_assistant.*` los fija la extensión desde la config.
 services:
     _defaults:
@@ -34,9 +34,9 @@ services:
 
     # Lo que la tienda le da al core para sus rutas y su consola: el principal sale del
     # firewall shop, el carrito se persiste antes del turno, la consola empuja una sesión.
-    Odiseo\AiAgentBundle\Host\PrincipalResolver: '@Odiseo\SyliusShoppingAssistantPlugin\Sylius\SyliusShopperContext'
-    Odiseo\AiAgentBundle\Host\TurnHook: '@Odiseo\SyliusShoppingAssistantPlugin\Sylius\CartTurnHook'
-    Odiseo\AiAgentBundle\Host\ConsoleEnvironment: '@Odiseo\SyliusShoppingAssistantPlugin\Sylius\ConsoleShopSession'
+    Odiseo\AiConversationalAgentBundle\Host\PrincipalResolver: '@Odiseo\SyliusShoppingAssistantPlugin\Sylius\SyliusShopperContext'
+    Odiseo\AiConversationalAgentBundle\Host\TurnHook: '@Odiseo\SyliusShoppingAssistantPlugin\Sylius\CartTurnHook'
+    Odiseo\AiConversationalAgentBundle\Host\ConsoleEnvironment: '@Odiseo\SyliusShoppingAssistantPlugin\Sylius\ConsoleShopSession'
     Odiseo\SyliusShoppingAssistantPlugin\Sylius\ConsoleShopSession:
         arguments:
             $shopHost: '%env(default:odiseo_sylius_shopping_assistant.console_host:ROUTER_REQUEST_CONTEXT_HOST)%'
@@ -108,7 +108,7 @@ services:
     Odiseo\SyliusShoppingAssistantPlugin\Showcase\ShowcaseBuilder:
         arguments:
             $fixturePath: '%odiseo_sylius_shopping_assistant.showcase_fixture%'
-            $timezone: '%odiseo_ai_agent.timezone%'
+            $timezone: '%odiseo_ai_conversational_agent.timezone%'
 
     Odiseo\SyliusShoppingAssistantPlugin\Controller\ShowcaseController:
         arguments:
@@ -117,16 +117,16 @@ services:
 
     # -- Core: lo que la tienda le fija al bundle ------------------------------------
 
-    Odiseo\AiAgentBundle\Agent\ContextProvider: '@Odiseo\SyliusShoppingAssistantPlugin\Prompt\ShopContextProvider'
+    Odiseo\AiConversationalAgentBundle\Agent\ContextProvider: '@Odiseo\SyliusShoppingAssistantPlugin\Prompt\ShopContextProvider'
 
-    Odiseo\AiAgentBundle\Execution\ExecutorWording:
+    Odiseo\AiConversationalAgentBundle\Execution\ExecutorWording:
         arguments:
             $displayedText: 'Displayed to the customer.'
             $unavailableText: '{name} is temporarily unavailable. Work with what you already have or let the customer know.'
             $tooManyComponentsText: 'This turn has already presented {count} components; say the rest in text or end the turn.'
             $statusReader: 'the customer'
 
-    Odiseo\AiAgentBundle\Eval\EvalRunner:
+    Odiseo\AiConversationalAgentBundle\Eval\EvalRunner:
         arguments:
             $timezone: '%odiseo_sylius_shopping_assistant.timezone%'
 

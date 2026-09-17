@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusShoppingAssistantPlugin\Prompt;
 
-use Odiseo\AiAgentBundle\Agent\ContextProvider;
-use Odiseo\AiAgentBundle\Session\SessionContext;
-use Odiseo\AiAgentBundle\Session\TurnState;
+use Odiseo\AiConversationalAgentBundle\Agent\ContextProvider;
+use Odiseo\AiConversationalAgentBundle\Session\SessionContext;
+use Odiseo\AiConversationalAgentBundle\Session\TurnState;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\CartLine;
 use Odiseo\SyliusShoppingAssistantPlugin\Port\CartOperator;
 use Odiseo\SyliusShoppingAssistantPlugin\Port\ShopperContext;

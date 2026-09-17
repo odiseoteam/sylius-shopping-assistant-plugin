@@ -59,14 +59,14 @@ final class Configuration implements ConfigurationInterface
         $limits->integerNode('max_search_results')->min(1)->defaultValue(8);
 
         // Lo que una tienda le fija al runtime del agente va acá y se reenvía tal cual al
-        // bundle, que lo valida: una tienda no necesita escribir `odiseo_ai_agent:` nunca.
+        // bundle, que lo valida: una tienda no necesita escribir `odiseo_ai_conversational_agent:` nunca.
         foreach (self::CORE_SECTIONS as $section) {
             $children->variableNode($section)
-                ->info(\sprintf('Forwarded as is to odiseo_ai_agent.%s; see the bundle for its keys.', $section))
+                ->info(\sprintf('Forwarded as is to odiseo_ai_conversational_agent.%s; see the bundle for its keys.', $section))
                 ->defaultValue([]);
         }
         $children->scalarNode('evals_dir')
-            ->info('Forwarded to odiseo_ai_agent.evals_dir.')
+            ->info('Forwarded to odiseo_ai_conversational_agent.evals_dir.')
             ->defaultNull();
 
         return $treeBuilder;

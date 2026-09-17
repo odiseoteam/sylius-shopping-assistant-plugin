@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusShoppingAssistantPlugin\Capability;
 
-use Odiseo\AiAgentBundle\Session\Provenance as SeenRecords;
-use Odiseo\AiAgentBundle\Session\SeenRecord;
-use Odiseo\AiAgentBundle\Session\TurnState;
+use Odiseo\AiConversationalAgentBundle\Session\Provenance as SeenRecords;
+use Odiseo\AiConversationalAgentBundle\Session\SeenRecord;
+use Odiseo\AiConversationalAgentBundle\Session\TurnState;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\Product;
 
 /**

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusShoppingAssistantPlugin\Tests;
 
-use Odiseo\AiAgentBundle\Execution\HostToolInvoker;
-use Odiseo\AiAgentBundle\Session\InMemorySessionStore;
+use Odiseo\AiConversationalAgentBundle\Execution\HostToolInvoker;
+use Odiseo\AiConversationalAgentBundle\Session\InMemorySessionStore;
 use Odiseo\SyliusShoppingAssistantPlugin\Capability\CatalogCapability;
 use Odiseo\SyliusShoppingAssistantPlugin\Controller\CartController;
-use Odiseo\AiAgentBundle\Session\SessionResolver;
+use Odiseo\AiConversationalAgentBundle\Session\SessionResolver;
 use Odiseo\SyliusShoppingAssistantPlugin\Tests\Fixture\ShoppingAssistantBuilder;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;

@@ -1,5 +1,5 @@
 {
-    "name": "@odiseoteam/sylius-shopping-assistant",
+    "name": "@odiseoteam/sylius-shopping-assistant-plugin",
     "description": "Chat widget of the Sylius shopping assistant: Stimulus controller and styles.",
     "license": "MIT",
     "version": "0.1.0",

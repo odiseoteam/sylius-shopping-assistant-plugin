@@ -1,8 +1,8 @@
 # Rutas del agente. Caen bajo el firewall `shop` (todo lo que no es admin ni API), así que el
 # cliente logueado y el carrito de sesión se resuelven igual que en el resto de la tienda.
 # Sesión, chat y memoria son del core; acá va sólo lo que es de la tienda.
-odiseo_ai_agent:
-    resource: '@OdiseoAiAgentBundle/config/routes.yaml'
+odiseo_ai_conversational_agent:
+    resource: '@OdiseoAiConversationalAgentBundle/config/routes.yaml'
     prefix: /agent
 
 # Acción del sitio fuera de un turno: el botón "Agregar" de una card.

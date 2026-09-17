@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusShoppingAssistantPlugin\Sylius;
 
-use Odiseo\AiAgentBundle\Host\TurnHook;
-use Odiseo\AiAgentBundle\Session\SessionContext;
+use Odiseo\AiConversationalAgentBundle\Host\TurnHook;
+use Odiseo\AiConversationalAgentBundle\Session\SessionContext;
 use Odiseo\SyliusShoppingAssistantPlugin\Port\CartOperator;
 
 /**

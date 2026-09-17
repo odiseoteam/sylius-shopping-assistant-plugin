@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusShoppingAssistantPlugin\Controller;
 
-use Odiseo\AiAgentBundle\Execution\HostToolInvoker;
-use Odiseo\AiAgentBundle\Fencing\Sanitizer;
-use Odiseo\AiAgentBundle\Gate\ProvenanceGate;
-use Odiseo\AiAgentBundle\Session\SessionResolver;
-use Odiseo\AiAgentBundle\Streaming\EventType;
-use Odiseo\AiAgentBundle\Streaming\ToolOutcome;
+use Odiseo\AiConversationalAgentBundle\Execution\HostToolInvoker;
+use Odiseo\AiConversationalAgentBundle\Fencing\Sanitizer;
+use Odiseo\AiConversationalAgentBundle\Gate\ProvenanceGate;
+use Odiseo\AiConversationalAgentBundle\Session\SessionResolver;
+use Odiseo\AiConversationalAgentBundle\Streaming\EventType;
+use Odiseo\AiConversationalAgentBundle\Streaming\ToolOutcome;
 use Odiseo\SyliusShoppingAssistantPlugin\Capability\CartCapability;
 use Odiseo\SyliusShoppingAssistantPlugin\Capability\Provenance;
 use Odiseo\SyliusShoppingAssistantPlugin\Port\CartOperator;

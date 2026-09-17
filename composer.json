@@ -1,6 +1,6 @@
 {
-    "name": "odiseoteam/sylius-shopping-assistant",
-    "description": "Shopping assistant for Sylius: a conversational assistant over the catalog, cart, orders and policies, built on odiseoteam/ai-agent-bundle.",
+    "name": "odiseoteam/sylius-shopping-assistant-plugin",
+    "description": "Shopping assistant for Sylius: a conversational assistant over the catalog, cart, orders and policies, built on odiseoteam/ai-conversational-agent-bundle.",
     "type": "sylius-plugin",
     "keywords": [
         "sylius",
@@ -12,7 +12,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.2",
-        "odiseoteam/ai-agent-bundle": "^0.1@dev",
+        "odiseoteam/ai-conversational-agent-bundle": "^0.1@dev",
         "sylius/sylius": "^2.0"
     },
     "require-dev": {
@@ -24,7 +24,7 @@
     "repositories": [
         {
             "type": "vcs",
-            "url": "https://github.com/odiseoteam/ai-agent-bundle"
+            "url": "https://github.com/odiseoteam/ai-conversational-agent-bundle"
         }
     ],
     "autoload": {

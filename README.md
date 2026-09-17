@@ -4,7 +4,7 @@ A conversational shopping assistant for [Sylius](https://sylius.com) 2. It searc
 compares products, builds the cart, quotes shipping, answers policy questions and follows up
 on orders — from a chat widget in the shop, grounded in the store's own data.
 
-Built on [`odiseoteam/ai-agent-bundle`](https://github.com/odiseoteam/ai-agent-bundle), which
+Built on [`odiseoteam/ai-conversational-agent-bundle`](https://github.com/odiseoteam/ai-conversational-agent-bundle), which
 provides the agent loop, tool execution, gates, sessions, streaming, memory and evals. This
 plugin adds what is specific to commerce over Sylius.
 
@@ -31,13 +31,13 @@ every id it acts on must have come back from a tool in the conversation.
 ## Installation
 
 ```bash
-composer require odiseoteam/sylius-shopping-assistant
+composer require odiseoteam/sylius-shopping-assistant-plugin
 ```
 
 1. Register the bundles in `config/bundles.php`:
 
     ```php
-    Odiseo\AiAgentBundle\Bridge\Symfony\OdiseoAiAgentBundle::class => ['all' => true],
+    Odiseo\AiConversationalAgentBundle\Bridge\Symfony\OdiseoAiConversationalAgentBundle::class => ['all' => true],
     Odiseo\SyliusShoppingAssistantPlugin\OdiseoSyliusShoppingAssistantPlugin::class => ['all' => true],
     ```
 
@@ -57,7 +57,7 @@ composer require odiseoteam/sylius-shopping-assistant
 3. Configure the plugin in `config/packages/odiseo_sylius_shopping_assistant.yaml`. One file: the
    runtime sections (`identity`, `models`, `budgets`, `memory`, `latency`, `fence`, `sessions`,
    `evals_dir`, and the core keys of `limits`) are forwarded to the underlying
-   `odiseo_ai_agent` bundle, so you never write its config yourself. Every option has a neutral
+   `odiseo_ai_conversational_agent` bundle, so you never write its config yourself. Every option has a neutral
    default; the grounding lexicon is what makes the assistant reach for the policy and order
    tools when a customer asks in their own language:
 
@@ -80,7 +80,7 @@ composer require odiseoteam/sylius-shopping-assistant
     ```
 
     Run `bin/console config:dump-reference odiseo_sylius_shopping_assistant` for the plugin's tree and
-    `config:dump-reference odiseo_ai_agent` for the forwarded sections.
+    `config:dump-reference odiseo_ai_conversational_agent` for the forwarded sections.
 
 4. Create the tables the bundle needs (`agent_session_state`, `agent_session_message`,
    `agent_memory_fact`, `agent_spend_ledger`). A migration ships with the recipe; until then,
@@ -89,16 +89,16 @@ composer require odiseoteam/sylius-shopping-assistant
 5. Add the widget to the shop build. In `package.json`:
 
     ```json
-    "@odiseoteam/sylius-shopping-assistant": "file:vendor/odiseoteam/sylius-shopping-assistant/assets"
+    "@odiseoteam/sylius-shopping-assistant-plugin": "file:vendor/odiseoteam/sylius-shopping-assistant-plugin/assets"
     ```
 
     In `assets/shop/controllers.json`:
 
     ```json
-    "@odiseoteam/sylius-shopping-assistant": { "agent-chat": { "enabled": true, "fetch": "eager" } }
+    "@odiseoteam/sylius-shopping-assistant-plugin": { "agent-chat": { "enabled": true, "fetch": "eager" } }
     ```
 
-    And in the shop stylesheet: `@import "~@odiseoteam/sylius-shopping-assistant/styles/agent-chat";`.
+    And in the shop stylesheet: `@import "~@odiseoteam/sylius-shopping-assistant-plugin/styles/agent-chat";`.
     The widget is mounted on the `sylius_shop.base.offcanvas` hook. Its colours, radii and
     motion come from `--sa-*` custom properties: redefine them on `:root` after the import to
     match the shop's identity.
