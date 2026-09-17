@@ -100,10 +100,11 @@ final class CartCapability implements Capability, DomainErrorMapper
             ),
             new ToolSpec(
                 self::CHECKOUT,
-                'Stage the current cart as an order summary the customer confirms in the store; it places no order and charges nothing. Use only when the customer asks to check out.',
+                'Show the current cart as a summary card, or stage it as the order summary the customer confirms in the store; it places no order and charges nothing. Use it when the customer asks to see the cart (intent review) or to check out (intent checkout).',
                 [
                     'type' => 'object',
                     'properties' => [
+                        'intent' => ['type' => 'string', 'enum' => ['review', 'checkout'], 'description' => 'review when the customer only wants to see the cart; checkout when they are ready to pay. checkout when omitted.'],
                         'note' => ['type' => 'string', 'maxLength' => 300, 'description' => 'Anything the customer should check before confirming.'],
                         'fulfillment_method' => ['type' => 'string', 'enum' => ['delivery', 'pickup', 'shipping'], 'description' => 'Method the customer chose, when they chose one.'],
                     ],
@@ -134,7 +135,7 @@ final class CartCapability implements Capability, DomainErrorMapper
             ),
             new PromptFragment(
                 PromptSection::Tools,
-                '- After a write, one sentence says what changed and what the cart now comes to; the cart panel shows the line items.',
+                '- After a write, one sentence says what changed and what the cart now comes to. When the customer asks to see the cart, show it with checkout (intent review) instead of listing the lines in text.',
                 priority: 21,
             ),
             new PromptFragment(
@@ -279,6 +280,7 @@ final class CartCapability implements Capability, DomainErrorMapper
         $method = $input['fulfillment_method'] ?? null;
 
         return [
+            'intent' => 'review' === ($input['intent'] ?? null) ? 'review' : 'checkout',
             'note' => PayloadGuard::optionalText($input['note'] ?? null, 300),
             'fulfillment_method' => \in_array($method, ['delivery', 'pickup', 'shipping'], true) ? $method : null,
         ];
@@ -298,6 +300,7 @@ final class CartCapability implements Capability, DomainErrorMapper
 
         // La URL la pone el host: nunca es argumento de tool ni llega al modelo.
         return array_filter([
+            'intent' => $payload['intent'],
             'cart' => $cart->toArray(),
             'note' => $payload['note'],
             'fulfillment_method' => $payload['fulfillment_method'],

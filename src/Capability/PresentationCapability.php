@@ -40,12 +40,12 @@ final class PresentationCapability implements Capability
         return [
             new ToolSpec(
                 self::PRODUCTS,
-                "Show products from this session's results as cards; the UI fills in title, price, and image. Layout: carousel by default, grid to scan many options, list when order matters. Each pick's reason is the one judgment of yours on the card.",
+                "Show products from this session's results as cards; the UI fills in title, price, and image. Layout: carousel by default, list when order matters. Each pick's reason is the one judgment of yours on the card.",
                 [
                     'type' => 'object',
                     'properties' => [
                         'title' => $title('set of cards'),
-                        'layout' => ['type' => 'string', 'enum' => ['carousel', 'grid', 'list'], 'description' => 'Card layout; carousel when omitted.'],
+                        'layout' => ['type' => 'string', 'enum' => ['carousel', 'list'], 'description' => 'Card layout; carousel when omitted.'],
                         'picks' => [
                             'type' => 'array',
                             'minItems' => 1,
@@ -202,7 +202,7 @@ final class PresentationCapability implements Capability
 
         return [
             'title' => PayloadGuard::optionalText($input['title'] ?? null, 80),
-            'layout' => \in_array($layout, ['carousel', 'grid', 'list'], true) ? $layout : 'carousel',
+            'layout' => \in_array($layout, ['carousel', 'list'], true) ? $layout : 'carousel',
             'picks' => PayloadGuard::rows($input['picks'] ?? null, 'picks', 12),
         ];
     }
@@ -251,7 +251,7 @@ final class PresentationCapability implements Capability
 
         return array_filter([
             'title' => PayloadGuard::optionalText($input['title'] ?? null, 80),
-            'layout' => \in_array($layout, ['carousel', 'grid', 'list'], true) ? $layout : 'carousel',
+            'layout' => \in_array($layout, ['carousel', 'list'], true) ? $layout : 'carousel',
             'picks' => $picks,
         ], static fn (mixed $v): bool => null !== $v);
     }

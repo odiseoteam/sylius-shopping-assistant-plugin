@@ -328,13 +328,13 @@ export default class extends Controller {
     button.classList.toggle('is-error', phase === 'error');
     button.textContent = { busy: this.t('card.adding'), done: this.t('card.added'), error: this.t('card.add_failed') }[phase] ?? this.t('card.add');
 
-    // El motivo queda a la vista hasta el próximo intento.
-    const card = button.closest('.agent-product');
+    // El motivo queda a la vista hasta el próximo intento, debajo de la fila del botón.
+    const card = button.closest('.agent-product, .agent-compare');
     if (phase === 'busy' || reason) card?.querySelector('.agent-product__error')?.remove();
     if (reason) {
       const note = this.element('p', reason, 'agent-product__error');
       note.setAttribute('role', 'alert');
-      button.after(note);
+      (button.closest('.agent-product__foot, .agent-compare__foot') ?? button).after(note);
     }
   }
 
@@ -494,14 +494,14 @@ export default class extends Controller {
 
     if (component === 'products') {
       const row = this.element('div', undefined, 'agent-products agent-products--carousel');
-      for (let i = 0; i < 3; i++) row.append(this.element('div', undefined, 'agent-skeleton agent-skeleton--tile'));
+      for (let i = 0; i < 3; i++) row.append(this.skeletonTile());
       node.append(row);
+    } else if (component === 'comparison') {
+      const grid = this.element('div', undefined, 'agent-comparison');
+      for (let i = 0; i < 2; i++) grid.append(this.skeletonTile('compare'));
+      node.append(grid);
     } else {
-      for (const width of ['70%', '45%', '55%']) {
-        const line = this.element('div', undefined, 'agent-skeleton agent-skeleton--line');
-        line.style.width = width;
-        node.append(line);
-      }
+      node.append(this.skeletonLines(['70%', '45%', '55%']));
     }
     return node;
   }
@@ -576,17 +576,43 @@ export default class extends Controller {
   renderProducts(node, payload, partial = false) {
     if (payload.title) node.append(this.element('h3', payload.title, 'agent-card__title'));
 
-    const layout = payload.layout ?? 'carousel';
-    const list = this.element('div', undefined, `agent-products agent-products--${layout}`);
-    for (const pick of payload.picks ?? []) {
-      list.append(this.productCard(pick, pick.reason));
+    const picks = payload.picks ?? [];
+    const list = payload.layout === 'list' ? this.element('div', undefined, 'agent-products agent-products--list') : this.carousel();
+    // Todas las tiles reservan el alto de la razón cuando alguna la trae, así el precio y el
+    // botón quedan a la misma altura en toda la fila.
+    const noted = picks.some((pick) => pick.reason);
+    for (const pick of picks) {
+      list.append(this.productCard(pick, { note: pick.reason ?? (noted ? '' : null), variant: payload.layout === 'list' ? 'row' : 'tile' }));
     }
-    if (partial) list.append(this.skeletonTile(layout));
-    node.append(list);
+    if (partial) list.append(this.skeletonTile(payload.layout === 'list' ? 'row' : 'tile'));
+    node.append(list.closest('.agent-carousel') ?? list);
   }
 
-  skeletonTile(layout = 'carousel') {
-    return this.element('div', undefined, `agent-skeleton agent-skeleton--tile${layout === 'list' ? ' agent-skeleton--row' : ''}`);
+  // Fila con scroll horizontal, flechas y fades que aparecen sólo cuando hay más contenido
+  // de cada lado. Devuelve la lista; el wrapper es `list.closest('.agent-carousel')`.
+  carousel(compact = false) {
+    const wrapper = this.element('div', undefined, 'agent-carousel');
+    const list = this.element('div', undefined, `agent-products agent-products--carousel${compact ? ' agent-products--compact' : ''}`);
+    const nav = (direction, label) => {
+      const button = this.element('button', undefined, `agent-carousel__nav agent-carousel__nav--${direction > 0 ? 'next' : 'prev'}`);
+      button.type = 'button';
+      button.setAttribute('aria-label', label);
+      button.addEventListener('click', () => list.scrollBy({ left: direction * (list.clientWidth - 80), behavior: 'smooth' }));
+      return button;
+    };
+    wrapper.append(list, nav(-1, this.t('card.carousel.prev')), nav(1, this.t('card.carousel.next')));
+
+    const sync = () => {
+      wrapper.classList.toggle('has-prev', list.scrollLeft > 4);
+      wrapper.classList.toggle('has-next', list.scrollLeft + list.clientWidth < list.scrollWidth - 4);
+    };
+    list.addEventListener('scroll', sync, { passive: true });
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(sync).observe(list);
+    return list;
+  }
+
+  skeletonTile(variant = 'tile') {
+    return this.element('div', undefined, `agent-skeleton agent-skeleton--tile agent-skeleton--${variant}`);
   }
 
   skeletonLines(widths) {
@@ -599,10 +625,39 @@ export default class extends Controller {
     return block;
   }
 
-  productCard(product, note) {
-    const card = this.element('article', undefined, 'agent-product');
+  // Una tile del carousel por defecto; `compact` es la mini tile del plan y `row` la fila
+  // con miniatura de una lista.
+  productCard(product, { note = null, variant = 'tile' } = {}) {
+    const card = this.element('article', undefined, `agent-product agent-product--${variant}`);
 
-    const media = this.element('a', undefined, 'agent-product__media');
+    card.append(this.productMedia(product));
+
+    const body = this.element('div', undefined, 'agent-product__body');
+    body.append(this.element('span', product.brand ?? product.category ?? '', 'agent-product__category'));
+    const link = this.element('a', product.title ?? product.product_id, 'agent-product__name');
+    link.title = product.title ?? '';
+    if (product.url) link.href = product.url;
+    body.append(link);
+    if (product.option_values) {
+      body.append(this.element('span', Object.values(product.option_values).join(' · '), 'agent-product__options'));
+    }
+    if (note !== null) {
+      const text = this.element('p', note, 'agent-product__note');
+      text.title = note;
+      body.append(text);
+    }
+
+    const foot = this.element('div', undefined, 'agent-product__foot');
+    foot.append(this.price(product));
+    if (product.in_stock !== false) foot.append(this.addButton(product));
+    body.append(foot);
+    card.append(body);
+
+    return card;
+  }
+
+  productMedia(product, className = 'agent-product__media') {
+    const media = this.element('a', undefined, className);
     if (product.url) media.href = product.url;
     if (product.image_url) {
       const image = document.createElement('img');
@@ -618,31 +673,17 @@ export default class extends Controller {
     } else if (this.discount(product)) {
       media.append(this.element('span', `-${this.discount(product)}%`, 'agent-product__badge agent-product__badge--off'));
     }
-    card.append(media);
+    return media;
+  }
 
-    const body = this.element('div', undefined, 'agent-product__body');
-    if (product.category) body.append(this.element('span', product.category, 'agent-product__category'));
-    const link = this.element('a', product.title ?? product.product_id, 'agent-product__name');
-    if (product.url) link.href = product.url;
-    body.append(link);
-    if (product.option_values) {
-      body.append(this.element('span', Object.values(product.option_values).join(' · '), 'agent-product__options'));
-    }
-    body.append(this.price(product));
-    if (note) body.append(this.element('p', note, 'agent-product__note'));
-
-    if (product.in_stock !== false) {
-      const add = this.element('button', product.has_options ? this.t('card.choose_options') : this.t('card.add'), 'agent-product__add');
-      add.type = 'button';
-      add.dataset.phase = 'idle';
-      add.addEventListener('click', () => (product.has_options
-        ? this.submit(this.t('card.choose_options_message').replace('%title%', product.title).replace('%id%', product.product_id))
-        : this.addToCart(product, add)));
-      body.append(add);
-    }
-    card.append(body);
-
-    return card;
+  addButton(product) {
+    const add = this.element('button', product.has_options ? this.t('card.choose_options') : this.t('card.add'), 'agent-product__add');
+    add.type = 'button';
+    add.dataset.phase = 'idle';
+    add.addEventListener('click', () => (product.has_options
+      ? this.submit(this.t('card.choose_options_message').replace('%title%', product.title).replace('%id%', product.product_id))
+      : this.addToCart(product, add)));
+    return add;
   }
 
   discount(product) {
@@ -660,131 +701,286 @@ export default class extends Controller {
     return wrapper;
   }
 
+  // Cada card es una fila de la grilla (cabecera, ideal para, pros, contras, botón) con
+  // subgrid, así el mismo bloque queda a la misma altura en todas las columnas.
   renderComparison(node, payload, partial = false) {
     if (payload.title) node.append(this.element('h3', payload.title, 'agent-card__title'));
 
+    const entries = payload.entries ?? [];
     const grid = this.element('div', undefined, 'agent-comparison');
-    for (const entry of payload.entries ?? []) {
-      const column = this.productCard(entry, entry.best_for ? `${this.t('card.best_for')}: ${entry.best_for}` : null);
-      if (entry.product_id === payload.recommended_product_id) {
-        column.classList.add('agent-product--recommended');
-        column.prepend(this.element('span', this.t('card.recommended'), 'agent-product__ribbon'));
-      }
-      if (entry.price_delta > 0) column.append(this.element('p', `+ ${this.money(entry.price_delta, entry.currency)}`, 'agent-product__delta'));
+    for (const entry of entries) {
+      const card = this.element('article', undefined, 'agent-compare');
+      const recommended = entry.product_id === payload.recommended_product_id;
+      if (recommended) card.classList.add('is-recommended');
 
-      for (const [label, items, className] of [[this.t('card.pros'), entry.pros, 'pros'], [this.t('card.cons'), entry.cons, 'cons']]) {
-        if ((items ?? []).length === 0) continue;
-        const list = this.element('ul', undefined, `agent-comparison__${className}`);
-        list.append(this.element('li', label, 'agent-comparison__label'));
-        for (const item of items) list.append(this.element('li', item));
-        column.append(list);
+      const head = this.element('div', undefined, 'agent-compare__head');
+      head.append(this.productMedia(entry, 'agent-compare__media'));
+      const info = this.element('div', undefined, 'agent-compare__info');
+      if (recommended) info.append(this.element('span', this.t('card.recommended'), 'agent-compare__label'));
+      const name = this.element('a', entry.title ?? entry.product_id, 'agent-compare__name');
+      if (entry.url) name.href = entry.url;
+      info.append(name, this.price(entry));
+      head.append(info);
+      card.append(head);
+
+      const best = this.element('div', undefined, 'agent-compare__best');
+      if (entry.best_for) {
+        best.append(this.element('span', `${this.t('card.best_for')}: `, 'agent-compare__best-label'), document.createTextNode(entry.best_for));
+      } else {
+        best.hidden = true;
       }
-      grid.append(column);
+      card.append(best);
+
+      for (const [label, items, kind] of [[this.t('card.pros'), entry.pros, 'pros'], [this.t('card.cons'), entry.cons, 'cons']]) {
+        const block = this.element('div', undefined, `agent-compare__terms agent-compare__terms--${kind}`);
+        if ((items ?? []).length > 0) {
+          block.append(this.element('span', label, 'agent-compare__terms-label'));
+          const list = document.createElement('ul');
+          for (const item of items) list.append(this.element('li', item));
+          block.append(list);
+        }
+        card.append(block);
+      }
+
+      const foot = this.element('div', undefined, 'agent-compare__foot');
+      if (entry.in_stock !== false) foot.append(this.addButton(entry));
+      card.append(foot);
+      grid.append(card);
     }
-    if (partial) grid.append(this.skeletonTile());
+    if (partial) grid.append(this.skeletonTile('compare'));
     node.append(grid);
+
+    const prices = entries.map((entry) => entry.price).filter((price) => typeof price === 'number');
+    if (prices.length > 1 && Math.max(...prices) > Math.min(...prices)) {
+      const currency = entries[0].currency;
+      const delta = this.element('p', undefined, 'agent-comparison__delta');
+      delta.append(
+        this.element('span', `${this.t('card.comparison.price_difference')}: `),
+        this.element('strong', this.money(Math.max(...prices) - Math.min(...prices), currency)),
+        this.element('span', ` (${this.money(Math.min(...prices), currency)} vs ${this.money(Math.max(...prices), currency)})`, 'agent-comparison__range'),
+      );
+      node.append(delta);
+    }
+    if ((payload.dimensions ?? []).length > 0) {
+      node.append(this.element('p', `${this.t('card.comparison.compared_on')}: ${payload.dimensions.join(' · ')}`, 'agent-card__sources'));
+    }
   }
 
   renderPlan(node, payload, partial = false) {
     if (payload.title) node.append(this.element('h3', payload.title, 'agent-card__title'));
     if (payload.intro) node.append(this.element('p', payload.intro, 'agent-card__intro'));
 
-    const steps = this.element('ol', undefined, 'agent-plan');
-    for (const step of payload.steps ?? []) {
-      const item = document.createElement('li');
-      item.append(this.element('strong', step.label));
-      if (step.detail) item.append(this.element('p', step.detail, 'agent-card__intro'));
-      if ((step.products ?? []).length > 0) {
-        const list = this.element('div', undefined, 'agent-products agent-products--list');
-        for (const product of step.products) list.append(this.productCard(product));
-        item.append(list);
+    const steps = payload.steps ?? [];
+    if (!partial) {
+      const budget = this.planBudget(steps);
+      if (budget) node.append(budget);
+    }
+
+    const list = this.element('ol', undefined, 'agent-plan');
+    steps.forEach((step, index) => {
+      const item = this.element('li', undefined, 'agent-plan__step');
+      item.append(this.element('span', String(index + 1), 'agent-plan__num'));
+      const body = this.element('div', undefined, 'agent-plan__body');
+      body.append(this.element('strong', step.label, 'agent-plan__label'));
+      if (step.detail) body.append(this.element('p', step.detail, 'agent-plan__detail'));
+
+      const products = step.products ?? [];
+      if (products.length === 1) {
+        body.append(this.productCard(products[0], { variant: 'row' }));
+      } else if (products.length > 1) {
+        const row = this.carousel(true);
+        for (const product of products) row.append(this.productCard(product, { variant: 'compact' }));
+        body.append(row.closest('.agent-carousel'));
+      } else if (!partial) {
+        body.append(this.element('p', this.t('card.plan.no_items'), 'agent-plan__empty'));
       }
-      steps.append(item);
-    }
+      item.append(body);
+      list.append(item);
+    });
     if (partial) {
-      const item = document.createElement('li');
-      item.append(this.skeletonLines(['40%', '70%']));
-      steps.append(item);
+      const item = this.element('li', undefined, 'agent-plan__step');
+      item.append(this.element('span', undefined, 'agent-plan__num agent-skeleton'));
+      const body = this.element('div', undefined, 'agent-plan__body');
+      body.append(this.skeletonLines(['40%']), this.skeletonTile('row'));
+      item.append(body);
+      list.append(item);
     }
-    node.append(steps);
+    node.append(list);
+  }
+
+  // Cada paso con productos aporta el más barato; la barra reparte el total entre pasos.
+  planBudget(steps) {
+    const priced = steps.map((step) => ((step.products ?? []).length > 0 ? Math.min(...step.products.map((product) => product.price)) : 0));
+    const total = priced.reduce((sum, price) => sum + price, 0);
+    if (total <= 0 || steps.length < 2) return null;
+    const currency = steps.flatMap((step) => step.products ?? []).find((product) => product.currency)?.currency;
+
+    const block = this.element('div', undefined, 'agent-plan__budget');
+    const bar = this.element('div', undefined, 'agent-plan__bar');
+    priced.forEach((price, index) => {
+      if (price <= 0) return;
+      const segment = this.element('span', undefined, `agent-plan__seg agent-plan__seg--${index % 5}`);
+      segment.style.width = `${(price / total) * 100}%`;
+      segment.title = `${steps[index].label} · ${this.money(price, currency)}`;
+      bar.append(segment);
+    });
+    const caption = this.element('p', undefined, 'agent-plan__caption');
+    caption.append(this.element('span', `${this.t('card.plan.planned_picks')} `), this.element('strong', this.money(total, currency)));
+    if (steps.some((step) => (step.products ?? []).length > 1)) caption.append(this.element('span', ` ${this.t('card.plan.cheapest')}`));
+    const empty = steps.filter((step) => (step.products ?? []).length === 0).length;
+    if (empty > 0) caption.append(this.element('span', this.t('card.plan.steps_without_items').replace('%count%', String(empty)), 'agent-plan__caption-note'));
+    block.append(bar, caption);
+    return block;
   }
 
   renderGuide(node, payload, partial = false) {
     if (payload.title) node.append(this.element('h3', payload.title, 'agent-card__title'));
+    const sections = this.element('div', undefined, 'agent-guide');
     for (const section of payload.sections ?? []) {
-      node.append(this.element('h4', section.heading));
-      node.append(this.element('p', section.body));
+      const block = this.element('div', undefined, 'agent-guide__section');
+      block.append(this.element('h4', section.heading), this.element('p', section.body));
+      sections.append(block);
     }
-    if (partial) node.append(this.skeletonLines(['35%', '90%', '75%']));
+    if (partial) sections.append(this.skeletonLines(['35%', '90%', '75%']));
+    node.append(sections);
     if ((payload.related_products ?? []).length > 0) {
-      const list = this.element('div', undefined, 'agent-products agent-products--carousel');
-      for (const product of payload.related_products) list.append(this.productCard(product));
-      node.append(list);
+      const row = this.carousel(true);
+      for (const product of payload.related_products) row.append(this.productCard(product, { variant: 'compact' }));
+      const related = row.closest('.agent-carousel');
+      related.classList.add('agent-guide__related');
+      node.append(related);
     }
     if ((payload.sources ?? []).length > 0) {
       node.append(this.element('p', `${this.t('card.sources')}: ${payload.sources.join(' · ')}`, 'agent-card__sources'));
     }
   }
 
+  // Estados de Sylius: el pedido siempre está hecho; pagado según payment_state y enviado
+  // según shipping_state. Un pedido cancelado no lleva riel.
+  static ORDER_STAGES = [
+    { key: 'placed', reached: () => true },
+    { key: 'paid', reached: (order) => ['paid', 'partially_paid', 'partially_refunded', 'refunded'].includes(order.payment_state) },
+    { key: 'shipped', reached: (order) => ['shipped', 'partially_shipped'].includes(order.shipping_state) },
+  ];
+
   renderOrderStatus(node, payload) {
     const order = payload.order ?? {};
     const head = this.element('div', undefined, 'agent-order__head');
     head.append(this.element('h3', `${this.t('card.order.number')} ${order.order_id ?? ''}`, 'agent-card__title'));
-    if (order.status) head.append(this.element('span', order.status, 'agent-order__state'));
+    if (order.status) head.append(this.element('span', order.status.replaceAll('_', ' '), `agent-order__state agent-order__state--${order.status}`));
     node.append(head);
-    if (payload.summary) node.append(this.element('p', payload.summary));
+    if (payload.summary) node.append(this.element('p', payload.summary, 'agent-order__summary'));
 
-    const facts = this.element('dl', undefined, 'agent-order');
-    for (const [label, value] of [[this.t('card.order.payment'), order.payment_state], [this.t('card.order.shipping'), order.shipping_state], [this.t('card.order.eta'), order.estimated_delivery], [this.t('card.total'), order.total ? this.money(order.total, order.currency) : null]]) {
-      if (!value) continue;
-      facts.append(this.element('dt', label));
-      facts.append(this.element('dd', value));
+    if (order.status !== 'cancelled') {
+      const rail = this.element('ol', undefined, 'agent-order__rail');
+      for (const stage of this.constructor.ORDER_STAGES) {
+        const item = this.element('li', undefined, `agent-order__stage${stage.reached(order) ? ' is-done' : ''}`);
+        item.append(this.element('i', undefined, 'agent-order__dot'), this.element('span', this.t(`card.order.stage.${stage.key}`), 'agent-order__stage-label'));
+        const sub = stage.key === 'placed' ? this.shortDate(order.placed_at) : stage.key === 'shipped' ? [order.shipping_method, this.shortDate(order.estimated_delivery)].filter(Boolean).join(' · ') : null;
+        if (sub) item.append(this.element('span', sub, 'agent-order__stage-sub'));
+        rail.append(item);
+      }
+      node.append(rail);
     }
-    node.append(facts);
 
     if ((order.items ?? []).length > 0) {
-      const lines = this.element('ul', undefined, 'agent-cart');
+      const lines = this.element('div', undefined, 'agent-lines agent-lines--well');
       for (const line of order.items) {
-        const item = document.createElement('li');
-        item.append(this.element('span', `${line.quantity} × ${line.title}`));
-        lines.append(item);
+        const row = this.element('div', undefined, 'agent-lines__row');
+        const label = this.element('span', undefined, 'agent-lines__label');
+        label.append(this.element('span', `${line.title} × ${line.quantity}`, 'agent-lines__title'));
+        const options = Object.values(line.option_values ?? {}).filter((value) => !(line.title ?? '').includes(value));
+        if (options.length > 0) label.append(this.element('span', options.join(' · '), 'agent-lines__options'));
+        row.append(label, this.element('span', this.money(line.unit_price * line.quantity, order.currency), 'agent-lines__amount'));
+        lines.append(row);
+      }
+      if (order.total) {
+        const total = this.element('div', undefined, 'agent-lines__row agent-lines__row--total');
+        total.append(this.element('span', this.t('card.total')), this.element('span', this.money(order.total, order.currency), 'agent-lines__amount'));
+        lines.append(total);
       }
       node.append(lines);
     }
 
     if (order.tracking_url) {
-      const link = this.element('a', this.t('card.track_shipment'), 'agent-card__action');
+      const link = this.element('a', `${this.t('card.track_shipment')} ↗`, 'agent-card__action');
       link.href = order.tracking_url;
       link.target = '_blank';
       link.rel = 'noopener';
       node.append(link);
     }
-    if (payload.next_step) node.append(this.element('p', payload.next_step, 'agent-card__intro'));
+    if (payload.next_step) node.append(this.element('p', payload.next_step, 'agent-order__next'));
+  }
+
+  // Sólo la fecha, leída por partes para que la zona horaria no la corra un día.
+  shortDate(value) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value ?? '');
+    if (!match) return value ?? null;
+    try {
+      return new Intl.DateTimeFormat(this.localeValue, { month: 'short', day: 'numeric' }).format(new Date(+match[1], +match[2] - 1, +match[3]));
+    } catch {
+      return match[0];
+    }
   }
 
   renderCheckout(node, payload) {
     const cart = payload.cart ?? { items: [] };
-    node.append(this.element('h3', this.t('card.cart_title'), 'agent-card__title'));
+    const review = payload.intent === 'review';
+    node.classList.toggle('is-review', review);
 
-    const lines = this.element('ul', undefined, 'agent-cart');
-    for (const line of cart.items ?? []) {
-      const item = document.createElement('li');
-      item.append(this.element('span', `${line.quantity} × ${line.title}`));
-      item.append(this.element('span', this.money(line.line_total, cart.currency), 'agent-cart__amount'));
-      lines.append(item);
-    }
-    node.append(lines);
-
-    const total = this.element('p', undefined, 'agent-cart__total');
-    total.append(this.element('span', this.t('card.total')), this.element('strong', this.money(cart.total ?? 0, cart.currency)));
-    node.append(total);
+    const head = this.element('div', undefined, 'agent-checkout__head');
+    head.append(this.element('h3', this.t(review ? 'card.cart_title' : 'card.checkout.ready'), 'agent-card__title'));
+    const pills = this.element('div', undefined, 'agent-checkout__pills');
+    pills.append(this.element('span', this.t('card.checkout.not_charged'), 'agent-pill'));
+    if (payload.fulfillment_method) pills.append(this.element('span', this.t(`card.checkout.method.${payload.fulfillment_method}`), 'agent-pill agent-pill--accent'));
+    head.append(pills);
+    node.append(head);
     if (payload.note) node.append(this.element('p', payload.note, 'agent-card__intro'));
 
+    const lines = this.element('div', undefined, 'agent-lines agent-lines--well');
+    for (const line of cart.items ?? []) {
+      const row = this.element('div', undefined, 'agent-lines__row agent-lines__row--item');
+      const thumb = this.element('span', undefined, 'agent-lines__thumb');
+      if (line.image_url) {
+        const image = document.createElement('img');
+        image.src = line.image_url;
+        image.alt = '';
+        image.loading = 'lazy';
+        thumb.append(image);
+      }
+      const label = this.element('span', undefined, 'agent-lines__label');
+      label.append(this.element('span', `${line.title} × ${line.quantity}`, 'agent-lines__title'));
+      // El nombre de una variante en Sylius ya trae sus opciones; no se repiten debajo.
+      const options = Object.values(line.option_values ?? {}).filter((value) => !(line.title ?? '').includes(value));
+      const meta = [options.length > 0 ? options.join(' · ') : null, line.quantity > 1 ? this.t('card.checkout.each').replace('%price%', this.money(line.unit_price, cart.currency)) : null].filter(Boolean);
+      if (meta.length > 0) label.append(this.element('span', meta.join(' · '), 'agent-lines__options'));
+      row.append(thumb, label, this.element('span', this.money(line.line_total, cart.currency), 'agent-lines__amount'));
+      lines.append(row);
+    }
+
+    const rows = [
+      [this.t('card.checkout.subtotal'), this.money(cart.items_total ?? 0, cart.currency), 'agent-lines__row--first'],
+      cart.promotion_total ? [this.t('card.checkout.discount'), this.money(cart.promotion_total, cart.currency), 'agent-lines__row--ok'] : null,
+      [this.t('card.checkout.shipping'), cart.shipping_total > 0 ? this.money(cart.shipping_total, cart.currency) : this.t('card.checkout.at_checkout'), cart.shipping_total > 0 ? '' : 'agent-lines__row--soft'],
+      [this.t('card.checkout.tax'), this.t('card.checkout.at_checkout'), 'agent-lines__row--soft'],
+      [this.t('card.checkout.estimated_total'), this.money(cart.total ?? 0, cart.currency), 'agent-lines__row--total'],
+    ];
+    for (const entry of rows) {
+      if (!entry) continue;
+      const [label, amount, className] = entry;
+      const row = this.element('div', undefined, `agent-lines__row ${className}`.trim());
+      row.append(this.element('span', label), this.element('span', amount, 'agent-lines__amount'));
+      lines.append(row);
+    }
+    lines.append(this.element('p', this.t(cart.shipping_total > 0 ? 'card.checkout.before_tax_note' : 'card.checkout.before_note'), 'agent-lines__note'));
+    node.append(lines);
+
     if (payload.checkout_url && (cart.items ?? []).length > 0) {
-      const button = this.element('a', payload.checkout_label ?? this.t('card.checkout'), 'agent-card__action agent-card__action--primary');
+      const button = this.element('a', payload.checkout_label ?? this.t('card.checkout.cta'), 'agent-checkout__cta');
       button.href = payload.checkout_url;
       node.append(button);
     }
+    node.append(this.element('p', this.t('card.checkout.footnote'), 'agent-checkout__foot'));
   }
 
   renderChips(chips) {

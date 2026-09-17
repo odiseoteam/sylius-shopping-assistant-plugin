@@ -62,6 +62,7 @@ final class ShowcaseBuilder
                 $payload = $card['payload'];
                 if ('checkout' === $card['component']) {
                     $payload['checkout_url'] = $this->cart->checkoutUrl();
+                    $payload['cart']['items'] = array_map($this->withThumbnail(...), $payload['cart']['items'] ?? []);
                 }
                 $cards[] = ['label' => $label, 'component' => (string) $card['component'], 'payload' => $payload];
 
@@ -89,6 +90,23 @@ final class ShowcaseBuilder
         }
 
         return ['cards' => $cards, 'suggestions' => $fixture['suggestions']];
+    }
+
+    /**
+     * Una línea del carrito del fixture no trae imagen; se toma la del producto del catálogo.
+     *
+     * @param array<string, mixed> $line
+     *
+     * @return array<string, mixed>
+     */
+    private function withThumbnail(array $line): array
+    {
+        if (isset($line['image_url'])) {
+            return $line;
+        }
+        $details = $this->catalog->details((string) $line['product_id']);
+
+        return null === $details?->product->imageUrl ? $line : $line + ['image_url' => $details->product->imageUrl];
     }
 
     /**

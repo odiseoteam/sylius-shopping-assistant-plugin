@@ -43,17 +43,46 @@ card:
     choose_options_message: 'I want to add "%title%" (%id%) to the cart'
     cart_title: 'Your cart'
     total: 'Total'
-    checkout: 'Go to checkout'
-    track_shipment: 'Track the shipment'
+    track_shipment: 'Track package'
     retry: 'Try again'
     price_from: 'from'
     best_for: 'Best for'
     sources: 'Sources'
+    carousel:
+        prev: 'Previous products'
+        next: 'More products'
+    comparison:
+        price_difference: 'Price difference'
+        compared_on: 'Compared on'
+    plan:
+        planned_picks: 'Planned picks'
+        cheapest: '(cheapest option per step)'
+        no_items: 'No items to show for this step.'
+        steps_without_items: '%count% step(s) with no items to show'
     order:
-        payment: 'Payment'
-        shipping: 'Shipping'
-        eta: 'Arrives'
         number: 'Order'
+        stage:
+            placed: 'Placed'
+            paid: 'Paid'
+            shipped: 'Shipped'
+    checkout:
+        ready: 'Ready to check out'
+        not_charged: 'Not charged'
+        method:
+            delivery: 'Delivery'
+            pickup: 'Pickup'
+            shipping: 'Shipping'
+        each: '%price% each'
+        subtotal: 'Subtotal'
+        discount: 'Discount'
+        shipping: 'Shipping'
+        tax: 'Tax'
+        at_checkout: 'Calculated at checkout'
+        estimated_total: 'Estimated total'
+        before_note: 'Before shipping and tax; the final total appears at checkout.'
+        before_tax_note: 'Before tax; the final total appears at checkout.'
+        cta: 'Continue to checkout'
+        footnote: 'Nothing is charged here. Payment happens when you check out.'
 
 # Status line shown while each tool runs, when the model sent no label of its own.
 tool:

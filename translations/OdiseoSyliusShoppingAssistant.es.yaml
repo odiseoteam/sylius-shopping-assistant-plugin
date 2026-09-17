@@ -37,17 +37,46 @@ card:
     choose_options_message: 'Quiero agregar "%title%" (%id%) al carrito'
     cart_title: 'Tu carrito'
     total: 'Total'
-    checkout: 'Ir al checkout'
     track_shipment: 'Seguir el envío'
     retry: 'Reintentar'
     price_from: 'desde'
     best_for: 'Ideal para'
     sources: 'Fuentes'
+    carousel:
+        prev: 'Productos anteriores'
+        next: 'Más productos'
+    comparison:
+        price_difference: 'Diferencia de precio'
+        compared_on: 'Comparado por'
+    plan:
+        planned_picks: 'Selección'
+        cheapest: '(la opción más barata de cada paso)'
+        no_items: 'No hay productos para este paso.'
+        steps_without_items: '%count% paso(s) sin productos'
     order:
-        payment: 'Pago'
-        shipping: 'Envío'
-        eta: 'Llega'
         number: 'Pedido #'
+        stage:
+            placed: 'Realizado'
+            paid: 'Pagado'
+            shipped: 'Enviado'
+    checkout:
+        ready: 'Listo para el checkout'
+        not_charged: 'Sin cargo'
+        method:
+            delivery: 'Envío'
+            pickup: 'Retiro'
+            shipping: 'Envío'
+        each: '%price% c/u'
+        subtotal: 'Subtotal'
+        discount: 'Descuento'
+        shipping: 'Envío'
+        tax: 'Impuestos'
+        at_checkout: 'Se calcula en el checkout'
+        estimated_total: 'Total estimado'
+        before_note: 'Sin envío ni impuestos; el total final aparece en el checkout.'
+        before_tax_note: 'Sin impuestos; el total final aparece en el checkout.'
+        cta: 'Continuar al checkout'
+        footnote: 'Acá no se cobra nada. El pago se hace en el checkout.'
 
 tool:
     search_products: 'Buscando en el catálogo…'
