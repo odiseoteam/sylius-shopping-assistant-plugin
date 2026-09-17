@@ -36,7 +36,7 @@ final class FulfillmentCapability implements Capability
             [
                 'type' => 'object',
                 'properties' => [
-                    'postal_code' => ['type' => 'string', 'maxLength' => 12, 'description' => 'Delivery postal code (código postal), when the customer gave one.'],
+                    'postal_code' => ['type' => 'string', 'maxLength' => 12, 'description' => 'Delivery postal code, when the customer gave one.'],
                 ],
                 'additionalProperties' => false,
             ],

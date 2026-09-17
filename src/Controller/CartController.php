@@ -19,6 +19,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * El botón "Agregar" de una card: corre `add_to_cart` por el mismo executor que el modelo, así
@@ -28,11 +29,12 @@ use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
  */
 final class CartController
 {
-    private const NOTE = 'El cliente tocó "Agregar" en %s (%s), cantidad %d.';
+    /** Goes into the prompt, not to the shopper: it stays in the prompt's own language. */
+    private const NOTE = 'The customer pressed "Add" on %s (%s), quantity %d.';
 
     private const HELD = [
-        ProvenanceGate::NAME => 'Ese producto no salió en esta conversación.',
-        CartCapability::OPTIONS_GATE => 'Elegí las opciones con el asistente antes de agregarlo.',
+        ProvenanceGate::NAME => 'error.http.not_in_conversation',
+        CartCapability::OPTIONS_GATE => 'error.http.choose_options',
     ];
 
     public function __construct(
@@ -41,6 +43,7 @@ final class CartController
         private readonly CartOperator $cart,
         private readonly LoggerInterface $logger,
         private readonly RateLimiterFactoryInterface $limiter,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -49,14 +52,14 @@ final class CartController
         $record = $this->sessions->resolve($request);
 
         if (!$this->limiter->create($record->sessionId)->consume()->isAccepted()) {
-            return new JsonResponse(['error' => 'Demasiados cambios en poco tiempo. Probá en un rato.'], 429);
+            return new JsonResponse(['error' => $this->trans('error.http.too_many_cart_changes')], 429);
         }
 
         $body = $request->toArray();
         $productId = trim((string) ($body['product_id'] ?? ''));
         $quantity = max(1, (int) ($body['quantity'] ?? 1));
         if ('' === $productId) {
-            return new JsonResponse(['error' => 'Falta el producto.'], 400);
+            return new JsonResponse(['error' => $this->trans('error.http.missing_product')], 400);
         }
 
         // Igual que en el chat: el carrito se persiste antes de escribir, para que quede en la sesión.
@@ -79,11 +82,11 @@ final class CartController
             // El detalle está escrito para el modelo; queda en el log, el botón recibe el resumen.
             $this->logger->notice('the direct add was refused by the cart', ['reason' => $unavailable->getMessage()]);
 
-            return new JsonResponse(['error' => 'No hay stock suficiente de ese producto.'], 400);
+            return new JsonResponse(['error' => $this->trans('error.http.out_of_stock')], 400);
         } catch (\Throwable $failed) {
             $this->logger->error('the direct add failed', ['exception' => $failed]);
 
-            return new JsonResponse(['error' => 'No pudimos agregarlo. Probá de nuevo en un momento.'], 503);
+            return new JsonResponse(['error' => $this->trans('error.http.add_failed')], 503);
         }
 
         if ($outcome->refused()) {
@@ -95,7 +98,7 @@ final class CartController
 
     private function reason(ToolOutcome $outcome): string
     {
-        return self::HELD[$outcome->blocked ?? ''] ?? 'No se pudo agregar. Pedíselo al asistente.';
+        return $this->trans(self::HELD[$outcome->blocked ?? ''] ?? 'error.http.add_refused');
     }
 
     /** @return array<string, mixed>|null */
@@ -108,5 +111,10 @@ final class CartController
         }
 
         return null;
+    }
+
+    private function trans(string $key): string
+    {
+        return $this->translator->trans($key, [], 'OdiseoSyliusShoppingAssistant');
     }
 }

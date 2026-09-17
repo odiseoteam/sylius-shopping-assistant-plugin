@@ -17,6 +17,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Un turno, en Server-Sent Events. El registro se muta mientras corre el turno y se escribe en
@@ -25,6 +26,9 @@ use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
  */
 final class ChatController
 {
+    /** Goes into the prompt, not to the shopper: it stays in the prompt's own language. */
+    private const APP_EVENTS_LABEL = 'What happened in the store';
+
     public function __construct(
         private readonly AgentSessionResolver $sessions,
         private readonly AgentLoop $agent,
@@ -32,6 +36,7 @@ final class ChatController
         private readonly LoggerInterface $logger,
         private readonly RateLimiterFactoryInterface $perIp,
         private readonly RateLimiterFactoryInterface $perSession,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -41,12 +46,12 @@ final class ChatController
 
         if (!$this->perIp->create($request->getClientIp() ?? 'unknown')->consume()->isAccepted()
             || !$this->perSession->create($record->sessionId)->consume()->isAccepted()) {
-            return new JsonResponse(['error' => 'Demasiados mensajes en poco tiempo. Probá en un rato.'], 429);
+            return new JsonResponse(['error' => $this->trans('error.http.too_many_messages')], 429);
         }
 
         $message = trim((string) ($request->toArray()['message'] ?? ''));
         if ('' === $message) {
-            return new JsonResponse(['error' => 'El mensaje está vacío.'], 400);
+            return new JsonResponse(['error' => $this->trans('error.http.empty_message')], 400);
         }
 
         // La sesión PHP se guarda al emitir la respuesta: un carrito creado durante el stream
@@ -54,7 +59,7 @@ final class ChatController
         $this->cart->ensureCart();
 
         $session = $this->sessions->context($record, $request);
-        $record->messages[] = Transcript::userTurn($message, $record->pendingAppEvents, 'Lo que pasó en la tienda');
+        $record->messages[] = Transcript::userTurn($message, $record->pendingAppEvents, self::APP_EVENTS_LABEL);
         $record->pendingAppEvents = [];
 
         $response = new StreamedResponse(function () use ($record, $session): void {
@@ -74,12 +79,12 @@ final class ChatController
                 }
             } catch (AuthenticationException $failed) {
                 $this->logger->error('the model credential was rejected', ['exception' => $failed]);
-                $this->write(SseEncoder::encode(AgentEvent::error('El asistente no está configurado en este entorno. Escribinos y te respondemos igual.')));
+                $this->write(SseEncoder::encode(AgentEvent::error($this->trans('error.http.not_configured'))));
 
                 return;
             } catch (\Throwable $failed) {
                 $this->logger->error('the agent turn failed', ['exception' => $failed]);
-                $this->write(SseEncoder::encode(AgentEvent::error('Se nos complicó algo de este lado. Probá de nuevo en un momento.')));
+                $this->write(SseEncoder::encode(AgentEvent::error($this->trans('error.http.turn_failed'))));
 
                 return;
             }
@@ -98,5 +103,10 @@ final class ChatController
     {
         echo $frame;
         flush();
+    }
+
+    private function trans(string $key): string
+    {
+        return $this->translator->trans($key, [], 'OdiseoSyliusShoppingAssistant');
     }
 }

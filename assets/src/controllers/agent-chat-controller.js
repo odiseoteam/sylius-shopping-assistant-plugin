@@ -1,5 +1,6 @@
 import { Controller } from '@hotwired/stimulus';
 import { describeToolCall, pendingComponent } from '../agent/tool-copy.js';
+import { translator } from '../agent/i18n.js';
 import { renderMarkdown } from '../agent/markdown.js';
 import { clearTranscript, loadTranscript, rememberPanelOpen, saveTranscript, wasPanelOpen } from '../agent/transcript-store.js';
 
@@ -18,13 +19,18 @@ import { clearTranscript, loadTranscript, rememberPanelOpen, saveTranscript, was
  */
 export default class extends Controller {
   static targets = ['panel', 'launcher', 'thread', 'welcome', 'chips', 'form', 'input', 'submit', 'status', 'indicator'];
-  static values = { principal: String, sessionUrl: String, chatUrl: String, cartAddUrl: String, showcase: Object };
+  static values = {
+    principal: String, sessionUrl: String, chatUrl: String, cartAddUrl: String, showcase: Object,
+    // Copy resuelto por el traductor de Symfony, y el locale/moneda del canal para los precios.
+    i18n: Object, locale: { type: String, default: 'en' }, currency: { type: String, default: 'USD' },
+  };
 
   static STORAGE_KEY = 'commerce_agent.session';
   static STICK_PX = 96;
   static INPUT_MAX_LINES = 6;
 
   connect() {
+    this.t = translator(this.i18nValue);
     this.sessionId = null;
     this.open = false;
     this.stick = true;
@@ -50,7 +56,7 @@ export default class extends Controller {
     if (this.hasWelcomeTarget) this.welcomeTarget.remove();
     this.threadTarget.append(this.element('p', 'activity', 'agent-showcase__label'));
     const busy = this.activityLine();
-    busy.message.textContent = 'Buscando productos';
+    busy.message.textContent = this.t('tool.search_products');
     this.threadTarget.append(this.activityLine().line, busy.line);
     for (const card of this.showcaseValue.cards) {
       this.threadTarget.append(this.element('p', card.label, 'agent-showcase__label'));
@@ -136,7 +142,7 @@ export default class extends Controller {
     try {
       await this.stream(message);
     } catch {
-      this.appendError('Se cortó la conexión. Probá de nuevo.');
+      this.appendError(this.t('error.js.connection_lost'));
     } finally {
       this.closeTurn();
       this.setBusy(false);
@@ -179,7 +185,7 @@ export default class extends Controller {
     }
 
     if (!response.ok || !response.body) {
-      this.appendError('El asistente no está disponible en este momento.');
+      this.appendError(this.t('error.js.unavailable'));
       return;
     }
 
@@ -275,7 +281,7 @@ export default class extends Controller {
     this.setAddPhase(button, 'busy');
 
     let ok = false;
-    let reason = 'No se pudo agregar. Pedíselo al asistente.';
+    let reason = this.t('error.js.add_refused');
     try {
       const response = await this.postCartAdd(product.product_id, 1);
       if (response.ok) {
@@ -284,12 +290,12 @@ export default class extends Controller {
         this.cartChanged(data.cart, 'button');
       } else if (response.status === 401) {
         this.forgetSession();
-        reason = 'La conversación venció. Escribile al asistente de nuevo.';
+        reason = this.t('error.js.session_expired');
       } else {
         reason = (await response.json().catch(() => ({}))).error ?? reason;
       }
     } catch {
-      reason = 'Se cortó la conexión. Probá de nuevo.';
+      reason = this.t('error.js.connection_lost');
     }
 
     this.setAddPhase(button, ok ? 'done' : 'error', ok ? null : reason);
@@ -311,7 +317,7 @@ export default class extends Controller {
     button.disabled = phase === 'busy';
     button.classList.toggle('is-done', phase === 'done');
     button.classList.toggle('is-error', phase === 'error');
-    button.textContent = { busy: 'Agregando…', done: 'Agregado', error: 'No se agregó' }[phase] ?? 'Agregar';
+    button.textContent = { busy: this.t('card.adding'), done: this.t('card.added'), error: this.t('card.add_failed') }[phase] ?? this.t('card.add');
 
     // El motivo queda a la vista hasta el próximo intento.
     const card = button.closest('.agent-product');
@@ -352,7 +358,7 @@ export default class extends Controller {
     }
     clearTimeout(this.turn.messageTimer);
     this.turn = null;
-    this.setStatus('En línea');
+    this.setStatus(this.t('widget.status.online'));
     if (this.sessionId) saveTranscript(this.sessionId, this.items);
     requestAnimationFrame(() => this.scroll());
   }
@@ -421,7 +427,7 @@ export default class extends Controller {
     const indicator = template ? template.cloneNode(true) : this.element('i', undefined, 'agent-activity__dot');
     indicator.classList.add('agent-activity__indicator');
     const line = this.element('p', undefined, 'agent-activity');
-    line.setAttribute('aria-label', 'Pensando');
+    line.setAttribute('aria-label', this.t('widget.status.thinking'));
     const message = this.element('span');
     line.append(indicator, message);
     return { line, message };
@@ -458,7 +464,7 @@ export default class extends Controller {
   toolCalled(data) {
     if (!this.turn) return;
     this.turn.afterTool = true;
-    const label = typeof data.label === 'string' && data.label.trim() !== '' ? data.label.trim() : describeToolCall(data.tool, data.input ?? {});
+    const label = typeof data.label === 'string' && data.label.trim() !== '' ? data.label.trim() : describeToolCall(data.tool, data.input ?? {}, this.t);
     this.setActivity(label);
 
     const component = pendingComponent(data.tool);
@@ -599,7 +605,7 @@ export default class extends Controller {
       media.append(this.element('span', '🧸', 'agent-product__placeholder'));
     }
     if (product.in_stock === false) {
-      media.append(this.element('span', 'Sin stock', 'agent-product__badge agent-product__badge--out'));
+      media.append(this.element('span', this.t('card.out_of_stock'), 'agent-product__badge agent-product__badge--out'));
     } else if (this.discount(product)) {
       media.append(this.element('span', `-${this.discount(product)}%`, 'agent-product__badge agent-product__badge--off'));
     }
@@ -617,7 +623,7 @@ export default class extends Controller {
     if (note) body.append(this.element('p', note, 'agent-product__note'));
 
     if (product.in_stock !== false) {
-      const add = this.element('button', product.has_options ? 'Elegir opciones' : 'Agregar', 'agent-product__add');
+      const add = this.element('button', product.has_options ? this.t('card.choose_options') : this.t('card.add'), 'agent-product__add');
       add.type = 'button';
       add.dataset.phase = 'idle';
       add.addEventListener('click', () => (product.has_options
@@ -637,7 +643,7 @@ export default class extends Controller {
 
   price(product) {
     const wrapper = this.element('p', undefined, 'agent-product__price');
-    if (product.has_options) wrapper.append(this.element('span', 'desde', 'agent-product__from'));
+    if (product.has_options) wrapper.append(this.element('span', this.t('card.price_from'), 'agent-product__from'));
     wrapper.append(this.element('strong', this.money(product.price, product.currency)));
     if (product.original_price && product.original_price > product.price) {
       wrapper.append(this.element('s', this.money(product.original_price, product.currency)));
@@ -650,14 +656,14 @@ export default class extends Controller {
 
     const grid = this.element('div', undefined, 'agent-comparison');
     for (const entry of payload.entries ?? []) {
-      const column = this.productCard(entry, entry.best_for ? `Ideal para: ${entry.best_for}` : null);
+      const column = this.productCard(entry, entry.best_for ? `${this.t('card.best_for')}: ${entry.best_for}` : null);
       if (entry.product_id === payload.recommended_product_id) {
         column.classList.add('agent-product--recommended');
-        column.prepend(this.element('span', 'Recomendado', 'agent-product__ribbon'));
+        column.prepend(this.element('span', this.t('card.recommended'), 'agent-product__ribbon'));
       }
       if (entry.price_delta > 0) column.append(this.element('p', `+ ${this.money(entry.price_delta, entry.currency)}`, 'agent-product__delta'));
 
-      for (const [label, items, className] of [['Pros', entry.pros, 'pros'], ['Contras', entry.cons, 'cons']]) {
+      for (const [label, items, className] of [[this.t('card.pros'), entry.pros, 'pros'], [this.t('card.cons'), entry.cons, 'cons']]) {
         if ((items ?? []).length === 0) continue;
         const list = this.element('ul', undefined, `agent-comparison__${className}`);
         list.append(this.element('li', label, 'agent-comparison__label'));
@@ -707,20 +713,20 @@ export default class extends Controller {
       node.append(list);
     }
     if ((payload.sources ?? []).length > 0) {
-      node.append(this.element('p', `Fuentes: ${payload.sources.join(' · ')}`, 'agent-card__sources'));
+      node.append(this.element('p', `${this.t('card.sources')}: ${payload.sources.join(' · ')}`, 'agent-card__sources'));
     }
   }
 
   renderOrderStatus(node, payload) {
     const order = payload.order ?? {};
     const head = this.element('div', undefined, 'agent-order__head');
-    head.append(this.element('h3', `Pedido #${order.order_id ?? ''}`, 'agent-card__title'));
+    head.append(this.element('h3', `${this.t('card.order.number')} ${order.order_id ?? ''}`, 'agent-card__title'));
     if (order.status) head.append(this.element('span', order.status, 'agent-order__state'));
     node.append(head);
     if (payload.summary) node.append(this.element('p', payload.summary));
 
     const facts = this.element('dl', undefined, 'agent-order');
-    for (const [label, value] of [['Pago', order.payment_state], ['Envío', order.shipping_state], ['Llega', order.estimated_delivery], ['Total', order.total ? this.money(order.total, order.currency) : null]]) {
+    for (const [label, value] of [[this.t('card.order.payment'), order.payment_state], [this.t('card.order.shipping'), order.shipping_state], [this.t('card.order.eta'), order.estimated_delivery], [this.t('card.total'), order.total ? this.money(order.total, order.currency) : null]]) {
       if (!value) continue;
       facts.append(this.element('dt', label));
       facts.append(this.element('dd', value));
@@ -738,7 +744,7 @@ export default class extends Controller {
     }
 
     if (order.tracking_url) {
-      const link = this.element('a', 'Seguir el envío', 'agent-card__action');
+      const link = this.element('a', this.t('card.track_shipment'), 'agent-card__action');
       link.href = order.tracking_url;
       link.target = '_blank';
       link.rel = 'noopener';
@@ -749,7 +755,7 @@ export default class extends Controller {
 
   renderCheckout(node, payload) {
     const cart = payload.cart ?? { items: [] };
-    node.append(this.element('h3', 'Tu carrito', 'agent-card__title'));
+    node.append(this.element('h3', this.t('card.cart_title'), 'agent-card__title'));
 
     const lines = this.element('ul', undefined, 'agent-cart');
     for (const line of cart.items ?? []) {
@@ -761,12 +767,12 @@ export default class extends Controller {
     node.append(lines);
 
     const total = this.element('p', undefined, 'agent-cart__total');
-    total.append(this.element('span', 'Total'), this.element('strong', this.money(cart.total ?? 0, cart.currency)));
+    total.append(this.element('span', this.t('card.total')), this.element('strong', this.money(cart.total ?? 0, cart.currency)));
     node.append(total);
     if (payload.note) node.append(this.element('p', payload.note, 'agent-card__intro'));
 
     if (payload.checkout_url && (cart.items ?? []).length > 0) {
-      const button = this.element('a', payload.checkout_label ?? 'Ir al checkout', 'agent-card__action agent-card__action--primary');
+      const button = this.element('a', payload.checkout_label ?? this.t('card.checkout'), 'agent-card__action agent-card__action--primary');
       button.href = payload.checkout_url;
       node.append(button);
     }
@@ -824,7 +830,7 @@ export default class extends Controller {
     const node = this.element('div', undefined, 'agent-error');
     node.setAttribute('role', 'alert');
     node.append(this.element('span', message));
-    const retry = this.element('button', 'Reintentar', 'agent-error__retry');
+    const retry = this.element('button', this.t('card.retry'), 'agent-error__retry');
     retry.type = 'button';
     retry.addEventListener('click', () => this.retry());
     node.append(retry);
@@ -842,10 +848,10 @@ export default class extends Controller {
   setBusy(busy) {
     this.busy = busy;
     this.inputTarget.disabled = busy;
-    this.inputTarget.placeholder = busy ? 'Pensando…' : 'Escribí tu consulta';
+    this.inputTarget.placeholder = this.t(busy ? 'widget.input.placeholder_busy' : 'widget.input.placeholder');
     this.submitTarget.disabled = busy || this.inputTarget.value.trim() === '';
     this.panelTarget.classList.toggle('is-busy', busy);
-    if (busy) this.setStatus('Escribiendo…');
+    if (busy) this.setStatus(this.t('widget.status.typing'));
   }
 
   // El scroll sigue a la respuesta mientras el lector esté abajo; si subió a leer, se queda.
@@ -868,11 +874,12 @@ export default class extends Controller {
     return node;
   }
 
+  // El locale y la moneda salen del canal, no del código: formatear siempre en es-AR con cero
+  // decimales redondeaba los precios de cualquier tienda que no vendiera en pesos.
   money(amount, currency) {
-    const code = currency || 'ARS';
+    const code = currency || this.currencyValue;
     try {
-      const number = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 }).format(amount);
-      return code === 'ARS' ? `$${number}` : `${code} ${number}`;
+      return new Intl.NumberFormat(this.localeValue, { style: 'currency', currency: code }).format(amount);
     } catch {
       return `${code} ${amount}`;
     }

@@ -1,21 +1,8 @@
 // Lo que ve el comprador mientras corre cada tool, cuando el modelo no mandó su propio label.
-
-const TOOL_COPY = {
-  search_products: 'Buscando en el catálogo…',
-  get_product_details: 'Leyendo la ficha…',
-  search_policies: 'Revisando las políticas…',
-  get_orders: 'Buscando tus pedidos…',
-  get_order_status: 'Buscando tu pedido…',
-  get_fulfillment_options: 'Consultando envíos y retiro…',
-  get_cart: 'Revisando el carrito…',
-  add_to_cart: 'Actualizando el carrito…',
-  update_cart_item: 'Actualizando el carrito…',
-  remove_from_cart: 'Actualizando el carrito…',
-  checkout: 'Preparando el resumen…',
-  recall_memories: 'Recordando lo que me contaste…',
-  save_memory: 'Anotando para la próxima…',
-  load_skill: 'Cargando…',
-};
+//
+// El texto ya no vive acá: lo resuelve el traductor de Symfony y llega al controller como
+// diccionario. Este módulo solo sabe qué clave le toca a cada tool, y recibe la función `t`
+// para resolverla.
 
 const QUERY_TOOLS = new Set(['search_products', 'search_policies']);
 
@@ -29,14 +16,33 @@ const PENDING_COMPONENT = {
   present_order_status: 'order_status',
 };
 
-export function describeToolCall(tool, input = {}) {
-  const copy = TOOL_COPY[tool];
+// Las tools que tienen una línea propia en el catálogo; el resto cae al nombre de la tool.
+const KNOWN_TOOLS = new Set([
+  'search_products',
+  'get_product_details',
+  'search_policies',
+  'get_orders',
+  'get_order_status',
+  'get_fulfillment_options',
+  'get_cart',
+  'add_to_cart',
+  'update_cart_item',
+  'remove_from_cart',
+  'checkout',
+  'recall_memories',
+  'save_memory',
+  'load_skill',
+]);
+
+export function describeToolCall(tool, input = {}, t = (key) => key) {
+  const copy = KNOWN_TOOLS.has(tool) ? t(`tool.${tool}`) : null;
   const query = typeof input.query === 'string' ? input.query.trim() : '';
   if (copy && query && QUERY_TOOLS.has(tool)) {
     return `${copy.replace(/…$/, '')} · “${query}”`;
   }
   if (copy) return copy;
-  if (tool.startsWith('present_')) return 'Armando la respuesta…';
+  if (tool.startsWith('present_')) return t('tool.presenting');
+
   return `${tool.replaceAll('_', ' ')}…`;
 }
 

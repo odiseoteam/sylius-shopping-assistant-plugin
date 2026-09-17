@@ -1,10 +1,65 @@
 {# Widget del asistente de compras: lanzador flotante y panel. El principal (cliente o
-   invitado) viaja como valor del controller para que un login abra una sesión nueva. #}
+   invitado) viaja como valor del controller para que un login abra una sesión nueva.
+
+   El copy del widget sale del dominio OdiseoSyliusShoppingAssistant. Lo que necesita el JS viaja
+   como diccionario plano en `i18n`, así el navegador no carga un runtime de traducción y la
+   tienda puede pisar cualquier texto con un catálogo propio, sin duplicar este template. #}
 {% set principal = sylius.customer is not null ? 'customer-' ~ sylius.customer.id : 'guest' %}
 {% set showcase = showcase|default(null) %}
+{% set domain = 'OdiseoSyliusShoppingAssistant' %}
+{% set i18n = {
+    'card.pros': 'card.pros'|trans({}, domain),
+    'card.cons': 'card.cons'|trans({}, domain),
+    'card.recommended': 'card.recommended'|trans({}, domain),
+    'card.out_of_stock': 'card.out_of_stock'|trans({}, domain),
+    'card.add': 'card.add'|trans({}, domain),
+    'card.adding': 'card.adding'|trans({}, domain),
+    'card.added': 'card.added'|trans({}, domain),
+    'card.add_failed': 'card.add_failed'|trans({}, domain),
+    'card.choose_options': 'card.choose_options'|trans({}, domain),
+    'card.cart_title': 'card.cart_title'|trans({}, domain),
+    'card.total': 'card.total'|trans({}, domain),
+    'card.checkout': 'card.checkout'|trans({}, domain),
+    'card.track_shipment': 'card.track_shipment'|trans({}, domain),
+    'card.retry': 'card.retry'|trans({}, domain),
+    'card.order.payment': 'card.order.payment'|trans({}, domain),
+    'card.order.shipping': 'card.order.shipping'|trans({}, domain),
+    'card.order.eta': 'card.order.eta'|trans({}, domain),
+    'card.order.number': 'card.order.number'|trans({}, domain),
+    'card.price_from': 'card.price_from'|trans({}, domain),
+    'card.best_for': 'card.best_for'|trans({}, domain),
+    'card.sources': 'card.sources'|trans({}, domain),
+    'widget.input.placeholder': 'widget.input.placeholder'|trans({}, domain),
+    'widget.input.placeholder_busy': 'widget.input.placeholder_busy'|trans({}, domain),
+    'widget.status.online': 'widget.status.online'|trans({}, domain),
+    'widget.status.typing': 'widget.status.typing'|trans({}, domain),
+    'widget.status.thinking': 'widget.status.thinking'|trans({}, domain),
+    'tool.search_products': 'tool.search_products'|trans({}, domain),
+    'tool.get_product_details': 'tool.get_product_details'|trans({}, domain),
+    'tool.search_policies': 'tool.search_policies'|trans({}, domain),
+    'tool.get_orders': 'tool.get_orders'|trans({}, domain),
+    'tool.get_order_status': 'tool.get_order_status'|trans({}, domain),
+    'tool.get_fulfillment_options': 'tool.get_fulfillment_options'|trans({}, domain),
+    'tool.get_cart': 'tool.get_cart'|trans({}, domain),
+    'tool.add_to_cart': 'tool.add_to_cart'|trans({}, domain),
+    'tool.update_cart_item': 'tool.update_cart_item'|trans({}, domain),
+    'tool.remove_from_cart': 'tool.remove_from_cart'|trans({}, domain),
+    'tool.checkout': 'tool.checkout'|trans({}, domain),
+    'tool.recall_memories': 'tool.recall_memories'|trans({}, domain),
+    'tool.save_memory': 'tool.save_memory'|trans({}, domain),
+    'tool.load_skill': 'tool.load_skill'|trans({}, domain),
+    'tool.presenting': 'tool.presenting'|trans({}, domain),
+    'error.js.connection_lost': 'error.js.connection_lost'|trans({}, domain),
+    'error.js.unavailable': 'error.js.unavailable'|trans({}, domain),
+    'error.js.session_expired': 'error.js.session_expired'|trans({}, domain),
+    'error.js.add_refused': 'error.js.add_refused'|trans({}, domain),
+} %}
 <div class="agent-widget{{ showcase ? ' agent-widget--showcase' : '' }}"
      data-controller="agent-chat"
      {% if showcase %}data-agent-chat-showcase-value="{{ showcase|json_encode }}"{% endif %}
+     data-agent-chat-i18n-value="{{ i18n|json_encode }}"
+     data-agent-chat-locale-value="{{ app.request.locale|replace({'_': '-'}) }}"
+     data-agent-chat-currency-value="{{ sylius.channel.baseCurrency.code }}"
      data-agent-chat-principal-value="{{ principal }}"
      data-agent-chat-session-url-value="{{ path('odiseo_sylius_shopping_assistant_session_start') }}"
      data-agent-chat-chat-url-value="{{ path('odiseo_sylius_shopping_assistant_chat') }}"
@@ -13,25 +68,26 @@
     <button type="button" class="agent-widget__launcher" data-agent-chat-target="launcher"
             data-action="agent-chat#toggle" aria-expanded="false" aria-controls="agent-chat-panel">
         <svg class="agent-widget__launcher-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 3c4.97 0 9 3.36 9 7.5S16.97 18 12 18c-.72 0-1.42-.07-2.09-.2L5.5 20l.62-3.36C4.2 15.3 3 13.02 3 10.5 3 6.36 7.03 3 12 3Z"/>
-            <path class="agent-widget__launcher-spark" d="M17.5 2.5l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z"/>
+            <path d="M9.5 3a.6.6 0 0 1 .57.42l.93 2.86a4.2 4.2 0 0 0 2.72 2.72l2.86.93a.6.6 0 0 1 0 1.14l-2.86.93a4.2 4.2 0 0 0-2.72 2.72l-.93 2.86a.6.6 0 0 1-1.14 0l-.93-2.86a4.2 4.2 0 0 0-2.72-2.72l-2.86-.93a.6.6 0 0 1 0-1.14l2.86-.93A4.2 4.2 0 0 0 8 6.28L8.93 3.42A.6.6 0 0 1 9.5 3Z"/>
+            <path class="agent-widget__launcher-spark" d="M18 2a.5.5 0 0 1 .48.35l.35 1.1a1.8 1.8 0 0 0 1.16 1.16l1.1.35a.5.5 0 0 1 0 .96l-1.1.35a1.8 1.8 0 0 0-1.16 1.16l-.35 1.1a.5.5 0 0 1-.96 0l-.35-1.1a1.8 1.8 0 0 0-1.16-1.16l-1.1-.35a.5.5 0 0 1 0-.96l1.1-.35A1.8 1.8 0 0 0 16.67 3.4l.35-1.1A.5.5 0 0 1 18 2Z"/>
+            <path class="agent-widget__launcher-spark" d="M17.25 14.5a.5.5 0 0 1 .47.33l.3.87c.1.3.34.53.63.63l.87.3a.5.5 0 0 1 0 .94l-.87.3c-.3.1-.53.34-.63.63l-.3.87a.5.5 0 0 1-.94 0l-.3-.87a1 1 0 0 0-.63-.63l-.87-.3a.5.5 0 0 1 0-.94l.87-.3c.3-.1.53-.34.63-.63l.3-.87a.5.5 0 0 1 .47-.33Z"/>
         </svg>
-        <span>Asistente</span>
+        <span>{{ 'widget.launcher'|trans({}, domain) }}</span>
     </button>
 
     <section id="agent-chat-panel" class="agent-widget__panel" data-agent-chat-target="panel" hidden
-             role="dialog" aria-label="Asistente de compras">
+             role="dialog" aria-label="{{ 'widget.dialog_label'|trans({}, domain) }}">
         <header class="agent-widget__head">
             <div class="agent-widget__identity">
                 <span class="agent-widget__avatar" aria-hidden="true">
                     <svg viewBox="0 0 24 24"><path d="M12 3c4.97 0 9 3.36 9 7.5S16.97 18 12 18c-.72 0-1.42-.07-2.09-.2L5.5 20l.62-3.36C4.2 15.3 3 13.02 3 10.5 3 6.36 7.03 3 12 3Z"/></svg>
                 </span>
                 <div>
-                    <strong class="agent-widget__title">Asistente de {{ sylius.channel.name }}</strong>
-                    <span class="agent-widget__status" data-agent-chat-target="status">En línea</span>
+                    <strong class="agent-widget__title">{{ 'widget.title'|trans({'%channel%': sylius.channel.name}, domain) }}</strong>
+                    <span class="agent-widget__status" data-agent-chat-target="status">{{ 'widget.status.online'|trans({}, domain) }}</span>
                 </div>
             </div>
-            <button type="button" class="agent-widget__close" data-action="agent-chat#toggle" aria-label="Cerrar">
+            <button type="button" class="agent-widget__close" data-action="agent-chat#toggle" aria-label="{{ 'widget.close'|trans({}, domain) }}">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
             </button>
         </header>
@@ -40,26 +96,26 @@
 
         <div class="agent-widget__thread" data-agent-chat-target="thread" data-action="scroll->agent-chat#trackScroll" aria-live="polite">
             <div class="agent-widget__welcome" data-agent-chat-target="welcome">
-                <p class="agent-widget__welcome-title">¿Qué estás buscando?</p>
-                <p>Contame para quién es el regalo, qué querés armar o sobre qué pedido tenés dudas.</p>
+                <p class="agent-widget__welcome-title">{{ 'widget.welcome.title'|trans({}, domain) }}</p>
+                <p>{{ 'widget.welcome.body'|trans({}, domain) }}</p>
             </div>
         </div>
 
-        {# Chips de arranque: la tienda las escribe, el controller las reemplaza por las del turno. #}
+        {# Chips de arranque: la tienda las escribe en su catálogo, el controller las reemplaza
+           por las del turno. #}
         <div class="agent-widget__chips" data-agent-chat-target="chips" data-action="click->agent-chat#pick">
-            <button type="button" class="agent-chip">Un regalo para un chico de 5 años</button>
-            <button type="button" class="agent-chip">Qué hay en liquidación</button>
-            <button type="button" class="agent-chip">Seguimiento de mi pedido</button>
-            <button type="button" class="agent-chip">Cuánto cuesta el envío</button>
+            {% for chip in ['first', 'second', 'third', 'fourth'] %}
+                <button type="button" class="agent-chip">{{ ('widget.chips.' ~ chip)|trans({}, domain) }}</button>
+            {% endfor %}
         </div>
 
         <form class="agent-widget__composer" data-agent-chat-target="form" data-action="agent-chat#send">
-            <label class="visually-hidden" for="agent-chat-input">Tu mensaje</label>
+            <label class="visually-hidden" for="agent-chat-input">{{ 'widget.input.label'|trans({}, domain) }}</label>
             <textarea id="agent-chat-input" rows="1" maxlength="1000" autocomplete="off"
-                      placeholder="Escribí tu consulta"
+                      placeholder="{{ 'widget.input.placeholder'|trans({}, domain) }}"
                       data-agent-chat-target="input"
                       data-action="keydown->agent-chat#keydown input->agent-chat#draft"></textarea>
-            <button type="submit" class="agent-widget__send" data-agent-chat-target="submit" aria-label="Enviar" disabled>
+            <button type="submit" class="agent-widget__send" data-agent-chat-target="submit" aria-label="{{ 'widget.send'|trans({}, domain) }}" disabled>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
             </button>
         </form>
