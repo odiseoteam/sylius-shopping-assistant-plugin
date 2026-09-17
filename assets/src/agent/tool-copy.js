@@ -19,11 +19,14 @@ const TOOL_COPY = {
 
 const QUERY_TOOLS = new Set(['search_products', 'search_policies']);
 
-// La card esqueleto que se monta al arrancar la tool, si su resultado suele llegar como card.
+// La card esqueleto se monta cuando el modelo empieza a escribir la card, no antes: anclarla
+// a la búsqueda mostraba un esqueleto que después no llegaba si el modelo respondía en texto.
 const PENDING_COMPONENT = {
-  search_products: 'products',
-  get_orders: 'order_status',
-  get_order_status: 'order_status',
+  present_products: 'products',
+  present_comparison: 'comparison',
+  present_plan: 'plan',
+  present_guide: 'guide',
+  present_order_status: 'order_status',
 };
 
 export function describeToolCall(tool, input = {}) {

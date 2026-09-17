@@ -17,7 +17,7 @@ import { clearTranscript, loadTranscript, rememberPanelOpen, saveTranscript, was
  * la página siguiente; la tienda no es SPA.
  */
 export default class extends Controller {
-  static targets = ['panel', 'launcher', 'thread', 'welcome', 'chips', 'form', 'input', 'submit', 'status', 'cursor'];
+  static targets = ['panel', 'launcher', 'thread', 'welcome', 'chips', 'form', 'input', 'submit', 'status', 'indicator'];
   static values = { principal: String, sessionUrl: String, chatUrl: String, cartAddUrl: String, showcase: Object };
 
   static STORAGE_KEY = 'commerce_agent.session';
@@ -234,9 +234,6 @@ export default class extends Controller {
       case 'tool_call':
         this.toolCalled(data);
         break;
-      case 'tool_result':
-        this.clearActivity();
-        break;
       case 'state_update':
         if (data.key === 'cart') this.cartChanged(data.value);
         break;
@@ -338,7 +335,7 @@ export default class extends Controller {
 
     const record = { kind: 'assistant', segments: [], chips: [] };
     this.items.push(record);
-    this.turn = { node, segments, activity, record, text: null, textRecord: null, raw: '', pending: new Map(), streams: new Map(), afterTool: false, message: null };
+    this.turn = { node, segments, activity, record, text: null, textRecord: null, raw: '', pending: new Map(), streams: new Map(), afterTool: false, message: null, messageAt: 0, messageTimer: null };
     this.showThinking();
     this.scroll();
   }
@@ -347,6 +344,7 @@ export default class extends Controller {
     if (!this.turn) return;
     this.turn.activity.remove();
     for (const skeleton of this.turn.pending.values()) skeleton.remove();
+    clearTimeout(this.turn.messageTimer);
     this.turn = null;
     this.setStatus('En línea');
     if (this.sessionId) saveTranscript(this.sessionId, this.items);
@@ -413,7 +411,7 @@ export default class extends Controller {
   }
 
   activityLine() {
-    const template = this.hasCursorTarget ? this.cursorTarget.content.firstElementChild : null;
+    const template = this.hasIndicatorTarget ? this.indicatorTarget.content.firstElementChild : null;
     const indicator = template ? template.cloneNode(true) : this.element('i', undefined, 'agent-activity__dot');
     indicator.classList.add('agent-activity__indicator');
     const line = this.element('p', undefined, 'agent-activity');
@@ -423,16 +421,32 @@ export default class extends Controller {
     return { line, message };
   }
 
+  // El mensaje queda hasta que lo reemplace otro o llegue contenido, y nunca menos de
+  // ACTIVITY_HOLD_MS: una tool rápida lo mostraría unos milisegundos y parpadearía.
+  static ACTIVITY_HOLD_MS = 600;
+
   setActivity(message) {
     if (!this.turn) return;
+    clearTimeout(this.turn.messageTimer);
     this.turn.message.textContent = message;
+    this.turn.messageAt = performance.now();
     this.setStatus(message);
     this.scroll();
   }
 
   clearActivity() {
     if (!this.turn) return;
-    this.turn.message.textContent = '';
+    const turn = this.turn;
+    const remaining = this.constructor.ACTIVITY_HOLD_MS - (performance.now() - turn.messageAt);
+    clearTimeout(turn.messageTimer);
+    if (remaining > 0) turn.messageTimer = setTimeout(() => { turn.message.textContent = ''; }, remaining);
+    else turn.message.textContent = '';
+  }
+
+  // Los skeletons pendientes van siempre al final: el texto que llega mientras corre la
+  // tool queda arriba y la card cae debajo, donde el modelo la termina de presentar.
+  keepPendingLast() {
+    for (const skeleton of this.turn.pending.values()) this.turn.segments.append(skeleton);
   }
 
   toolCalled(data) {
@@ -452,9 +466,10 @@ export default class extends Controller {
   }
 
   skeleton(component, label) {
+    // Sin texto: el mensaje ya va al lado del indicador de actividad, justo debajo.
     const node = this.element('section', undefined, `agent-card agent-card--skeleton agent-card--${component}`);
     node.setAttribute('role', 'status');
-    node.append(this.element('p', label, 'agent-card__pending'));
+    node.setAttribute('aria-label', label);
 
     if (component === 'products') {
       const row = this.element('div', undefined, 'agent-products agent-products--carousel');
@@ -496,6 +511,7 @@ export default class extends Controller {
       this.turn.pending.delete(component);
     } else {
       this.turn.segments.append(node);
+      this.keepPendingLast();
     }
 
     if (streamId) this.turn.streams.set(streamId, node);
@@ -742,6 +758,7 @@ export default class extends Controller {
       this.turn.textRecord = { type: 'text', text: '' };
       this.turn.record.segments.push(this.turn.textRecord);
       this.turn.segments.append(this.turn.text);
+      this.keepPendingLast();
     } else if (this.turn.afterTool && !/\s$/.test(this.turn.raw) && !/^\s/.test(text)) {
       // Prosa a los dos lados de una tool comparte segmento; el límite lleva salto de párrafo.
       this.turn.raw += '\n\n';
