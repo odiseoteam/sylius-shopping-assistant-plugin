@@ -302,7 +302,6 @@ final class CartCapability implements Capability, DomainErrorMapper
             'note' => $payload['note'],
             'fulfillment_method' => $payload['fulfillment_method'],
             'checkout_url' => $this->cart->checkoutUrl(),
-            'checkout_label' => 'Ir al checkout',
         ], static fn (mixed $v): bool => null !== $v);
     }
 }

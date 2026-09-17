@@ -20,9 +20,6 @@ services:
         resource: '../src/Controller'
         tags: ['controller.service_arguments']
 
-    # Defaults neutros; la tienda los redefine.
-    Odiseo\SyliusShoppingAssistantPlugin\CommerceAgentConfig: ~
-
     # -- Ports → Sylius --------------------------------------------------------------
     # CatalogReader, PolicyReader, PostalCodeHint y TrackingUrlResolver los ata
     # RegisterDefaultAdaptersPass: según lo instalado, o al default si la tienda no fijó un alias.

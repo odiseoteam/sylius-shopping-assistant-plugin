@@ -40,6 +40,7 @@ card:
     added: 'Added'
     add_failed: 'Not added'
     choose_options: 'Choose options'
+    choose_options_message: 'I want to add "%title%" (%id%) to the cart'
     cart_title: 'Your cart'
     total: 'Total'
     checkout: 'Go to checkout'

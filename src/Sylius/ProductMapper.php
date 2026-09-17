@@ -228,7 +228,7 @@ final class ProductMapper
             return null;
         }
         if (\is_bool($raw)) {
-            return $raw ? 'sí' : 'no';
+            return $raw ? 'yes' : 'no';
         }
         if (\is_array($raw)) {
             // Un select guarda las claves; el texto está en la configuración del atributo.

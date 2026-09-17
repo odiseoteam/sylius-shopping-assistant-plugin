@@ -6,12 +6,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-    <title>Showcase del asistente · {{ sylius.channel.name }}</title>
+    <title>Assistant showcase · {{ sylius.channel.name }}</title>
     {% hook 'sylius_shop.base#stylesheets' %}
 </head>
 <body class="agent-showcase">
     <main class="agent-showcase__page">
-        <p class="agent-showcase__kicker">{{ sylius.channel.name }} · showcase de componentes (datos de muestra)</p>
+        <p class="agent-showcase__kicker">{{ sylius.channel.name }} · component showcase (sample data)</p>
         {% include '@OdiseoSyliusShoppingAssistantPlugin/widget.html.twig' with { showcase: showcase } %}
     </main>
     {% hook 'sylius_shop.base#javascripts' %}

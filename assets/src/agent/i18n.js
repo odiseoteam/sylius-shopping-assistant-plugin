@@ -15,6 +15,7 @@ export const FALLBACK = {
   'card.added': 'Added',
   'card.add_failed': 'Not added',
   'card.choose_options': 'Choose options',
+  'card.choose_options_message': 'I want to add "%title%" (%id%) to the cart',
   'card.cart_title': 'Your cart',
   'card.total': 'Total',
   'card.checkout': 'Go to checkout',

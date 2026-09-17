@@ -636,7 +636,7 @@ export default class extends Controller {
       add.type = 'button';
       add.dataset.phase = 'idle';
       add.addEventListener('click', () => (product.has_options
-        ? this.submit(`Quiero agregar "${product.title}" (${product.product_id}) al carrito`)
+        ? this.submit(this.t('card.choose_options_message').replace('%title%', product.title).replace('%id%', product.product_id))
         : this.addToCart(product, add)));
       body.append(add);
     }

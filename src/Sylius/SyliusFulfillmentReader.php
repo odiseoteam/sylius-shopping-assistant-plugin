@@ -71,12 +71,12 @@ final class SyliusFulfillmentReader implements FulfillmentReader
 
             try {
                 $fee = $this->calculator->calculate($shipment) / 100.0;
-                $note = null !== $postalCode && 0.0 !== $fee ? \sprintf('Cotizado para el código postal %s.', $postalCode) : null;
+                $note = null !== $postalCode && 0.0 !== $fee ? \sprintf('Quoted for postal code %s.', $postalCode) : null;
             } catch (\Throwable) {
                 $fee = null;
                 $note = null === $postalCode
-                    ? 'El costo depende del código postal de entrega; pedilo para cotizar.'
-                    : \sprintf('No se pudo cotizar el envío al código postal %s en este momento.', $postalCode);
+                    ? 'The cost depends on the delivery postal code; ask for it to quote.'
+                    : \sprintf('Shipping to postal code %s could not be quoted right now.', $postalCode);
             }
 
             $options[] = new FulfillmentOption(
