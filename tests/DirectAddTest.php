@@ -8,10 +8,11 @@ use Odiseo\AiAgentBundle\Execution\HostToolInvoker;
 use Odiseo\AiAgentBundle\Session\InMemorySessionStore;
 use Odiseo\SyliusShoppingAssistantPlugin\Capability\CatalogCapability;
 use Odiseo\SyliusShoppingAssistantPlugin\Controller\CartController;
-use Odiseo\SyliusShoppingAssistantPlugin\Session\AgentSessionResolver;
+use Odiseo\AiAgentBundle\Session\SessionResolver;
 use Odiseo\SyliusShoppingAssistantPlugin\Tests\Fixture\ShoppingAssistantBuilder;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use Symfony\Component\Translation\IdentityTranslator;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
@@ -23,14 +24,14 @@ final class DirectAddTest extends TestCase
     private CartController $controller;
     private ShoppingAssistantBuilder $builder;
     private InMemorySessionStore $sessions;
-    private AgentSessionResolver $resolver;
+    private SessionResolver $resolver;
     private string $sessionId;
 
     protected function setUp(): void
     {
         $this->builder = new ShoppingAssistantBuilder();
         $this->sessions = new InMemorySessionStore();
-        $this->resolver = new AgentSessionResolver($this->sessions, $this->builder->store, 'America/Argentina/Buenos_Aires');
+        $this->resolver = new SessionResolver($this->sessions, $this->builder->store, 'America/Argentina/Buenos_Aires');
         $record = $this->resolver->start();
         $this->resolver->save();
         $this->sessionId = $record->sessionId;
@@ -41,6 +42,7 @@ final class DirectAddTest extends TestCase
             $this->builder->store,
             new NullLogger(),
             new RateLimiterFactory(['id' => 'test', 'policy' => 'no_limit'], new InMemoryStorage()),
+            new IdentityTranslator(),
         );
     }
 
@@ -58,7 +60,7 @@ final class DirectAddTest extends TestCase
 
         $events = $this->pendingAppEvents();
         self::assertCount(1, $events);
-        self::assertStringContainsString('(6VAL24_ORO), cantidad 2', $events[0]);
+        self::assertStringContainsString('(6VAL24_ORO), quantity 2', $events[0]);
         self::assertStringContainsString('Set de bochas navideñas', $events[0]);
     }
 
@@ -67,7 +69,7 @@ final class DirectAddTest extends TestCase
         $response = $this->controller->add($this->request('TREN01'));
 
         self::assertSame(400, $response->getStatusCode());
-        self::assertSame('Ese producto no salió en esta conversación.', $this->error($response));
+        self::assertSame('not_in_conversation', $this->error($response));
         self::assertSame([], $this->builder->store->cartLines);
         self::assertSame([], $this->pendingAppEvents());
     }
@@ -79,7 +81,7 @@ final class DirectAddTest extends TestCase
         $response = $this->controller->add($this->request('6VAL24'));
 
         self::assertSame(400, $response->getStatusCode());
-        self::assertStringContainsString('opciones', $this->error($response));
+        self::assertSame('choose_options', $this->error($response));
         self::assertSame([], $this->builder->store->cartLines);
     }
 
@@ -90,7 +92,7 @@ final class DirectAddTest extends TestCase
         $response = $this->controller->add($this->request('6VAL24_PLATA'));
 
         self::assertSame(400, $response->getStatusCode());
-        self::assertStringContainsString('stock', $this->error($response));
+        self::assertSame('out_of_stock', $this->error($response));
         self::assertSame([], $this->pendingAppEvents());
     }
 
@@ -115,9 +117,10 @@ final class DirectAddTest extends TestCase
         return $this->sessions->require($this->sessionId)->pendingAppEvents;
     }
 
+    /** El código de la respuesta rechazada; el `message` traducido no se prueba acá. */
     private function error(Response $response): string
     {
-        return (string) json_decode((string) $response->getContent(), true)['error'];
+        return (string) json_decode((string) $response->getContent(), true)['code'];
     }
 
     private function request(string $productId, int $quantity = 1): Request

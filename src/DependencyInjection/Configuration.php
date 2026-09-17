@@ -15,6 +15,9 @@ use Symfony\Component\Config\Definition\ConfigurationInterface;
  */
 final class Configuration implements ConfigurationInterface
 {
+    public const CORE_SECTIONS = ['identity', 'models', 'budgets', 'memory', 'latency', 'fence', 'sessions'];
+    public const OWN_LIMITS = ['max_quantity_per_item', 'max_cart_lines', 'max_search_results'];
+
     public function getConfigTreeBuilder(): TreeBuilder
     {
         $treeBuilder = new TreeBuilder('odiseo_sylius_shopping_assistant');
@@ -22,9 +25,6 @@ final class Configuration implements ConfigurationInterface
         $root = $treeBuilder->getRootNode();
         $children = $root->children();
 
-        $children->scalarNode('timezone')
-            ->info('Clock of the agent: dates in the prompt and in eval runs.')
-            ->defaultValue('UTC');
         $children->scalarNode('console_host')
             ->info('Host used to build shop URLs from the console command when the request context has none.')
             ->defaultValue('localhost');
@@ -52,10 +52,22 @@ final class Configuration implements ConfigurationInterface
             ->info('Regexes of product ids as customers type them; a message with one must go through get_product_details.')
             ->scalarPrototype();
 
-        $limits = $children->arrayNode('limits')->addDefaultsIfNotSet()->children();
+        // Con los suyos, acepta los del core (max_components_per_turn, etc.) y los reenvía.
+        $limits = $children->arrayNode('limits')->addDefaultsIfNotSet()->ignoreExtraKeys(false)->children();
         $limits->integerNode('max_quantity_per_item')->min(1)->defaultValue(24);
         $limits->integerNode('max_cart_lines')->min(1)->defaultValue(100);
         $limits->integerNode('max_search_results')->min(1)->defaultValue(8);
+
+        // Lo que una tienda le fija al runtime del agente va acá y se reenvía tal cual al
+        // bundle, que lo valida: una tienda no necesita escribir `odiseo_ai_agent:` nunca.
+        foreach (self::CORE_SECTIONS as $section) {
+            $children->variableNode($section)
+                ->info(\sprintf('Forwarded as is to odiseo_ai_agent.%s; see the bundle for its keys.', $section))
+                ->defaultValue([]);
+        }
+        $children->scalarNode('evals_dir')
+            ->info('Forwarded to odiseo_ai_agent.evals_dir.')
+            ->defaultNull();
 
         return $treeBuilder;
     }

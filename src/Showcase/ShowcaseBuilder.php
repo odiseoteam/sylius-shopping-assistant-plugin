@@ -32,7 +32,7 @@ final class ShowcaseBuilder
         private readonly CartOperator $cart,
         private readonly Fence $fence,
         private readonly Limits $limits,
-        private readonly string $timezone,
+        private readonly ?string $timezone,
         private readonly string $fixturePath,
     ) {
     }
@@ -50,7 +50,7 @@ final class ShowcaseBuilder
 
         $state = new TurnState();
         $this->seed($state, $fixture['products'], $fixture['orders']);
-        $session = new SessionContext('showcase', 'guest-showcase', $this->timezone);
+        $session = new SessionContext('showcase', 'guest-showcase', $this->timezone ?? date_default_timezone_get());
         $tools = new ToolContext($session, $state, $this->fence, $this->limits);
         $components = $this->capabilities->components();
 

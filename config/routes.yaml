@@ -1,34 +1,12 @@
 # Rutas del agente. Caen bajo el firewall `shop` (todo lo que no es admin ni API), así que el
 # cliente logueado y el carrito de sesión se resuelven igual que en el resto de la tienda.
-odiseo_sylius_shopping_assistant_session_start:
-    path: /agent/session
-    controller: Odiseo\SyliusShoppingAssistantPlugin\Controller\SessionController::start
-    methods: [POST]
-
-odiseo_sylius_shopping_assistant_chat:
-    path: /agent/chat
-    controller: Odiseo\SyliusShoppingAssistantPlugin\Controller\ChatController::chat
-    methods: [POST]
+# Sesión, chat y memoria son del core; acá va sólo lo que es de la tienda.
+odiseo_ai_agent:
+    resource: '@OdiseoAiAgentBundle/config/routes.yaml'
+    prefix: /agent
 
 # Acción del sitio fuera de un turno: el botón "Agregar" de una card.
 odiseo_sylius_shopping_assistant_cart_add:
     path: /agent/cart/add
     controller: Odiseo\SyliusShoppingAssistantPlugin\Controller\CartController::add
     methods: [POST]
-
-odiseo_sylius_shopping_assistant_memory_list:
-    path: /agent/memory
-    controller: Odiseo\SyliusShoppingAssistantPlugin\Controller\MemoryController::list
-    methods: [GET]
-
-odiseo_sylius_shopping_assistant_memory_forget:
-    path: /agent/memory/{key}
-    controller: Odiseo\SyliusShoppingAssistantPlugin\Controller\MemoryController::forget
-    methods: [DELETE]
-    requirements:
-        key: '.+'
-
-odiseo_sylius_shopping_assistant_memory_clear:
-    path: /agent/memory
-    controller: Odiseo\SyliusShoppingAssistantPlugin\Controller\MemoryController::clear
-    methods: [DELETE]

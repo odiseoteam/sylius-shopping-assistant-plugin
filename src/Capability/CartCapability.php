@@ -14,6 +14,7 @@ use Odiseo\AiAgentBundle\Execution\ExecutorWording;
 use Odiseo\AiAgentBundle\Fencing\Sanitizer;
 use Odiseo\AiAgentBundle\Gate\ProvenanceGate;
 use Odiseo\AiAgentBundle\Presentation\EnrichmentContext;
+use Odiseo\AiAgentBundle\Presentation\PayloadGuard;
 use Odiseo\AiAgentBundle\Presentation\PresentationComponent;
 use Odiseo\AiAgentBundle\Streaming\AgentEvent;
 use Odiseo\AiAgentBundle\Streaming\ToolOutcome;

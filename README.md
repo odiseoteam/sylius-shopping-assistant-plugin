@@ -46,20 +46,30 @@ composer require odiseoteam/sylius-shopping-assistant
     ```yaml
     odiseo_sylius_shopping_assistant:
         resource: "@OdiseoSyliusShoppingAssistantPlugin/config/routes.yaml"
+        # The routes live under /agent; to move them, import the bundle's and the plugin's
+        # files yourself with the prefix you want.
 
     when@dev:
         odiseo_sylius_shopping_assistant_showcase:
             resource: "@OdiseoSyliusShoppingAssistantPlugin/config/routes_dev.yaml"
     ```
 
-3. Configure the core (`config/packages/odiseo_ai_agent.yaml`) — identity, models, budgets — and
-   the plugin (`config/packages/odiseo_sylius_shopping_assistant.yaml`). Every option has a neutral
+3. Configure the plugin in `config/packages/odiseo_sylius_shopping_assistant.yaml`. One file: the
+   runtime sections (`identity`, `models`, `budgets`, `memory`, `latency`, `fence`, `sessions`,
+   `evals_dir`, and the core keys of `limits`) are forwarded to the underlying
+   `odiseo_ai_agent` bundle, so you never write its config yourself. Every option has a neutral
    default; the grounding lexicon is what makes the assistant reach for the policy and order
    tools when a customer asks in their own language:
 
     ```yaml
     odiseo_sylius_shopping_assistant:
-        timezone: 'America/Argentina/Buenos_Aires'
+        identity:
+            brand_name: 'My Store'
+            assistant_name: 'the My Store assistant'
+        models:
+            turn: 'claude-sonnet-5'
+        sessions:
+            timezone: 'America/Argentina/Buenos_Aires'
         search_notes: 'Prices are in ARS. Product attributes go in filters.attributes under the name the product page uses.'
         grounding:
             policy_terms: [devolución, reembolso, garantía, envío gratis]
@@ -69,7 +79,8 @@ composer require odiseoteam/sylius-shopping-assistant
             product_id_patterns: ['\b\d{9,13}\b']
     ```
 
-    Run `bin/console config:dump-reference odiseo_sylius_shopping_assistant` for the full tree.
+    Run `bin/console config:dump-reference odiseo_sylius_shopping_assistant` for the plugin's tree and
+    `config:dump-reference odiseo_ai_agent` for the forwarded sections.
 
 4. Create the tables the bundle needs (`agent_session_state`, `agent_session_message`,
    `agent_memory_fact`, `agent_spend_ledger`). A migration ships with the recipe; until then,
@@ -94,6 +105,14 @@ composer require odiseoteam/sylius-shopping-assistant
 
 6. Set the environment: `ANTHROPIC_API_KEY`, and the shop's PHP sessions must be shared by every
    container that serves `/agent/*` (the cart lives in the session).
+
+## Texts and translations
+
+Every customer-facing string lives in one domain, `OdiseoSyliusShoppingAssistant` (`translations/`,
+`en` and `es`): the widget, the cards, the tool labels and the error texts. Override any of them
+with a file of the same name in your app's `translations/`. Server errors travel as
+`{code, message}`; the widget shows `error.http.<code>` from that domain and falls back to the
+neutral message the response carried.
 
 ## Policies
 

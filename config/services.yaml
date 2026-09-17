@@ -6,8 +6,6 @@ services:
         autowire: true
         autoconfigure: true
         public: false
-        bind:
-            $timezone: '%odiseo_sylius_shopping_assistant.timezone%'
 
     Odiseo\SyliusShoppingAssistantPlugin\:
         resource: '../src/*'
@@ -33,6 +31,15 @@ services:
     Odiseo\SyliusShoppingAssistantPlugin\Port\OrderReader: '@Odiseo\SyliusShoppingAssistantPlugin\Sylius\SyliusOrderReader'
     Odiseo\SyliusShoppingAssistantPlugin\Port\FulfillmentReader: '@Odiseo\SyliusShoppingAssistantPlugin\Sylius\SyliusFulfillmentReader'
     Odiseo\SyliusShoppingAssistantPlugin\Port\ShopperContext: '@Odiseo\SyliusShoppingAssistantPlugin\Sylius\SyliusShopperContext'
+
+    # Lo que la tienda le da al core para sus rutas y su consola: el principal sale del
+    # firewall shop, el carrito se persiste antes del turno, la consola empuja una sesión.
+    Odiseo\AiAgentBundle\Host\PrincipalResolver: '@Odiseo\SyliusShoppingAssistantPlugin\Sylius\SyliusShopperContext'
+    Odiseo\AiAgentBundle\Host\TurnHook: '@Odiseo\SyliusShoppingAssistantPlugin\Sylius\CartTurnHook'
+    Odiseo\AiAgentBundle\Host\ConsoleEnvironment: '@Odiseo\SyliusShoppingAssistantPlugin\Sylius\ConsoleShopSession'
+    Odiseo\SyliusShoppingAssistantPlugin\Sylius\ConsoleShopSession:
+        arguments:
+            $shopHost: '%env(default:odiseo_sylius_shopping_assistant.console_host:ROUTER_REQUEST_CONTEXT_HOST)%'
 
     Odiseo\SyliusShoppingAssistantPlugin\Sylius\ProductMapper:
         arguments:
@@ -93,17 +100,6 @@ services:
 
     # -- Shells ------------------------------------------------------------------------
 
-    Odiseo\SyliusShoppingAssistantPlugin\Controller\SessionController:
-        arguments:
-            $limiter: '@limiter.agent_session_start'
-        tags: ['controller.service_arguments']
-
-    Odiseo\SyliusShoppingAssistantPlugin\Controller\ChatController:
-        arguments:
-            $perIp: '@limiter.agent_chat_turn'
-            $perSession: '@limiter.agent_chat_turn_per_session'
-        tags: ['controller.service_arguments']
-
     Odiseo\SyliusShoppingAssistantPlugin\Controller\CartController:
         arguments:
             $limiter: '@limiter.agent_cart_action'
@@ -112,15 +108,12 @@ services:
     Odiseo\SyliusShoppingAssistantPlugin\Showcase\ShowcaseBuilder:
         arguments:
             $fixturePath: '%odiseo_sylius_shopping_assistant.showcase_fixture%'
+            $timezone: '%odiseo_ai_agent.timezone%'
 
     Odiseo\SyliusShoppingAssistantPlugin\Controller\ShowcaseController:
         arguments:
             $template: '%odiseo_sylius_shopping_assistant.showcase_template%'
         tags: ['controller.service_arguments']
-
-    Odiseo\SyliusShoppingAssistantPlugin\Command\ChatCommand:
-        arguments:
-            $shopHost: '%env(default:odiseo_sylius_shopping_assistant.console_host:ROUTER_REQUEST_CONTEXT_HOST)%'
 
     # -- Core: lo que la tienda le fija al bundle ------------------------------------
 

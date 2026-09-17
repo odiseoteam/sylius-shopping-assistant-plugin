@@ -15,6 +15,7 @@ use Odiseo\AiAgentBundle\Gate\ProvenanceGate;
 use Odiseo\AiAgentBundle\Grounding\GroundingRule;
 use Odiseo\AiAgentBundle\Grounding\Matcher;
 use Odiseo\AiAgentBundle\Presentation\EnrichmentContext;
+use Odiseo\AiAgentBundle\Presentation\PayloadGuard;
 use Odiseo\AiAgentBundle\Presentation\PresentationComponent;
 use Odiseo\AiAgentBundle\Presentation\PresentationRefused;
 use Odiseo\AiAgentBundle\Session\SeenRecord;

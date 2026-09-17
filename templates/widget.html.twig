@@ -53,6 +53,19 @@
     'error.js.unavailable': 'error.js.unavailable'|trans({}, domain),
     'error.js.session_expired': 'error.js.session_expired'|trans({}, domain),
     'error.js.add_refused': 'error.js.add_refused'|trans({}, domain),
+    'error.http.too_many_sessions': 'error.http.too_many_sessions'|trans({}, domain),
+    'error.http.too_many_messages': 'error.http.too_many_messages'|trans({}, domain),
+    'error.http.empty_message': 'error.http.empty_message'|trans({}, domain),
+    'error.http.not_configured': 'error.http.not_configured'|trans({}, domain),
+    'error.http.turn_failed': 'error.http.turn_failed'|trans({}, domain),
+    'error.http.budget_exceeded': 'error.http.budget_exceeded'|trans({}, domain),
+    'error.http.too_many_cart_changes': 'error.http.too_many_cart_changes'|trans({}, domain),
+    'error.http.missing_product': 'error.http.missing_product'|trans({}, domain),
+    'error.http.out_of_stock': 'error.http.out_of_stock'|trans({}, domain),
+    'error.http.add_failed': 'error.http.add_failed'|trans({}, domain),
+    'error.http.add_refused': 'error.http.add_refused'|trans({}, domain),
+    'error.http.not_in_conversation': 'error.http.not_in_conversation'|trans({}, domain),
+    'error.http.choose_options': 'error.http.choose_options'|trans({}, domain),
 } %}
 <div class="agent-widget{{ showcase ? ' agent-widget--showcase' : '' }}"
      data-controller="agent-chat"
@@ -61,8 +74,8 @@
      data-agent-chat-locale-value="{{ app.request.locale|replace({'_': '-'}) }}"
      data-agent-chat-currency-value="{{ sylius.channel.baseCurrency.code }}"
      data-agent-chat-principal-value="{{ principal }}"
-     data-agent-chat-session-url-value="{{ path('odiseo_sylius_shopping_assistant_session_start') }}"
-     data-agent-chat-chat-url-value="{{ path('odiseo_sylius_shopping_assistant_chat') }}"
+     data-agent-chat-session-url-value="{{ path('odiseo_ai_agent_session_start') }}"
+     data-agent-chat-chat-url-value="{{ path('odiseo_ai_agent_chat') }}"
      data-agent-chat-cart-add-url-value="{{ path('odiseo_sylius_shopping_assistant_cart_add') }}">
 
     <button type="button" class="agent-widget__launcher" data-agent-chat-target="launcher"

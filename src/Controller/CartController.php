@@ -7,13 +7,13 @@ namespace Odiseo\SyliusShoppingAssistantPlugin\Controller;
 use Odiseo\AiAgentBundle\Execution\HostToolInvoker;
 use Odiseo\AiAgentBundle\Fencing\Sanitizer;
 use Odiseo\AiAgentBundle\Gate\ProvenanceGate;
+use Odiseo\AiAgentBundle\Session\SessionResolver;
 use Odiseo\AiAgentBundle\Streaming\EventType;
 use Odiseo\AiAgentBundle\Streaming\ToolOutcome;
 use Odiseo\SyliusShoppingAssistantPlugin\Capability\CartCapability;
 use Odiseo\SyliusShoppingAssistantPlugin\Capability\Provenance;
 use Odiseo\SyliusShoppingAssistantPlugin\Port\CartOperator;
 use Odiseo\SyliusShoppingAssistantPlugin\Port\Unavailable;
-use Odiseo\SyliusShoppingAssistantPlugin\Session\AgentSessionResolver;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -33,12 +33,12 @@ final class CartController
     private const NOTE = 'The customer pressed "Add" on %s (%s), quantity %d.';
 
     private const HELD = [
-        ProvenanceGate::NAME => 'error.http.not_in_conversation',
-        CartCapability::OPTIONS_GATE => 'error.http.choose_options',
+        ProvenanceGate::NAME => 'not_in_conversation',
+        CartCapability::OPTIONS_GATE => 'choose_options',
     ];
 
     public function __construct(
-        private readonly AgentSessionResolver $sessions,
+        private readonly SessionResolver $sessions,
         private readonly HostToolInvoker $invoker,
         private readonly CartOperator $cart,
         private readonly LoggerInterface $logger,
@@ -52,14 +52,14 @@ final class CartController
         $record = $this->sessions->resolve($request);
 
         if (!$this->limiter->create($record->sessionId)->consume()->isAccepted()) {
-            return new JsonResponse(['error' => $this->trans('error.http.too_many_cart_changes')], 429);
+            return $this->refuse('too_many_cart_changes', 429);
         }
 
         $body = $request->toArray();
         $productId = trim((string) ($body['product_id'] ?? ''));
         $quantity = max(1, (int) ($body['quantity'] ?? 1));
         if ('' === $productId) {
-            return new JsonResponse(['error' => $this->trans('error.http.missing_product')], 400);
+            return $this->refuse('missing_product', 400);
         }
 
         // Igual que en el chat: el carrito se persiste antes de escribir, para que quede en la sesión.
@@ -75,30 +75,31 @@ final class CartController
                 CartCapability::ADD,
                 ['product_id' => $productId, 'quantity' => $quantity],
                 $record,
-                $this->sessions->context($record, $request),
+                $this->sessions->context($record, \is_array($body['page'] ?? null) ? $body['page'] : []),
                 $note,
             );
         } catch (Unavailable $unavailable) {
             // El detalle está escrito para el modelo; queda en el log, el botón recibe el resumen.
             $this->logger->notice('the direct add was refused by the cart', ['reason' => $unavailable->getMessage()]);
 
-            return new JsonResponse(['error' => $this->trans('error.http.out_of_stock')], 400);
+            return $this->refuse('out_of_stock', 400);
         } catch (\Throwable $failed) {
             $this->logger->error('the direct add failed', ['exception' => $failed]);
 
-            return new JsonResponse(['error' => $this->trans('error.http.add_failed')], 503);
+            return $this->refuse('add_failed', 503);
         }
 
         if ($outcome->refused()) {
-            return new JsonResponse(['error' => $this->reason($outcome)], 400);
+            return $this->refuse(self::HELD[$outcome->blocked ?? ''] ?? 'add_refused', 400);
         }
 
         return new JsonResponse(['ok' => true, 'cart' => $this->cartFrom($outcome)]);
     }
 
-    private function reason(ToolOutcome $outcome): string
+    /** El mismo par que las rutas del bundle: código para el widget, texto como respaldo. */
+    private function refuse(string $code, int $status): JsonResponse
     {
-        return $this->trans(self::HELD[$outcome->blocked ?? ''] ?? 'error.http.add_refused');
+        return new JsonResponse(['code' => $code, 'message' => $this->trans('error.http.'.$code)], $status);
     }
 
     /** @return array<string, mixed>|null */

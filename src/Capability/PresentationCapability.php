@@ -10,6 +10,7 @@ use Odiseo\AiAgentBundle\Capability\PromptSection;
 use Odiseo\AiAgentBundle\Capability\ToolContext;
 use Odiseo\AiAgentBundle\Capability\ToolSpec;
 use Odiseo\AiAgentBundle\Presentation\EnrichmentContext;
+use Odiseo\AiAgentBundle\Presentation\PayloadGuard;
 use Odiseo\AiAgentBundle\Presentation\PresentationComponent;
 use Odiseo\AiAgentBundle\Streaming\ToolOutcome;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\Product;
@@ -215,9 +216,9 @@ final class PresentationCapability implements Capability
     {
         $picks = [];
         foreach ($payload['picks'] as $pick) {
-            $product = PayloadGuard::resolve($context, $pick['product_id'] ?? null);
+            $product = ProductCard::resolve($context, $pick['product_id'] ?? null);
             if (null !== $product) {
-                $picks[] = PayloadGuard::card($product) + ['reason' => PayloadGuard::optionalText($pick['reason'] ?? null, 140)];
+                $picks[] = ProductCard::card($product) + ['reason' => PayloadGuard::optionalText($pick['reason'] ?? null, 140)];
             }
         }
 
@@ -243,7 +244,7 @@ final class PresentationCapability implements Capability
         foreach (self::partialRows($input['picks'] ?? null) as $pick) {
             $product = self::seen($context, $pick['product_id'] ?? null);
             if (null !== $product) {
-                $picks[] = PayloadGuard::card($product) + ['reason' => PayloadGuard::optionalText($pick['reason'] ?? null, 140)];
+                $picks[] = ProductCard::card($product) + ['reason' => PayloadGuard::optionalText($pick['reason'] ?? null, 140)];
             }
         }
         $layout = $input['layout'] ?? 'carousel';
@@ -279,9 +280,9 @@ final class PresentationCapability implements Capability
     {
         $entries = [];
         foreach ($payload['entries'] as $entry) {
-            $product = PayloadGuard::resolve($context, $entry['product_id'] ?? null);
+            $product = ProductCard::resolve($context, $entry['product_id'] ?? null);
             if (null !== $product) {
-                $entries[] = PayloadGuard::card($product) + [
+                $entries[] = ProductCard::card($product) + [
                     'pros' => PayloadGuard::textList($entry['pros'] ?? null, 4, 120),
                     'cons' => PayloadGuard::textList($entry['cons'] ?? null, 3, 120),
                     'best_for' => PayloadGuard::optionalText($entry['best_for'] ?? null, 80),
@@ -327,7 +328,7 @@ final class PresentationCapability implements Capability
         foreach (self::partialRows($input['entries'] ?? null) as $entry) {
             $product = self::seen($context, $entry['product_id'] ?? null);
             if (null !== $product) {
-                $entries[] = PayloadGuard::card($product) + [
+                $entries[] = ProductCard::card($product) + [
                     'pros' => PayloadGuard::textList($entry['pros'] ?? null, 4, 120),
                     'cons' => PayloadGuard::textList($entry['cons'] ?? null, 3, 120),
                     'best_for' => PayloadGuard::optionalText($entry['best_for'] ?? null, 80),
@@ -383,9 +384,9 @@ final class PresentationCapability implements Capability
         foreach ($payload['steps'] as $step) {
             $products = [];
             foreach ($step['product_ids'] as $id) {
-                $product = PayloadGuard::resolve($context, $id);
+                $product = ProductCard::resolve($context, $id);
                 if (null !== $product) {
-                    $products[] = PayloadGuard::card($product);
+                    $products[] = ProductCard::card($product);
                 }
             }
             $steps[] = array_filter([
@@ -419,7 +420,7 @@ final class PresentationCapability implements Capability
             foreach (PayloadGuard::textList($step['product_ids'] ?? null, 8, 64) as $id) {
                 $product = self::seen($context, $id);
                 if (null !== $product) {
-                    $products[] = PayloadGuard::card($product);
+                    $products[] = ProductCard::card($product);
                 }
             }
             $steps[] = array_filter([
@@ -468,9 +469,9 @@ final class PresentationCapability implements Capability
     {
         $related = [];
         foreach ($payload['related_product_ids'] as $id) {
-            $product = PayloadGuard::resolve($context, $id);
+            $product = ProductCard::resolve($context, $id);
             if (null !== $product) {
-                $related[] = PayloadGuard::card($product);
+                $related[] = ProductCard::card($product);
             }
         }
 
@@ -501,7 +502,7 @@ final class PresentationCapability implements Capability
         foreach (PayloadGuard::textList($input['related_product_ids'] ?? null, 8, 64) as $id) {
             $product = self::seen($context, $id);
             if (null !== $product) {
-                $related[] = PayloadGuard::card($product);
+                $related[] = ProductCard::card($product);
             }
         }
         $title = PayloadGuard::optionalText($input['title'] ?? null, 80);

@@ -189,7 +189,7 @@ export default class extends Controller {
 
   async consume(response) {
     if (response.status === 429 || response.status === 400) {
-      this.appendError((await response.json()).error);
+      this.appendError(this.errorText(await response.json().catch(() => ({}))));
       return;
     }
 
@@ -262,7 +262,7 @@ export default class extends Controller {
         this.clearActivity();
         break;
       case 'error':
-        this.appendError(data.message);
+        this.appendError(this.errorText(data));
         break;
       default:
         break;
@@ -301,7 +301,7 @@ export default class extends Controller {
         this.forgetSession();
         reason = this.t('error.js.session_expired');
       } else {
-        reason = (await response.json().catch(() => ({}))).error ?? reason;
+        reason = this.errorText(await response.json().catch(() => ({})), reason);
       }
     } catch {
       reason = this.t('error.js.connection_lost');
@@ -824,6 +824,14 @@ export default class extends Controller {
     renderMarkdown(this.turn.raw, this.turn.text);
     this.clearActivity();
     this.scroll();
+  }
+
+  // Un error del servidor trae `{code, message}`: se traduce el código y, si la tienda no lo
+  // tiene, queda el texto neutro con el que vino.
+  errorText(data, fallback = this.t('error.js.unavailable')) {
+    const key = data?.code ? `error.http.${data.code}` : null;
+    if (key && this.t(key) !== key) return this.t(key);
+    return data?.message ?? fallback;
   }
 
   appendError(message) {

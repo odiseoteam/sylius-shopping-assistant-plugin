@@ -80,17 +80,19 @@ error:
         session_expired: 'The conversation expired. Write to the assistant again.'
         add_refused: 'That could not be added. Ask the assistant for it.'
 
-    # Returned by the controllers as JSON, or streamed as an SSE error event.
+    # Error codes the routes answer with (`{code, message}` on JSON and on the SSE error event); the
+    # widget translates the code here and falls back to the neutral message it came with.
     http:
         too_many_sessions: 'Too many sessions from this connection. Please try later.'
         too_many_messages: 'Too many messages in a short time. Please try again shortly.'
-        too_many_cart_changes: 'Too many cart changes in a short time. Please try again shortly.'
         empty_message: 'The message is empty.'
+        not_configured: 'The assistant is not configured in this environment. Write to us and we will answer anyway.'
+        turn_failed: 'Something went wrong on our side. Please try again in a moment.'
+        budget_exceeded: 'This conversation has reached its limit for now. Please try again later.'
+        too_many_cart_changes: 'Too many cart changes in a short time. Please try again shortly.'
         missing_product: 'The product is missing.'
         out_of_stock: 'There is not enough stock of that product.'
         add_failed: 'We could not add it. Please try again in a moment.'
         add_refused: 'That could not be added. Ask the assistant for it.'
         not_in_conversation: 'That product did not come up in this conversation.'
         choose_options: 'Choose the options with the assistant before adding it.'
-        not_configured: 'The assistant is not configured in this environment. Write to us and we will reply anyway.'
-        turn_failed: 'Something went wrong on our side. Please try again in a moment.'
