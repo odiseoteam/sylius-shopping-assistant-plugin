@@ -17,7 +17,7 @@ import { clearTranscript, loadTranscript, rememberPanelOpen, saveTranscript, was
  * la página siguiente; la tienda no es SPA.
  */
 export default class extends Controller {
-  static targets = ['panel', 'launcher', 'thread', 'welcome', 'chips', 'form', 'input', 'submit', 'status'];
+  static targets = ['panel', 'launcher', 'thread', 'welcome', 'chips', 'form', 'input', 'submit', 'status', 'cursor'];
   static values = { principal: String, sessionUrl: String, chatUrl: String, cartAddUrl: String, showcase: Object };
 
   static STORAGE_KEY = 'commerce_agent.session';
@@ -48,6 +48,10 @@ export default class extends Controller {
     this.readonly = true;
     document.body.classList.add('agent-showcase');
     if (this.hasWelcomeTarget) this.welcomeTarget.remove();
+    this.threadTarget.append(this.element('p', 'activity', 'agent-showcase__label'));
+    const busy = this.activityLine();
+    busy.message.textContent = 'Buscando productos';
+    this.threadTarget.append(this.activityLine().line, busy.line);
     for (const card of this.showcaseValue.cards) {
       this.threadTarget.append(this.element('p', card.label, 'agent-showcase__label'));
       this.replay({ kind: 'assistant', segments: [{ type: 'ui', component: card.component, payload: card.payload }] });
@@ -334,7 +338,7 @@ export default class extends Controller {
 
     const record = { kind: 'assistant', segments: [], chips: [] };
     this.items.push(record);
-    this.turn = { node, segments, activity, record, text: null, textRecord: null, raw: '', pending: new Map(), streams: new Map(), afterTool: false };
+    this.turn = { node, segments, activity, record, text: null, textRecord: null, raw: '', pending: new Map(), streams: new Map(), afterTool: false, message: null };
     this.showThinking();
     this.scroll();
   }
@@ -343,7 +347,6 @@ export default class extends Controller {
     if (!this.turn) return;
     this.turn.activity.remove();
     for (const skeleton of this.turn.pending.values()) skeleton.remove();
-    this.turn.text?.classList.remove('agent-text--streaming');
     this.turn = null;
     this.setStatus('En línea');
     if (this.sessionId) saveTranscript(this.sessionId, this.items);
@@ -400,26 +403,36 @@ export default class extends Controller {
     this.threadTarget.append(node);
   }
 
-  // Dos líneas shimmer del ancho de una respuesta, hasta que llegue el primer evento.
+  // Indicador de actividad: vive debajo de lo que se va escribiendo durante todo el turno.
+  // El nodo sale de la plantilla de la tienda (o es un punto por defecto); al lado, el
+  // mensaje de la tool en curso cuando lo hay.
   showThinking() {
-    const lines = this.element('div', undefined, 'agent-thinking');
-    lines.setAttribute('aria-label', 'Pensando');
-    lines.append(this.element('span'), this.element('span'));
-    this.turn.activity.replaceChildren(lines);
+    const { line, message } = this.activityLine();
+    this.turn.message = message;
+    this.turn.activity.replaceChildren(line);
+  }
+
+  activityLine() {
+    const template = this.hasCursorTarget ? this.cursorTarget.content.firstElementChild : null;
+    const indicator = template ? template.cloneNode(true) : this.element('i', undefined, 'agent-activity__dot');
+    indicator.classList.add('agent-activity__indicator');
+    const line = this.element('p', undefined, 'agent-activity');
+    line.setAttribute('aria-label', 'Pensando');
+    const message = this.element('span');
+    line.append(indicator, message);
+    return { line, message };
   }
 
   setActivity(message) {
     if (!this.turn) return;
-    const line = this.element('p', undefined, 'agent-activity');
-    line.append(this.element('i'), this.element('span', message));
-    this.turn.activity.replaceChildren(line);
+    this.turn.message.textContent = message;
     this.setStatus(message);
     this.scroll();
   }
 
   clearActivity() {
     if (!this.turn) return;
-    this.turn.activity.replaceChildren();
+    this.turn.message.textContent = '';
   }
 
   toolCalled(data) {
@@ -486,7 +499,6 @@ export default class extends Controller {
     }
 
     if (streamId) this.turn.streams.set(streamId, node);
-    this.turn.text?.classList.remove('agent-text--streaming');
     this.turn.text = null;
     this.clearActivity();
     this.scroll();
@@ -725,7 +737,7 @@ export default class extends Controller {
   appendText(text) {
     if (!this.turn) this.openTurn();
     if (!this.turn.text) {
-      this.turn.text = this.element('div', undefined, 'agent-text agent-text--streaming');
+      this.turn.text = this.element('div', undefined, 'agent-text');
       this.turn.raw = '';
       this.turn.textRecord = { type: 'text', text: '' };
       this.turn.record.segments.push(this.turn.textRecord);
