@@ -87,7 +87,10 @@ export default class extends Controller {
     this.panelTarget.hidden = !open;
     this.launcherTarget.setAttribute('aria-expanded', String(open));
     document.body.classList.toggle('agent-chat-open', open);
-    if (open) this.scroll(true);
+    if (open) {
+      this.draft();
+      this.scroll(true);
+    }
   }
 
   // -- composer ----------------------------------------------------------------
@@ -99,14 +102,20 @@ export default class extends Controller {
     }
   }
 
+  // Autosize del textarea. Con el panel oculto no hay layout y scrollHeight vale 0: ahí se
+  // deja la altura natural y se vuelve a medir al abrir.
   draft() {
     const input = this.inputTarget;
+    this.submitTarget.disabled = this.busy || input.value.trim() === '';
+    if (input.offsetParent === null) {
+      input.style.height = '';
+      return;
+    }
     input.style.height = 'auto';
     const line = parseFloat(getComputedStyle(input).lineHeight) || 20;
     const max = line * this.constructor.INPUT_MAX_LINES + 18;
     input.style.height = `${Math.min(input.scrollHeight, max)}px`;
     input.style.overflowY = input.scrollHeight > max ? 'auto' : 'hidden';
-    this.submitTarget.disabled = this.busy || input.value.trim() === '';
   }
 
   pick(event) {
