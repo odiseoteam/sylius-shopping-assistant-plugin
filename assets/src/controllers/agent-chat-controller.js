@@ -150,8 +150,9 @@ export default class extends Controller {
 
     try {
       await this.stream(message);
-    } catch {
-      this.appendError(this.t('error.js.connection_lost'));
+    } catch (error) {
+      // A refused session start (429) carries the server's reason; anything else is the network.
+      this.appendError(this.errorText(error?.data, this.t('error.js.connection_lost')));
     } finally {
       this.closeTurn();
       this.setBusy(false);
@@ -303,8 +304,8 @@ export default class extends Controller {
       } else {
         reason = this.errorText(await response.json().catch(() => ({})), reason);
       }
-    } catch {
-      reason = this.t('error.js.connection_lost');
+    } catch (error) {
+      reason = this.errorText(error?.data, this.t('error.js.connection_lost'));
     }
 
     this.setAddPhase(button, ok ? 'done' : 'error', ok ? null : reason);
@@ -1116,7 +1117,11 @@ export default class extends Controller {
     }
 
     const response = await fetch(this.sessionUrlValue, { method: 'POST', credentials: 'same-origin' });
-    if (!response.ok) throw new Error('session');
+    if (!response.ok) {
+      const error = new Error('session');
+      error.data = await response.json().catch(() => ({}));
+      throw error;
+    }
 
     this.sessionId = (await response.json()).session_id;
     try {
