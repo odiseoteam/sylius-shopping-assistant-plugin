@@ -139,10 +139,13 @@
         </div>
 
         {# Chips de arranque: la tienda las escribe en su catálogo, el controller las reemplaza
-           por las del turno. #}
+           por las del turno. El quinto es opcional: se omite si la tienda no lo tradujo. #}
         <div class="agent-widget__chips" data-agent-chat-target="chips" data-action="click->agent-chat#pick">
-            {% for chip in ['first', 'second', 'third', 'fourth'] %}
-                <button type="button" class="agent-chip">{{ ('widget.chips.' ~ chip)|trans({}, domain) }}</button>
+            {% for chip in ['first', 'second', 'third', 'fourth', 'fifth'] %}
+                {% set label = ('widget.chips.' ~ chip)|trans({}, domain) %}
+                {% if label != 'widget.chips.' ~ chip %}
+                    <button type="button" class="agent-chip">{{ label }}</button>
+                {% endif %}
             {% endfor %}
         </div>
 
