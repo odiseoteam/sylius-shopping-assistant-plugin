@@ -19,6 +19,7 @@ use Odiseo\SyliusShoppingAssistantPlugin\Port\OrderReader;
 use Odiseo\SyliusShoppingAssistantPlugin\Port\ShopperContext;
 use Odiseo\SyliusShoppingAssistantPlugin\Port\SignInRequired;
 use Odiseo\SyliusShoppingAssistantPlugin\Port\Unavailable;
+use Sylius\Component\Core\Model\CustomerInterface;
 
 /**
  * Los cinco ports sobre un catálogo chico en memoria: un producto simple, una familia con dos
@@ -159,6 +160,11 @@ final class InMemoryStorefront implements CatalogReader, CartOperator, OrderRead
     public function isGuest(): bool
     {
         return $this->guest;
+    }
+
+    public function customer(): ?CustomerInterface
+    {
+        return null;
     }
 
     public function profile(): array

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusShoppingAssistantPlugin;
 
+use Doctrine\Bundle\DoctrineBundle\DependencyInjection\Compiler\DoctrineOrmMappingsPass;
 use Odiseo\SyliusShoppingAssistantPlugin\DependencyInjection\Compiler\RegisterDefaultAdaptersPass;
 use Odiseo\SyliusShoppingAssistantPlugin\DependencyInjection\Compiler\RemoveDocblockTypeExtractorPass;
 use Sylius\Bundle\CoreBundle\Application\SyliusPluginTrait;
@@ -23,6 +24,12 @@ final class OdiseoSyliusShoppingAssistantPlugin extends Bundle
     public function build(ContainerBuilder $container): void
     {
         parent::build($container);
+
+        // Las entidades del agente: mapped superclasses que el resource bundle vuelve entidades
+        // para la clase de modelo configurada (config/doctrine/*.orm.xml).
+        $container->addCompilerPass(DoctrineOrmMappingsPass::createXmlMappingDriver([
+            $this->getPath().'/config/doctrine' => 'Odiseo\\SyliusShoppingAssistantPlugin\\Entity',
+        ]));
 
         $container->addCompilerPass(new RegisterDefaultAdaptersPass());
         // Prioridad baja para correr después de que los demás bundles armen la cadena de

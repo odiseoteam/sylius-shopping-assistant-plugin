@@ -82,9 +82,11 @@ composer require odiseoteam/sylius-shopping-assistant-plugin
     Run `bin/console config:dump-reference odiseo_sylius_shopping_assistant` for the plugin's tree and
     `config:dump-reference odiseo_ai_conversational_agent` for the forwarded sections.
 
-4. Create the tables the bundle needs (`agent_session_state`, `agent_session_message`,
-   `agent_memory_fact`, `agent_spend_ledger`). A migration ships with the recipe; until then,
-   copy it from the reference store.
+4. The plugin registers four Doctrine entities as Sylius resources — conversation, message,
+   memory fact, spend entry — that implement the core's ORM stores; run
+   `bin/console doctrine:migrations:diff` and migrate. A store that wants its own subclass
+   (to add a field, relate to something else) overrides `odiseo_sylius_shopping_assistant.resources.<name>.classes.model`
+   with a class extending the plugin's entity; the core follows automatically.
 
 5. Add the widget to the shop build. In `package.json`:
 

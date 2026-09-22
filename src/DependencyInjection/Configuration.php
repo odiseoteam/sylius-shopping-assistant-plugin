@@ -4,6 +4,17 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusShoppingAssistantPlugin\DependencyInjection;
 
+use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentConversation;
+use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentConversationInterface;
+use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentMemoryFact;
+use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentMemoryFactInterface;
+use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentMessage;
+use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentMessageInterface;
+use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentSpendEntry;
+use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentSpendEntryInterface;
+use Sylius\Bundle\ResourceBundle\Controller\ResourceController;
+use Sylius\Bundle\ResourceBundle\Form\Type\DefaultResourceType;
+use Sylius\Resource\Factory\Factory;
 use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\ConfigurationInterface;
@@ -17,6 +28,14 @@ final class Configuration implements ConfigurationInterface
 {
     public const CORE_SECTIONS = ['identity', 'models', 'budgets', 'memory', 'latency', 'fence', 'sessions'];
     public const OWN_LIMITS = ['max_quantity_per_item', 'max_cart_lines', 'max_search_results'];
+
+    /** Resource name → [modelo, interfaz]; el modelo se reenvía al core como clase de su store. */
+    public const RESOURCES = [
+        'conversation' => [AgentConversation::class, AgentConversationInterface::class],
+        'message' => [AgentMessage::class, AgentMessageInterface::class],
+        'memory_fact' => [AgentMemoryFact::class, AgentMemoryFactInterface::class],
+        'spend_entry' => [AgentSpendEntry::class, AgentSpendEntryInterface::class],
+    ];
 
     public function getConfigTreeBuilder(): TreeBuilder
     {
@@ -69,6 +88,25 @@ final class Configuration implements ConfigurationInterface
             ->info('Forwarded to odiseo_ai_conversational_agent.evals_dir.')
             ->defaultNull();
 
+        $this->addResourcesSection($root);
+
         return $treeBuilder;
+    }
+
+    /** Las entidades del agente como resources de Sylius; una tienda cambia el modelo por una subclase suya. */
+    private function addResourcesSection(ArrayNodeDefinition $node): void
+    {
+        $resources = $node->children()->arrayNode('resources')->addDefaultsIfNotSet()->children();
+        foreach (self::RESOURCES as $name => [$model, $interface]) {
+            $classes = $resources->arrayNode($name)->addDefaultsIfNotSet()->children()
+                ->variableNode('options')->end()
+                ->arrayNode('classes')->addDefaultsIfNotSet()->children();
+            $classes->scalarNode('model')->defaultValue($model)->cannotBeEmpty();
+            $classes->scalarNode('interface')->defaultValue($interface)->cannotBeEmpty();
+            $classes->scalarNode('controller')->defaultValue(ResourceController::class)->cannotBeEmpty();
+            $classes->scalarNode('repository')->cannotBeEmpty();
+            $classes->scalarNode('factory')->defaultValue(Factory::class);
+            $classes->scalarNode('form')->defaultValue(DefaultResourceType::class)->cannotBeEmpty();
+        }
     }
 }

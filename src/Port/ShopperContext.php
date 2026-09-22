@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Odiseo\SyliusShoppingAssistantPlugin\Port;
 
 use Odiseo\AiConversationalAgentBundle\Host\PrincipalResolver;
+use Sylius\Component\Core\Model\CustomerInterface;
 
 /**
  * Quién es el que habla, resuelto por el host a partir de la sesión de la tienda. Es lo único
@@ -16,6 +17,9 @@ interface ShopperContext extends PrincipalResolver
     public function principalId(): string;
 
     public function isGuest(): bool;
+
+    /** El cliente logueado, o null si es un invitado o no hay request. */
+    public function customer(): ?CustomerInterface;
 
     /** @return array<string, mixed> perfil chico para el bloque de contexto (nombre, etc.) */
     public function profile(): array;

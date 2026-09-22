@@ -59,7 +59,7 @@ final class SyliusShopperContext implements ShopperContext
         ], static fn (mixed $v): bool => '' !== $v);
     }
 
-    private function customer(): ?CustomerInterface
+    public function customer(): ?CustomerInterface
     {
         $customer = $this->customerContext->getCustomer();
 
