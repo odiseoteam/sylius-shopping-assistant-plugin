@@ -6,17 +6,17 @@ namespace Odiseo\SyliusShoppingAssistantPlugin\Tests;
 
 use Odiseo\AiConversationalAgentBundle\Execution\HostToolInvoker;
 use Odiseo\AiConversationalAgentBundle\Session\InMemorySessionStore;
+use Odiseo\AiConversationalAgentBundle\Session\SessionResolver;
 use Odiseo\SyliusShoppingAssistantPlugin\Capability\CatalogCapability;
 use Odiseo\SyliusShoppingAssistantPlugin\Controller\CartController;
-use Odiseo\AiConversationalAgentBundle\Session\SessionResolver;
 use Odiseo\SyliusShoppingAssistantPlugin\Tests\Fixture\ShoppingAssistantBuilder;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
-use Symfony\Component\Translation\IdentityTranslator;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\RateLimiter\Storage\InMemoryStorage;
+use Symfony\Component\Translation\IdentityTranslator;
 
 /** El botón "Agregar": mismos gates que el modelo, carrito escrito, nota para el turno siguiente. */
 final class DirectAddTest extends TestCase
