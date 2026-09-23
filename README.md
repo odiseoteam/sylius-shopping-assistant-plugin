@@ -59,7 +59,7 @@ composer require odiseoteam/sylius-shopping-assistant-plugin
     ```
 
 3. Configure the plugin in `config/packages/odiseo_sylius_shopping_assistant.yaml`. One file: the
-   runtime sections (`identity`, `models`, `budgets`, `memory`, `latency`, `fence`, `sessions`,
+   runtime sections (`identity`, `models`, `budgets`, `memory`, `latency`, `fence`, `sessions`, `conversations`,
    `evals_dir`, and the core keys of `limits`) are forwarded to the underlying
    `odiseo_ai_conversational_agent` bundle, so you never write its config yourself. Every option has a neutral
    default; the grounding lexicon is what makes the assistant reach for the policy and order
@@ -86,8 +86,9 @@ composer require odiseoteam/sylius-shopping-assistant-plugin
             product_id_patterns: ['\b\d{9,13}\b']
     ```
 
-    The import brings the admin: grid and detail for the conversations, under their own
-    "Shopping Assistant" section of the menu.
+    The import brings the admin, under its own "Shopping Assistant" section of the menu:
+    statistics for a period (conversations, carts, orders, assisted revenue, AI spend) and the
+    grid and detail of the conversations.
 
     Run `bin/console config:dump-reference odiseo_sylius_shopping_assistant` for the plugin's tree and
     `config:dump-reference odiseo_ai_conversational_agent` for the forwarded sections.
@@ -149,6 +150,9 @@ in the reference store).
 ## Console
 
 `bin/console agent:chat` talks to the assistant from the terminal, with a real cart.
+
+`bin/console agent:prune` drops the conversations past `conversations.retention_days` (180 by
+default) and the memory past `memory.retention_days`; `--dry-run` only counts. Run it daily.
 
 ## Development
 

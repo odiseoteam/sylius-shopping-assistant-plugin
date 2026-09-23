@@ -7,11 +7,10 @@ namespace Odiseo\SyliusShoppingAssistantPlugin\Repository;
 use Doctrine\ORM\QueryBuilder;
 use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentConversationInterface;
 use Sylius\Bundle\ResourceBundle\Doctrine\ORM\EntityRepository;
-use Sylius\Component\Core\OrderCheckoutStates;
 
 /**
- * Las lecturas de la grilla y del dashboard. El embudo sale del pedido atado (ConversationStage),
- * no de una columna.
+ * Las lecturas de la grilla. El embudo sale del pedido atado (ConversationStage), no de una
+ * columna; las estadísticas lo leen igual (ConversationStatisticsProvider).
  */
 class AgentConversationRepository extends EntityRepository
 {
@@ -29,24 +28,6 @@ class AgentConversationRepository extends EntityRepository
             ->addSelect('customer')
             ->leftJoin('o.order', self::ORDER_ALIAS)
             ->leftJoin('o.customer', 'customer');
-    }
-
-    /**
-     * Pedidos asistidos distintos en un rango. Distintos, porque dos conversaciones sobre el
-     * mismo carrito apuntan al mismo pedido y sumarlas contaría la venta dos veces.
-     */
-    public function countAssistedOrders(\DateTimeImmutable $from, \DateTimeImmutable $to): int
-    {
-        return (int) $this->createQueryBuilder('o')
-            ->select('COUNT(DISTINCT conversationOrder.id)')
-            ->join('o.order', 'conversationOrder')
-            ->where('conversationOrder.checkoutState = :completed')
-            ->andWhere('o.createdAt >= :from AND o.createdAt < :to')
-            ->setParameter('completed', OrderCheckoutStates::STATE_COMPLETED)
-            ->setParameter('from', $from)
-            ->setParameter('to', $to)
-            ->getQuery()
-            ->getSingleScalarResult();
     }
 
     /**

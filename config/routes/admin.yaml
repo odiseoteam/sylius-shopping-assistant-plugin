@@ -1,2 +1,7 @@
 odiseo_sylius_shopping_assistant_admin_conversation:
     resource: admin/conversation.yaml
+
+odiseo_sylius_shopping_assistant_admin_statistics:
+    path: /shopping-assistant/statistics
+    methods: [GET]
+    controller: Odiseo\SyliusShoppingAssistantPlugin\Controller\Admin\StatisticsController

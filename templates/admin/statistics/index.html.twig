@@ -1,0 +1,10 @@
+{% extends '@SyliusAdmin/shared/layout/base.html.twig' %}
+
+{% block title %}{{ 'odiseo_sylius_shopping_assistant.ui.statistics'|trans }} {{ parent() }}{% endblock %}
+
+{% block body %}
+    {% hook ['odiseo_sylius_shopping_assistant.admin.statistics.index', 'sylius_admin.common.index'] with {
+        period,
+        statistics,
+    } %}
+{% endblock %}

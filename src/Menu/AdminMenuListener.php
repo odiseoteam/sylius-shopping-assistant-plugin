@@ -25,6 +25,12 @@ final class AdminMenuListener
         ;
 
         $section
+            ->addChild('statistics', ['route' => 'odiseo_sylius_shopping_assistant_admin_statistics'])
+            ->setLabel('odiseo_sylius_shopping_assistant.menu.admin.statistics')
+            ->setLabelAttribute('icon', 'tabler:chart-bar')
+        ;
+
+        $section
             ->addChild('conversations', ['route' => 'odiseo_sylius_shopping_assistant_admin_conversation_index', 'extras' => ['routes' => [
                 ['route' => 'odiseo_sylius_shopping_assistant_admin_conversation_show'],
             ]]])

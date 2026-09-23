@@ -1,0 +1,43 @@
+sylius_twig_hooks:
+    hooks:
+        'odiseo_sylius_shopping_assistant.admin.statistics.index.content':
+            grid:
+                enabled: false
+            statistics:
+                template: '@OdiseoSyliusShoppingAssistantPlugin/admin/statistics/content/statistics.html.twig'
+                priority: 100
+
+        'odiseo_sylius_shopping_assistant.admin.statistics.index.content.header':
+            breadcrumbs:
+                template: '@OdiseoSyliusShoppingAssistantPlugin/admin/statistics/content/header/breadcrumbs.html.twig'
+
+        'odiseo_sylius_shopping_assistant.admin.statistics.index.content.header.title_block':
+            title:
+                template: '@SyliusAdmin/shared/crud/common/content/header/title_block/title.html.twig'
+                configuration:
+                    title: odiseo_sylius_shopping_assistant.ui.statistics
+                    subheader: odiseo_sylius_shopping_assistant.ui.statistics_cohort
+                priority: 100
+            actions:
+                template: '@OdiseoSyliusShoppingAssistantPlugin/admin/statistics/content/header/period.html.twig'
+                priority: 0
+
+        'odiseo_sylius_shopping_assistant.admin.statistics.index.content.statistics':
+            conversations:
+                template: '@OdiseoSyliusShoppingAssistantPlugin/admin/statistics/content/statistics/conversations.html.twig'
+                priority: 500
+            carted:
+                template: '@OdiseoSyliusShoppingAssistantPlugin/admin/statistics/content/statistics/carted.html.twig'
+                priority: 400
+            ordered:
+                template: '@OdiseoSyliusShoppingAssistantPlugin/admin/statistics/content/statistics/ordered.html.twig'
+                priority: 300
+            revenue:
+                template: '@OdiseoSyliusShoppingAssistantPlugin/admin/statistics/content/statistics/revenue.html.twig'
+                priority: 200
+            average_order_value:
+                template: '@OdiseoSyliusShoppingAssistantPlugin/admin/statistics/content/statistics/average_order_value.html.twig'
+                priority: 100
+            spend:
+                template: '@OdiseoSyliusShoppingAssistantPlugin/admin/statistics/content/statistics/spend.html.twig'
+                priority: 0

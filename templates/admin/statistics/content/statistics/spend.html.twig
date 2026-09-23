@@ -1,0 +1,6 @@
+{# Lo que costaron en la API las conversaciones del período. #}
+{% import '@OdiseoSyliusShoppingAssistantPlugin/admin/statistics/macro/card.html.twig' as stat %}
+{% set statistics = hookable_metadata.context.statistics %}
+
+{{ stat.card('tabler:cpu', 'odiseo_sylius_shopping_assistant.ui.stat_spend', statistics.spendUsd|format_currency('USD'),
+    'odiseo_sylius_shopping_assistant.ui.stat_per_conversation'|trans({ '%amount%': statistics.spendPerConversation|format_currency('USD', { fraction_digit: 3 }) })) }}

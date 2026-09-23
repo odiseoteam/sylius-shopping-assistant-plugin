@@ -1,0 +1,31 @@
+{# Tarjeta como las del dashboard de Sylius, con un link opcional a la grilla filtrada. #}
+{% macro card(icon, label, value, detail = null, url = null) %}
+    <div class="col-sm-6 col-lg-4 mb-3">
+        <div class="card card-sm h-100">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-auto">
+                        <span class="bg-gray text-black-50 avatar">{{ ux_icon(icon) }}</span>
+                    </div>
+                    <div class="col">
+                        <div class="subheader">{{ label|trans }}</div>
+                        <div class="h2 mb-0 me-2">{{ value }}</div>
+                        {% if detail %}<div class="text-secondary">{{ detail }}</div>{% endif %}
+                    </div>
+                </div>
+            </div>
+            {% if url %}
+                <a href="{{ url }}" class="card-footer text-decoration-none small">
+                    {{ 'odiseo_sylius_shopping_assistant.ui.stat_view'|trans }} {{ ux_icon('tabler:arrow-right', { class: 'icon' }) }}
+                </a>
+            {% endif %}
+        </div>
+    </div>
+{% endmacro %}
+
+{# La grilla de conversaciones con el mismo rango y, si hace falta, una etapa. #}
+{% macro grid_url(period, stage = null) %}
+    {%- set criteria = { date: { from: { date: period.from|date('Y-m-d') }, to: { date: period.to|date('Y-m-d') } } } -%}
+    {%- if stage %}{% set criteria = criteria|merge({ stage: stage }) %}{% endif -%}
+    {{- path('odiseo_sylius_shopping_assistant_admin_conversation_index', { criteria: criteria }) -}}
+{% endmacro %}

@@ -1,0 +1,4 @@
+{% import '@OdiseoSyliusShoppingAssistantPlugin/admin/statistics/macro/card.html.twig' as stat %}
+{% set statistics = hookable_metadata.context.statistics %}
+
+{{ stat.card('tabler:messages', 'odiseo_sylius_shopping_assistant.ui.stat_conversations', statistics.conversations|format_number, null, stat.grid_url(hookable_metadata.context.period)) }}
