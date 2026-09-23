@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusShoppingAssistantPlugin\DependencyInjection;
 
+use Odiseo\SyliusShoppingAssistantPlugin\Grid\Filter\ConversationStageFilter;
 use Odiseo\SyliusShoppingAssistantPlugin\ShoppingAssistantConfig;
 use Odiseo\SyliusShoppingAssistantPlugin\Statistics\ConversationStatisticsProvider;
 use Odiseo\SyliusShoppingAssistantPlugin\Sylius\GuestConversationClaimer;
@@ -117,6 +118,12 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
         $container->prependExtensionConfig('framework', ['rate_limiter' => [
             'agent_cart_action' => ['policy' => 'sliding_window', 'interval' => '1 hour', 'limit' => 120],
         ]]);
+
+        // ConversationStageFilter is registered through TypeAwareFilterInterface, which carries the
+        // type and the form type but not the template the grid renderer looks up per filter type.
+        $container->prependExtensionConfig('sylius_grid', ['templates' => ['filter' => [
+            ConversationStageFilter::TYPE => '@SyliusAdmin/shared/grid/filter/select.html.twig',
+        ]]]);
 
         // The widget mounts in the shop's offcanvas; the store can disable it or swap the template.
         $container->prependExtensionConfig('sylius_twig_hooks', ['hooks' => [

@@ -1,0 +1,7 @@
+{# Holds the screen's own controls. Sylius' CRUD actions template cannot be reused here: it reads
+   `resources` from the context and renders grid actions, and this screen is not a resource index. #}
+<div class="col-12 col-md-auto ms-auto d-print-none">
+    <div class="btn-list">
+        {% hook 'actions' %}
+    </div>
+</div>
