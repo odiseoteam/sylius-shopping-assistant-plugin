@@ -1,8 +1,8 @@
 // The rendered thread, kept in the browser to restore it on the next page. Tied to the
 // session id: a new session starts empty.
 
-const TRANSCRIPT_KEY = 'commerce_agent.transcript';
-const OPEN_KEY = 'commerce_agent.open';
+const TRANSCRIPT_KEY = 'shopping_assistant.transcript';
+const OPEN_KEY = 'shopping_assistant.open';
 const MAX_ITEMS = 40;
 
 export function loadTranscript(sessionId) {

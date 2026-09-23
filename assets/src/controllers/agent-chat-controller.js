@@ -24,7 +24,7 @@ export default class extends Controller {
     i18n: Object, locale: { type: String, default: 'en' }, currency: { type: String, default: 'USD' },
   };
 
-  static STORAGE_KEY = 'commerce_agent.session';
+  static STORAGE_KEY = 'shopping_assistant.session';
   static STICK_PX = 96;
   static INPUT_MAX_LINES = 6;
 
