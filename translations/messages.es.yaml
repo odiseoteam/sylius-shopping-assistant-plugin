@@ -1,4 +1,4 @@
-# Plugin strings in Spanish (Rioplatense). See messages.en.yaml for what each group is.
+# Plugin strings in neutral Spanish. See messages.en.yaml for what each group is.
 odiseo_sylius_shopping_assistant:
     menu:
         admin:
@@ -64,15 +64,15 @@ odiseo_sylius_shopping_assistant:
             close: 'Cerrar'
             welcome:
                 title: '¿Qué estás buscando?'
-                body: 'Contame qué necesitás y para quién es, o preguntame por un pedido.'
+                body: 'Dime qué necesitas y para quién es, o pregúntame por un pedido.'
             chips:
-                first: 'Un regalo para un chico de 5 años'
-                second: 'Qué hay en liquidación'
+                first: 'Un regalo para un niño de 5 años'
+                second: 'Qué hay en oferta'
                 third: 'Seguimiento de mi pedido'
                 fourth: 'Cuánto cuesta el envío'
             input:
                 label: 'Tu mensaje'
-                placeholder: 'Hacé tu consulta'
+                placeholder: 'Escribe tu consulta'
                 placeholder_busy: 'Pensando…'
             send: 'Enviar'
             status:
@@ -153,22 +153,22 @@ odiseo_sylius_shopping_assistant:
 
         error:
             js:
-                connection_lost: 'Se cortó la conexión. Probá de nuevo.'
+                connection_lost: 'Se perdió la conexión. Inténtalo de nuevo.'
                 unavailable: 'El asistente no está disponible en este momento.'
-                session_expired: 'La conversación venció. Mandá un mensaje para empezar otra.'
-                add_refused: 'No se pudo agregar. Pedíselo al asistente.'
+                session_expired: 'La conversación expiró. Envía un mensaje para empezar otra.'
+                add_refused: 'No se pudo agregar. Pídeselo al asistente.'
 
             http:
-                too_many_sessions: 'Demasiadas conversaciones desde esta conexión. Probá más tarde.'
-                too_many_messages: 'Estás mandando mensajes muy rápido. Esperá un momento.'
-                empty_message: 'Escribí un mensaje.'
+                too_many_sessions: 'Demasiadas conversaciones desde esta conexión. Inténtalo más tarde.'
+                too_many_messages: 'Estás enviando mensajes muy rápido. Espera un momento.'
+                empty_message: 'Escribe un mensaje.'
                 not_configured: 'El asistente todavía no está configurado.'
-                turn_failed: 'Algo salió mal. Probá de nuevo en un momento.'
-                budget_exceeded: 'Esta conversación llegó a su límite. Probá más tarde.'
-                too_many_cart_changes: 'Demasiados cambios en el carrito. Esperá un momento.'
+                turn_failed: 'Algo salió mal. Inténtalo de nuevo en un momento.'
+                budget_exceeded: 'Esta conversación llegó a su límite. Inténtalo más tarde.'
+                too_many_cart_changes: 'Demasiados cambios en el carrito. Espera un momento.'
                 missing_product: 'No se eligió ningún producto.'
                 out_of_stock: 'No hay stock suficiente.'
-                add_failed: 'No se pudo agregar. Probá de nuevo en un momento.'
-                add_refused: 'No se pudo agregar. Pedíselo al asistente.'
-                not_in_conversation: 'Preguntale primero al asistente por este producto.'
-                choose_options: 'Elegí las opciones con el asistente primero.'
+                add_failed: 'No se pudo agregar. Inténtalo de nuevo en un momento.'
+                add_refused: 'No se pudo agregar. Pídeselo al asistente.'
+                not_in_conversation: 'Pregúntale primero al asistente por este producto.'
+                choose_options: 'Elige las opciones con el asistente primero.'
