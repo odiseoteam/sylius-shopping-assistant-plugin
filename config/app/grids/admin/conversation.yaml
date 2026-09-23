@@ -24,8 +24,22 @@ sylius_grid:
                     sortable: customer.lastName
                     options:
                         template: "@OdiseoSyliusShoppingAssistantPlugin/admin/conversation/grid/field/customer.html.twig"
+                firstMessage:
+                    type: twig
+                    label: odiseo_sylius_shopping_assistant.ui.first_message
+                    path: .
+                    options:
+                        template: "@OdiseoSyliusShoppingAssistantPlugin/admin/conversation/grid/field/first_message.html.twig"
                         vars:
                             th_class: "w-100"
+                messages:
+                    type: twig
+                    label: odiseo_sylius_shopping_assistant.ui.messages
+                    path: .
+                    options:
+                        template: "@OdiseoSyliusShoppingAssistantPlugin/admin/conversation/grid/field/messages.html.twig"
+                        vars:
+                            th_class: "text-center"
                 stage:
                     type: twig
                     label: odiseo_sylius_shopping_assistant.ui.stage
@@ -36,6 +50,14 @@ sylius_grid:
                     label: sylius.ui.order
                     options:
                         template: "@OdiseoSyliusShoppingAssistantPlugin/admin/conversation/grid/field/order.html.twig"
+                spend:
+                    type: twig
+                    label: odiseo_sylius_shopping_assistant.ui.stat_spend
+                    path: .
+                    options:
+                        template: "@OdiseoSyliusShoppingAssistantPlugin/admin/conversation/grid/field/spend.html.twig"
+                        vars:
+                            th_class: "text-end"
                 updatedAt:
                     type: twig
                     label: odiseo_sylius_shopping_assistant.ui.last_activity

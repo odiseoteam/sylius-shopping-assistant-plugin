@@ -20,7 +20,7 @@ final class AdminMenuListener
         $section = $menu
             ->addChild(self::SECTION)
             ->setLabel('odiseo_sylius_shopping_assistant.menu.admin.header')
-            ->setLabelAttribute('icon', 'tabler:message-chatbot')
+            ->setLabelAttribute('icon', 'tabler:message-2-bolt')
             ->setExtra('always_open', true)
         ;
 

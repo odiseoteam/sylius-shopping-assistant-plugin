@@ -16,7 +16,6 @@ sylius_twig_hooks:
                 template: '@SyliusAdmin/shared/crud/common/content/header/title_block/title.html.twig'
                 configuration:
                     title: odiseo_sylius_shopping_assistant.ui.statistics
-                    subheader: odiseo_sylius_shopping_assistant.ui.statistics_cohort
                 priority: 100
             actions:
                 template: '@OdiseoSyliusShoppingAssistantPlugin/admin/statistics/content/header/period.html.twig'

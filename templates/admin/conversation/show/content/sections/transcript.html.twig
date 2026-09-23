@@ -7,8 +7,8 @@
     <div class="card-body">
         {% for entry in entries %}
             {% set from_shopper = entry.role == 'user' %}
-            <div class="d-flex mb-3 {{ from_shopper ? 'justify-content-end' }}">
-                <div class="{{ from_shopper ? 'bg-primary-lt' : 'bg-body-secondary' }} rounded px-3 py-2" style="max-width: 80%">
+            <div class="d-flex mb-3 {{ not from_shopper ? 'justify-content-end' }}">
+                <div class="{{ from_shopper ? 'bg-body-secondary' : 'bg-primary-lt' }} rounded px-3 py-2" style="max-width: 80%">
                     {% if entry.text is not null %}
                         <div class="text-break" style="white-space: pre-line">{{ entry.text }}</div>
                     {% endif %}
@@ -19,7 +19,7 @@
                             {% endfor %}
                         </div>
                     {% endif %}
-                    <div class="text-secondary small mt-1 {{ from_shopper ? 'text-end' }}">
+                    <div class="text-secondary small mt-1 {{ not from_shopper ? 'text-end' }}">
                         {{ (from_shopper ? 'odiseo_sylius_shopping_assistant.ui.shopper' : 'odiseo_sylius_shopping_assistant.ui.assistant')|trans }}
                         · {{ entry.createdAt|format_datetime('short', 'short') }}
                     </div>

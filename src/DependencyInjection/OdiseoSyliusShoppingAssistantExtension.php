@@ -8,6 +8,7 @@ use Odiseo\SyliusShoppingAssistantPlugin\ShoppingAssistantConfig;
 use Odiseo\SyliusShoppingAssistantPlugin\Statistics\ConversationStatisticsProvider;
 use Odiseo\SyliusShoppingAssistantPlugin\Sylius\GuestConversationClaimer;
 use Odiseo\SyliusShoppingAssistantPlugin\Sylius\SyliusOrderAttributor;
+use Odiseo\SyliusShoppingAssistantPlugin\Twig\ConversationActivityRuntime;
 use Sylius\Bundle\ResourceBundle\SyliusResourceBundle;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -45,7 +46,7 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
             '$maxSearchResults' => $config['limits']['max_search_results'],
         ]);
 
-        // La atribución, el reclamo y las estadísticas leen las entidades por su clase configurada, no por la de este paquete.
+        // La atribución, el reclamo, las estadísticas y la grilla leen las entidades por su clase configurada, no por la de este paquete.
         $container->getDefinition(SyliusOrderAttributor::class)
             ->setArgument('$conversationClass', $config['resources']['conversation']['classes']['model']);
         $container->getDefinition(GuestConversationClaimer::class)
@@ -55,6 +56,10 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
         $container->getDefinition(ConversationStatisticsProvider::class)
             ->setArgument('$conversationClass', $config['resources']['conversation']['classes']['model'])
             ->setArgument('$orderClass', '%sylius.model.order.class%')
+            ->setArgument('$spendEntryClass', $config['resources']['spend_entry']['classes']['model']);
+        $container->getDefinition(ConversationActivityRuntime::class)
+            ->setArgument('$conversationClass', $config['resources']['conversation']['classes']['model'])
+            ->setArgument('$messageClass', $config['resources']['message']['classes']['model'])
             ->setArgument('$spendEntryClass', $config['resources']['spend_entry']['classes']['model']);
     }
 
