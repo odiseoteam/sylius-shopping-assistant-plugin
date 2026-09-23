@@ -115,6 +115,6 @@ final class CartController
 
     private function trans(string $key): string
     {
-        return $this->translator->trans($key, [], 'OdiseoSyliusShoppingAssistant');
+        return $this->translator->trans('odiseo_sylius_shopping_assistant.shop.'.$key);
     }
 }

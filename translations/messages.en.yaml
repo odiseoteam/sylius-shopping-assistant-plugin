@@ -1,4 +1,6 @@
-# Admin strings. Sylius reads admin labels from the default domain.
+# Plugin strings. `menu` and `ui` are for the admin; `shop` is everything the shopper reads.
+# The widget template passes the `shop` strings the JS needs as a JSON dictionary, so the
+# browser needs no translation runtime. Override any key in your app's translations/.
 odiseo_sylius_shopping_assistant:
     menu:
         admin:
@@ -56,3 +58,122 @@ odiseo_sylius_shopping_assistant:
             add_to_cart: 'Added to cart'
             update_cart_item: 'Changed the cart'
             remove_from_cart: 'Removed from cart'
+    shop:
+        widget:
+            launcher: 'Ask the assistant'
+            dialog_label: 'Shopping assistant'
+            title: '%channel% assistant'
+            close: 'Close'
+            welcome:
+                title: 'What are you looking for?'
+                body: "Tell me what you need and who it's for, or ask about an order."
+            chips:
+                first: 'A gift for a 5-year-old'
+                second: "What's on sale?"
+                third: 'Track my order'
+                fourth: 'How much is shipping?'
+            input:
+                label: 'Your message'
+                placeholder: 'Ask a question'
+                placeholder_busy: 'Thinking…'
+            send: 'Send'
+            status:
+                online: 'Online'
+                typing: 'Typing…'
+                thinking: 'Thinking'
+
+        card:
+            pros: 'Pros'
+            cons: 'Cons'
+            recommended: 'Recommended'
+            out_of_stock: 'Out of stock'
+            add: 'Add'
+            adding: 'Adding…'
+            added: 'Added'
+            add_failed: "Couldn't add"
+            choose_options: 'Choose options'
+            choose_options_message: 'I want to add "%title%" (%id%) to the cart'
+            cart_title: 'Your cart'
+            total: 'Total'
+            track_shipment: 'Track package'
+            retry: 'Try again'
+            price_from: 'from'
+            best_for: 'Best for'
+            sources: 'Sources'
+            carousel:
+                prev: 'Previous products'
+                next: 'More products'
+            comparison:
+                price_difference: 'Price difference'
+                compared_on: 'Compared on'
+            plan:
+                planned_picks: 'Planned picks'
+                cheapest: '(cheapest per step)'
+                no_items: 'Nothing to show for this step.'
+                steps_without_items: '%count% step(s) with nothing to show'
+            order:
+                number: 'Order'
+                stage:
+                    placed: 'Placed'
+                    paid: 'Paid'
+                    shipped: 'Shipped'
+            checkout:
+                ready: 'Ready to check out'
+                not_charged: 'Not charged'
+                method:
+                    delivery: 'Delivery'
+                    pickup: 'Pickup'
+                    shipping: 'Shipping'
+                each: '%price% each'
+                subtotal: 'Subtotal'
+                discount: 'Discount'
+                shipping: 'Shipping'
+                tax: 'Tax'
+                at_checkout: 'Calculated at checkout'
+                estimated_total: 'Estimated total'
+                before_note: 'Shipping and tax are added at checkout.'
+                before_tax_note: 'Tax is added at checkout.'
+                cta: 'Continue to checkout'
+                footnote: "You won't be charged until you check out."
+
+        # Shown while a tool runs, unless the model sent its own label.
+        tool:
+            search_products: 'Searching the catalog…'
+            get_product_details: 'Checking the product…'
+            search_policies: 'Checking store policies…'
+            get_orders: 'Looking up your orders…'
+            get_order_status: 'Looking up your order…'
+            get_fulfillment_options: 'Checking delivery and pickup…'
+            get_cart: 'Checking the cart…'
+            add_to_cart: 'Updating the cart…'
+            update_cart_item: 'Updating the cart…'
+            remove_from_cart: 'Updating the cart…'
+            checkout: 'Preparing the summary…'
+            recall_memories: 'Remembering what you told me…'
+            save_memory: 'Saving that for next time…'
+            load_skill: 'Loading…'
+            presenting: 'Preparing the answer…'
+
+        error:
+            # Raised by the widget itself.
+            js:
+                connection_lost: 'Connection lost. Try again.'
+                unavailable: "The assistant isn't available right now."
+                session_expired: 'This chat expired. Send a message to start a new one.'
+                add_refused: "Couldn't add it. Ask the assistant."
+
+            # Codes the routes return as `{code, message}`. Without a key here, the widget shows `message`.
+            http:
+                too_many_sessions: 'Too many chats from this connection. Try again later.'
+                too_many_messages: "You're sending messages too fast. Wait a moment."
+                empty_message: 'Write a message first.'
+                not_configured: "The assistant isn't set up yet."
+                turn_failed: 'Something went wrong. Try again in a moment.'
+                budget_exceeded: 'This chat reached its limit. Try again later.'
+                too_many_cart_changes: 'Too many cart changes. Wait a moment.'
+                missing_product: 'No product selected.'
+                out_of_stock: 'Not enough stock.'
+                add_failed: "Couldn't add it. Try again in a moment."
+                add_refused: "Couldn't add it. Ask the assistant."
+                not_in_conversation: 'Ask the assistant about this product first.'
+                choose_options: 'Choose the options with the assistant first.'

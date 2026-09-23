@@ -120,15 +120,6 @@ composer require odiseoteam/sylius-shopping-assistant-plugin
 6. Set `ANTHROPIC_API_KEY`. Every container that serves `/agent/*` must share the shop's PHP
    sessions, because the cart lives there.
 
-## Texts and translations
-
-All shopper-facing strings live in the `OdiseoSyliusShoppingAssistant` domain (`translations/`,
-`en` and `es`): widget, cards, tool labels and errors. To change one, add a file with the same
-name to your app's `translations/`.
-
-Errors arrive as `{code, message}`. The widget shows `error.http.<code>` from that domain, or
-`message` when the key is missing.
-
 ## Policies
 
 Put Markdown files in `policies_dir` (default `config/shopping_assistant/policies`). Front matter

@@ -1,4 +1,4 @@
-# Admin strings. Sylius reads admin labels from the default domain.
+# Plugin strings in Spanish (Rioplatense). See messages.en.yaml for what each group is.
 odiseo_sylius_shopping_assistant:
     menu:
         admin:
@@ -56,3 +56,119 @@ odiseo_sylius_shopping_assistant:
             add_to_cart: 'Agregó al carrito'
             update_cart_item: 'Cambió el carrito'
             remove_from_cart: 'Quitó del carrito'
+    shop:
+        widget:
+            launcher: 'Asistente'
+            dialog_label: 'Asistente de compras'
+            title: 'Asistente de %channel%'
+            close: 'Cerrar'
+            welcome:
+                title: '¿Qué estás buscando?'
+                body: 'Contame qué necesitás y para quién es, o preguntame por un pedido.'
+            chips:
+                first: 'Un regalo para un chico de 5 años'
+                second: 'Qué hay en liquidación'
+                third: 'Seguimiento de mi pedido'
+                fourth: 'Cuánto cuesta el envío'
+            input:
+                label: 'Tu mensaje'
+                placeholder: 'Hacé tu consulta'
+                placeholder_busy: 'Pensando…'
+            send: 'Enviar'
+            status:
+                online: 'En línea'
+                typing: 'Escribiendo…'
+                thinking: 'Pensando'
+
+        card:
+            pros: 'Pros'
+            cons: 'Contras'
+            recommended: 'Recomendado'
+            out_of_stock: 'Sin stock'
+            add: 'Agregar'
+            adding: 'Agregando…'
+            added: 'Agregado'
+            add_failed: 'No se agregó'
+            choose_options: 'Elegir opciones'
+            choose_options_message: 'Quiero agregar "%title%" (%id%) al carrito'
+            cart_title: 'Tu carrito'
+            total: 'Total'
+            track_shipment: 'Seguir el envío'
+            retry: 'Reintentar'
+            price_from: 'desde'
+            best_for: 'Ideal para'
+            sources: 'Fuentes'
+            carousel:
+                prev: 'Productos anteriores'
+                next: 'Más productos'
+            comparison:
+                price_difference: 'Diferencia de precio'
+                compared_on: 'Comparado por'
+            plan:
+                planned_picks: 'Selección'
+                cheapest: '(la más barata de cada paso)'
+                no_items: 'No hay productos para este paso.'
+                steps_without_items: '%count% paso(s) sin productos'
+            order:
+                number: 'Pedido #'
+                stage:
+                    placed: 'Realizado'
+                    paid: 'Pagado'
+                    shipped: 'Enviado'
+            checkout:
+                ready: 'Listo para el checkout'
+                not_charged: 'Sin cargo'
+                method:
+                    delivery: 'Envío'
+                    pickup: 'Retiro'
+                    shipping: 'Envío'
+                each: '%price% c/u'
+                subtotal: 'Subtotal'
+                discount: 'Descuento'
+                shipping: 'Envío'
+                tax: 'Impuestos'
+                at_checkout: 'Se calcula en el checkout'
+                estimated_total: 'Total estimado'
+                before_note: 'El envío y los impuestos se suman en el checkout.'
+                before_tax_note: 'Los impuestos se suman en el checkout.'
+                cta: 'Continuar al checkout'
+                footnote: 'No se cobra nada hasta el checkout.'
+
+        tool:
+            search_products: 'Buscando en el catálogo…'
+            get_product_details: 'Leyendo la ficha…'
+            search_policies: 'Revisando las políticas de la tienda…'
+            get_orders: 'Buscando tus pedidos…'
+            get_order_status: 'Buscando tu pedido…'
+            get_fulfillment_options: 'Consultando envíos y retiro…'
+            get_cart: 'Revisando el carrito…'
+            add_to_cart: 'Actualizando el carrito…'
+            update_cart_item: 'Actualizando el carrito…'
+            remove_from_cart: 'Actualizando el carrito…'
+            checkout: 'Preparando el resumen…'
+            recall_memories: 'Recordando lo que me contaste…'
+            save_memory: 'Guardándolo para la próxima…'
+            load_skill: 'Cargando…'
+            presenting: 'Armando la respuesta…'
+
+        error:
+            js:
+                connection_lost: 'Se cortó la conexión. Probá de nuevo.'
+                unavailable: 'El asistente no está disponible en este momento.'
+                session_expired: 'La conversación venció. Mandá un mensaje para empezar otra.'
+                add_refused: 'No se pudo agregar. Pedíselo al asistente.'
+
+            http:
+                too_many_sessions: 'Demasiadas conversaciones desde esta conexión. Probá más tarde.'
+                too_many_messages: 'Estás mandando mensajes muy rápido. Esperá un momento.'
+                empty_message: 'Escribí un mensaje.'
+                not_configured: 'El asistente todavía no está configurado.'
+                turn_failed: 'Algo salió mal. Probá de nuevo en un momento.'
+                budget_exceeded: 'Esta conversación llegó a su límite. Probá más tarde.'
+                too_many_cart_changes: 'Demasiados cambios en el carrito. Esperá un momento.'
+                missing_product: 'No se eligió ningún producto.'
+                out_of_stock: 'No hay stock suficiente.'
+                add_failed: 'No se pudo agregar. Probá de nuevo en un momento.'
+                add_refused: 'No se pudo agregar. Pedíselo al asistente.'
+                not_in_conversation: 'Preguntale primero al asistente por este producto.'
+                choose_options: 'Elegí las opciones con el asistente primero.'
