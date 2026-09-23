@@ -13,7 +13,8 @@ import { clearTranscript, loadTranscript, rememberPanelOpen, saveTranscript, was
  * componente reemplaza; `ui_partial` se maneja desde el principio aunque el core aún no lo emita.
  *
  * La sesión del agente queda en localStorage junto con el principal (cliente o invitado) que
- * la abrió: si el visitante se loguea, el principal cambia y se abre una sesión nueva. Lo que
+ * la abrió. Si el invitado se loguea, el servidor le pasa la sesión al cliente y el widget la
+ * sigue; si otro cliente entra en el mismo navegador, se abre una nueva. Lo que
  * se renderizó (mensajes, cards, chips) se guarda al cerrar cada turno y se repone al cargar
  * la página siguiente; la tienda no es SPA.
  */
@@ -376,8 +377,8 @@ export default class extends Controller {
   // -- reponer el hilo de la página anterior -------------------------------------
 
   restore() {
-    const stored = this.storedSession();
-    if (!stored || stored.principal !== this.principalValue) {
+    const stored = this.ownSession();
+    if (!stored) {
       clearTranscript();
       return;
     }
@@ -1110,8 +1111,8 @@ export default class extends Controller {
   async session() {
     if (this.sessionId) return this.sessionId;
 
-    const stored = this.storedSession();
-    if (stored && stored.principal === this.principalValue) {
+    const stored = this.ownSession();
+    if (stored) {
       this.sessionId = stored.id;
       return this.sessionId;
     }
@@ -1124,12 +1125,28 @@ export default class extends Controller {
     }
 
     this.sessionId = (await response.json()).session_id;
+    this.storeSession(this.sessionId);
+    return this.sessionId;
+  }
+
+  // La sesión guardada, si es de este principal. La de un invitado que ya se logueó se adopta:
+  // el servidor la reclamó al login y, si no, contesta 401 y se abre otra.
+  ownSession() {
+    const stored = this.storedSession();
+    if (!stored) return null;
+    if (stored.principal === this.principalValue) return stored;
+    if (stored.principal !== 'guest' || this.principalValue === 'guest') return null;
+
+    this.storeSession(stored.id);
+    return stored;
+  }
+
+  storeSession(id) {
     try {
-      localStorage.setItem(this.constructor.STORAGE_KEY, JSON.stringify({ id: this.sessionId, principal: this.principalValue }));
+      localStorage.setItem(this.constructor.STORAGE_KEY, JSON.stringify({ id, principal: this.principalValue }));
     } catch {
       // Sin storage la sesión dura lo que dura la página.
     }
-    return this.sessionId;
   }
 
   storedSession() {

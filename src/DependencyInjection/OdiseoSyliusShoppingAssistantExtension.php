@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Odiseo\SyliusShoppingAssistantPlugin\DependencyInjection;
 
 use Odiseo\SyliusShoppingAssistantPlugin\ShoppingAssistantConfig;
+use Odiseo\SyliusShoppingAssistantPlugin\Sylius\GuestConversationClaimer;
 use Odiseo\SyliusShoppingAssistantPlugin\Sylius\SyliusOrderAttributor;
 use Sylius\Bundle\ResourceBundle\SyliusResourceBundle;
 use Symfony\Component\Config\FileLocator;
@@ -43,9 +44,12 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
             '$maxSearchResults' => $config['limits']['max_search_results'],
         ]);
 
-        // La atribución lee la conversación por su clase configurada, no por la de este paquete.
+        // La atribución y el reclamo leen las entidades por su clase configurada, no por la de este paquete.
         $container->getDefinition(SyliusOrderAttributor::class)
             ->setArgument('$conversationClass', $config['resources']['conversation']['classes']['model']);
+        $container->getDefinition(GuestConversationClaimer::class)
+            ->setArgument('$conversationClass', $config['resources']['conversation']['classes']['model'])
+            ->setArgument('$memoryFactClass', $config['resources']['memory_fact']['classes']['model']);
     }
 
     /**

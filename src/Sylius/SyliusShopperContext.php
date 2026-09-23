@@ -12,11 +12,11 @@ use Symfony\Component\HttpFoundation\RequestStack;
 /**
  * El principal sale del firewall `shop`: el cliente logueado, o un invitado identificado por un
  * token que vive en su sesión PHP (la misma que lleva su carrito). Un invitado que se loguea
- * cambia de principal y el widget abre una sesión nueva del agente.
+ * cambia de principal; `GuestConversationClaimer` le pasa lo suyo al cliente.
  */
 final class SyliusShopperContext implements ShopperContext
 {
-    private const GUEST_TOKEN_KEY = '_shopping_assistant.guest_token';
+    public const GUEST_TOKEN_KEY = '_shopping_assistant.guest_token';
 
     public function __construct(
         private readonly CustomerContextInterface $customerContext,
@@ -28,7 +28,7 @@ final class SyliusShopperContext implements ShopperContext
     {
         $customer = $this->customer();
         if (null !== $customer) {
-            return 'customer-'.$customer->getId();
+            return self::customerPrincipal($customer);
         }
 
         $session = $this->requestStack->getSession();
@@ -38,6 +38,16 @@ final class SyliusShopperContext implements ShopperContext
             $session->set(self::GUEST_TOKEN_KEY, $token);
         }
 
+        return self::guestPrincipal($token);
+    }
+
+    public static function customerPrincipal(CustomerInterface $customer): string
+    {
+        return 'customer-'.$customer->getId();
+    }
+
+    public static function guestPrincipal(string $token): string
+    {
         return 'guest-'.$token;
     }
 
