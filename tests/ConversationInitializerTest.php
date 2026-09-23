@@ -9,13 +9,26 @@ use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentConversation;
 use Odiseo\SyliusShoppingAssistantPlugin\Port\ShopperContext;
 use Odiseo\SyliusShoppingAssistantPlugin\Sylius\SyliusConversationInitializer;
 use PHPUnit\Framework\TestCase;
+use Sylius\Component\Channel\Context\ChannelContextInterface;
+use Sylius\Component\Channel\Context\ChannelNotFoundException;
+use Sylius\Component\Channel\Model\ChannelInterface;
+use Sylius\Component\Core\Model\Channel;
 use Sylius\Component\Core\Model\Customer;
 use Sylius\Component\Core\Model\CustomerInterface;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 
-/** Which customer a new conversation is linked to, without parsing the principal string. */
+/** Which channel and customer a new conversation is linked to, without parsing the principal string. */
 final class ConversationInitializerTest extends TestCase
 {
-    public function testACustomerConversationGetsTheCustomer(): void
+    private ChannelInterface $channel;
+
+    protected function setUp(): void
+    {
+        $this->channel = new Channel();
+    }
+
+    public function testACustomerConversationGetsTheChannelAndTheCustomer(): void
     {
         $customer = new Customer();
         $conversation = new AgentConversation();
@@ -24,9 +37,10 @@ final class ConversationInitializerTest extends TestCase
         $this->initializerFor($customer, 'customer-7')->initialize($conversation);
 
         self::assertSame($customer, $conversation->getCustomer());
+        self::assertSame($this->channel, $conversation->getChannel());
     }
 
-    public function testAGuestConversationIsLeftAlone(): void
+    public function testAGuestConversationGetsTheChannelButNoCustomer(): void
     {
         $conversation = new AgentConversation();
         $conversation->setPrincipalId('guest-abc');
@@ -34,6 +48,30 @@ final class ConversationInitializerTest extends TestCase
         $this->initializerFor(null, 'guest-abc')->initialize($conversation);
 
         self::assertNull($conversation->getCustomer());
+        self::assertSame($this->channel, $conversation->getChannel());
+    }
+
+    public function testWithoutAChannelTheCustomerIsStillLinked(): void
+    {
+        $customer = new Customer();
+        $conversation = new AgentConversation();
+        $conversation->setPrincipalId('customer-7');
+
+        $this->initializerFor($customer, 'customer-7', channel: null)->initialize($conversation);
+
+        self::assertSame($customer, $conversation->getCustomer());
+        self::assertNull($conversation->getChannel());
+    }
+
+    public function testOutsideARequestTheConversationIsLeftAlone(): void
+    {
+        $conversation = new AgentConversation();
+        $conversation->setPrincipalId('customer-7');
+
+        $this->initializerFor(new Customer(), 'customer-7', inRequest: false)->initialize($conversation);
+
+        self::assertNull($conversation->getCustomer());
+        self::assertNull($conversation->getChannel());
     }
 
     /**
@@ -48,6 +86,7 @@ final class ConversationInitializerTest extends TestCase
         $this->initializerFor(new Customer(), 'customer-7')->initialize($conversation);
 
         self::assertNull($conversation->getCustomer());
+        self::assertNull($conversation->getChannel());
     }
 
     /** A conversation that isn't the shop's entity has nowhere to link the customer. */
@@ -60,8 +99,28 @@ final class ConversationInitializerTest extends TestCase
         $this->initializerFor(new Customer(), 'customer-7')->initialize($conversation);
     }
 
-    private function initializerFor(?CustomerInterface $customer, string $principalId): SyliusConversationInitializer
-    {
+    private function initializerFor(
+        ?CustomerInterface $customer,
+        string $principalId,
+        bool $inRequest = true,
+        false|ChannelInterface|null $channel = false,
+    ): SyliusConversationInitializer {
+        $channel = false === $channel ? $this->channel : $channel;
+        $channelContext = new class($channel) implements ChannelContextInterface {
+            public function __construct(private readonly ?ChannelInterface $channel)
+            {
+            }
+
+            public function getChannel(): ChannelInterface
+            {
+                return $this->channel ?? throw new ChannelNotFoundException();
+            }
+        };
+        $requestStack = new RequestStack();
+        if ($inRequest) {
+            $requestStack->push(new Request());
+        }
+
         $shopper = new class($customer, $principalId) implements ShopperContext {
             public function __construct(
                 private readonly ?CustomerInterface $customer,
@@ -90,6 +149,6 @@ final class ConversationInitializerTest extends TestCase
             }
         };
 
-        return new SyliusConversationInitializer($shopper);
+        return new SyliusConversationInitializer($shopper, $channelContext, $requestStack);
     }
 }

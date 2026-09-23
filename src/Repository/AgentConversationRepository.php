@@ -17,14 +17,16 @@ class AgentConversationRepository extends EntityRepository
     public const ORDER_ALIAS = 'conversationOrder';
 
     /**
-     * Grid base query. Entities only, since the grid reads each row as an object. Order and
-     * customer are joined to avoid a query per row.
+     * Grid base query. Entities only, since the grid reads each row as an object. Channel, order
+     * and customer are joined to avoid a query per row.
      */
     public function createListQueryBuilder(): QueryBuilder
     {
         return $this->createQueryBuilder('o')
+            ->addSelect('channel')
             ->addSelect(self::ORDER_ALIAS)
             ->addSelect('customer')
+            ->leftJoin('o.channel', 'channel')
             ->leftJoin('o.order', self::ORDER_ALIAS)
             ->leftJoin('o.customer', 'customer');
     }

@@ -8,4 +8,4 @@
 
 {{ stat.card('tabler:coins', 'odiseo_sylius_shopping_assistant.ui.stat_revenue', value,
     'odiseo_sylius_shopping_assistant.ui.stat_orders'|trans({ '%count%': orders }),
-    stat.grid_url(hookable_metadata.context.period, 'ordered')) }}
+    stat.grid_url(hookable_metadata.context, 'ordered')) }}

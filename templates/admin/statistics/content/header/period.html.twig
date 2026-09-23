@@ -1,30 +1,31 @@
 {% set period = hookable_metadata.context.period %}
+{% set channel = hookable_metadata.context.channel|default(null) %}
 {% set route = 'odiseo_sylius_shopping_assistant_admin_statistics' %}
+{% set channel_query = channel is not null ? { channel: channel.code } : {} %}
 
-<div class="col-12 col-md-auto ms-auto d-print-none">
-    <div class="dropdown">
-        <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
-            {{ ux_icon('tabler:calendar', { class: 'icon' }) }}
-            {% if period.preset %}
-                {{ ('odiseo_sylius_shopping_assistant.ui.period_' ~ period.preset)|trans }}
-            {% else %}
-                {{ 'odiseo_sylius_shopping_assistant.ui.period_custom'|trans({ '%from%': period.from|format_date('medium'), '%to%': period.to|format_date('medium') }) }}
-            {% endif %}
-        </button>
-        <div class="dropdown-menu dropdown-menu-end">
-            {% for preset in constant('Odiseo\\SyliusShoppingAssistantPlugin\\Statistics\\StatisticsPeriod::PRESETS') %}
-                <a class="dropdown-item{{ preset == period.preset ? ' active' }}" href="{{ path(route, { period: preset }) }}">
-                    {{ ('odiseo_sylius_shopping_assistant.ui.period_' ~ preset)|trans }}
-                </a>
-            {% endfor %}
-            <div class="dropdown-divider"></div>
-            <form method="get" action="{{ path(route) }}" class="px-3 py-1">
-                <label class="form-label" for="statistics-from">{{ 'odiseo_sylius_shopping_assistant.ui.from'|trans }}</label>
-                <input type="date" id="statistics-from" name="from" class="form-control mb-2" value="{{ period.from|date('Y-m-d') }}" required>
-                <label class="form-label" for="statistics-to">{{ 'odiseo_sylius_shopping_assistant.ui.to'|trans }}</label>
-                <input type="date" id="statistics-to" name="to" class="form-control mb-3" value="{{ period.to|date('Y-m-d') }}" required>
-                <button type="submit" class="btn btn-primary w-100">{{ 'odiseo_sylius_shopping_assistant.ui.apply'|trans }}</button>
-            </form>
-        </div>
+<div class="dropdown">
+    <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+        {{ ux_icon('tabler:calendar', { class: 'icon' }) }}
+        {% if period.preset %}
+            {{ ('odiseo_sylius_shopping_assistant.ui.period_' ~ period.preset)|trans }}
+        {% else %}
+            {{ 'odiseo_sylius_shopping_assistant.ui.period_custom'|trans({ '%from%': period.from|format_date('medium'), '%to%': period.to|format_date('medium') }) }}
+        {% endif %}
+    </button>
+    <div class="dropdown-menu dropdown-menu-end">
+        {% for preset in constant('Odiseo\\SyliusShoppingAssistantPlugin\\Statistics\\StatisticsPeriod::PRESETS') %}
+            <a class="dropdown-item{{ preset == period.preset ? ' active' }}" href="{{ path(route, { period: preset }|merge(channel_query)) }}">
+                {{ ('odiseo_sylius_shopping_assistant.ui.period_' ~ preset)|trans }}
+            </a>
+        {% endfor %}
+        <div class="dropdown-divider"></div>
+        <form method="get" action="{{ path(route) }}" class="px-3 py-1">
+            {% if channel is not null %}<input type="hidden" name="channel" value="{{ channel.code }}">{% endif %}
+            <label class="form-label" for="statistics-from">{{ 'odiseo_sylius_shopping_assistant.ui.from'|trans }}</label>
+            <input type="date" id="statistics-from" name="from" class="form-control mb-2" value="{{ period.from|date('Y-m-d') }}" required>
+            <label class="form-label" for="statistics-to">{{ 'odiseo_sylius_shopping_assistant.ui.to'|trans }}</label>
+            <input type="date" id="statistics-to" name="to" class="form-control mb-3" value="{{ period.to|date('Y-m-d') }}" required>
+            <button type="submit" class="btn btn-primary w-100">{{ 'odiseo_sylius_shopping_assistant.ui.apply'|trans }}</button>
+        </form>
     </div>
 </div>

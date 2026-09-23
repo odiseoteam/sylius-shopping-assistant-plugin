@@ -18,6 +18,14 @@ sylius_twig_hooks:
                     title: odiseo_sylius_shopping_assistant.ui.statistics
                 priority: 100
             actions:
+                template: '@SyliusAdmin/shared/crud/common/content/header/title_block/actions.html.twig'
+                priority: 0
+
+        'odiseo_sylius_shopping_assistant.admin.statistics.index.content.header.title_block.actions':
+            channel:
+                template: '@OdiseoSyliusShoppingAssistantPlugin/admin/statistics/content/header/channel.html.twig'
+                priority: 100
+            period:
                 template: '@OdiseoSyliusShoppingAssistantPlugin/admin/statistics/content/header/period.html.twig'
                 priority: 0
 

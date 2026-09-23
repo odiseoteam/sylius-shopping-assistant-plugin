@@ -1,0 +1,11 @@
+{% set channel = hookable_metadata.context.resource.channel %}
+<div>
+    <strong>{{ 'sylius.ui.channel'|trans }}:</strong>
+</div>
+<div class="mb-3">
+    {% if channel is not null %}
+        {% include '@SyliusAdmin/shared/grid/field/channel.html.twig' with { data: channel } only %}
+    {% else %}
+        <span class="text-secondary">-</span>
+    {% endif %}
+</div>

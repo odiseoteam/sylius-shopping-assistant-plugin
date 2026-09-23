@@ -13,23 +13,23 @@ use Sylius\Component\Core\OrderCheckoutStates;
 /** The funnel stage comes from the linked order, not a column someone has to maintain. */
 final class ConversationStageTest extends TestCase
 {
-    public function testSinPedidoEstaNavegando(): void
+    public function testWithoutAnOrderItIsBrowsing(): void
     {
         self::assertSame(ConversationStage::Browsing, ConversationStage::of(new AgentConversation()));
     }
 
-    public function testConCarritoSinCompletarEstaEnCarrito(): void
+    public function testWithAnUnfinishedCartItIsInCart(): void
     {
         self::assertSame(ConversationStage::Carted, ConversationStage::of($this->conversationWith(OrderCheckoutStates::STATE_CART)));
     }
 
-    public function testConPedidoPuestoVendio(): void
+    public function testWithAPlacedOrderItOrdered(): void
     {
         self::assertSame(ConversationStage::Ordered, ConversationStage::of($this->conversationWith(OrderCheckoutStates::STATE_COMPLETED)));
     }
 
     /** A cancelled order stops counting with nothing to update: the stage is re-read. */
-    public function testUnPedidoQueVuelveAtrasDejaDeContarComoVenta(): void
+    public function testAnOrderThatGoesBackStopsCountingAsASale(): void
     {
         $conversation = $this->conversationWith(OrderCheckoutStates::STATE_COMPLETED);
         self::assertSame(ConversationStage::Ordered, ConversationStage::of($conversation));
@@ -39,7 +39,7 @@ final class ConversationStageTest extends TestCase
         self::assertSame(ConversationStage::Carted, ConversationStage::of($conversation));
     }
 
-    public function testLaCondicionDqlRespetaLaMismaRegla(): void
+    public function testTheDqlConditionFollowsTheSameRule(): void
     {
         self::assertSame('o.id IS NULL', ConversationStage::Browsing->condition('o'));
         self::assertSame("o.id IS NOT NULL AND o.checkoutState <> 'completed'", ConversationStage::Carted->condition('o'));

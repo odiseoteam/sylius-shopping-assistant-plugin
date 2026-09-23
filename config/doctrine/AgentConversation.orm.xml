@@ -8,8 +8,13 @@
          The core's columns are inherited. -->
     <mapped-superclass name="Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentConversation" table="odiseo_agent_conversation">
         <indexes>
+            <index name="idx_odiseo_agent_conversation_channel" columns="channel_id" />
             <index name="idx_odiseo_agent_conversation_order" columns="order_id" />
         </indexes>
+
+        <many-to-one field="channel" target-entity="Sylius\Component\Channel\Model\ChannelInterface">
+            <join-column name="channel_id" referenced-column-name="id" nullable="true" on-delete="SET NULL" />
+        </many-to-one>
 
         <many-to-one field="customer" target-entity="Sylius\Component\Customer\Model\CustomerInterface">
             <join-column name="customer_id" referenced-column-name="id" nullable="true" on-delete="SET NULL" />

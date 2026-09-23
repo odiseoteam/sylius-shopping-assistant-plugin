@@ -23,9 +23,11 @@
     </div>
 {% endmacro %}
 
-{# The conversations grid for the same range and, optionally, a stage. #}
-{% macro grid_url(period, stage = null) %}
-    {%- set criteria = { date: { from: { date: period.from|date('Y-m-d') }, to: { date: period.to|date('Y-m-d') } } } -%}
+{# The conversations grid for the same range and channel and, optionally, a stage. #}
+{% macro grid_url(context, stage = null) %}
+    {%- set criteria = { date: { from: { date: context.period.from|date('Y-m-d') }, to: { date: context.period.to|date('Y-m-d') } } } -%}
+    {%- set channel = context.channel|default(null) -%}
+    {%- if channel is not null %}{% set criteria = criteria|merge({ channel: channel.id }) %}{% endif -%}
     {%- if stage %}{% set criteria = criteria|merge({ stage: stage }) %}{% endif -%}
     {{- path('odiseo_sylius_shopping_assistant_admin_conversation_index', { criteria: criteria }) -}}
 {% endmacro %}

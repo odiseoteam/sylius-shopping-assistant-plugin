@@ -3,4 +3,4 @@
 
 {{ stat.card('tabler:receipt', 'odiseo_sylius_shopping_assistant.ui.stat_ordered', statistics.ordered|format_number,
     'odiseo_sylius_shopping_assistant.ui.stat_of_conversations'|trans({ '%rate%': statistics.rate(statistics.ordered)|format_percent_number({ fraction_digit: 1 }) }),
-    stat.grid_url(hookable_metadata.context.period, 'ordered')) }}
+    stat.grid_url(hookable_metadata.context, 'ordered')) }}

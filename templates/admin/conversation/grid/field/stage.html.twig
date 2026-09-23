@@ -1,3 +1,7 @@
+{# Sylius has no admin page for a cart, so only placed orders are linked. #}
 {% from '@OdiseoSyliusShoppingAssistantPlugin/admin/conversation/macro/stage_label.html.twig' import label %}
 
-{{ label(data) }}
+{{ label(data.stage) }}
+{% if data.stage.value == 'ordered' %}
+    <div class="mt-1">{% include '@SyliusAdmin/shared/grid/field/order_number.html.twig' with { data: data.order } only %}</div>
+{% endif %}

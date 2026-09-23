@@ -44,6 +44,9 @@ sylius_twig_hooks:
                 priority: 0
 
         'odiseo_sylius_shopping_assistant.admin.conversation.show.content.sections.general':
+            channel:
+                template: '@OdiseoSyliusShoppingAssistantPlugin/admin/conversation/show/content/sections/general/channel.html.twig'
+                priority: 300
             started_at:
                 template: '@OdiseoSyliusShoppingAssistantPlugin/admin/conversation/show/content/sections/general/started_at.html.twig'
                 priority: 200

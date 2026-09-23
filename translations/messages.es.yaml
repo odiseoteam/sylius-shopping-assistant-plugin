@@ -8,6 +8,7 @@ odiseo_sylius_shopping_assistant:
     ui:
         statistics: 'Estadísticas del asistente'
         period: 'Período'
+        all_channels: 'Todos los canales'
         period_7d: 'Últimos 7 días'
         period_30d: 'Últimos 30 días'
         period_this_month: 'Este mes'
@@ -31,7 +32,9 @@ odiseo_sylius_shopping_assistant:
         started_at: 'Inicio'
         last_activity: 'Última actividad'
         first_message: 'Primera consulta'
-        messages: 'Mensajes'
+        usage: 'Uso'
+        messages_count: '{0} Sin mensajes|{1} 1 mensaje|]1,Inf[ %count% mensajes'
+        ai_spend_amount: '%amount% de IA'
         session: 'Sesión'
         stage: 'Etapa'
         stage_browsing: 'Navegando'

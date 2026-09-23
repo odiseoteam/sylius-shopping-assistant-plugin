@@ -39,6 +39,9 @@ services:
     Odiseo\AiConversationalAgentBundle\Bridge\Doctrine\ConversationInitializer: '@Odiseo\SyliusShoppingAssistantPlugin\Sylius\SyliusConversationInitializer'
     Odiseo\AiConversationalAgentBundle\Host\TurnHook: '@Odiseo\SyliusShoppingAssistantPlugin\Sylius\CartTurnHook'
     Odiseo\AiConversationalAgentBundle\Host\ConsoleEnvironment: '@Odiseo\SyliusShoppingAssistantPlugin\Sylius\ConsoleShopSession'
+    Odiseo\SyliusShoppingAssistantPlugin\Sylius\SyliusConversationInitializer:
+        arguments:
+            $channelContext: '@sylius.context.channel'
     Odiseo\SyliusShoppingAssistantPlugin\Sylius\ConsoleShopSession:
         arguments:
             $shopHost: '%env(default:odiseo_sylius_shopping_assistant.console_host:ROUTER_REQUEST_CONTEXT_HOST)%'
@@ -135,6 +138,11 @@ services:
     Odiseo\SyliusShoppingAssistantPlugin\Menu\AdminMenuListener:
         tags:
             - { name: kernel.event_listener, event: sylius.menu.admin.main, method: addAdminMenuItems }
+
+    Odiseo\SyliusShoppingAssistantPlugin\Controller\Admin\StatisticsController:
+        arguments:
+            $channels: '@sylius.repository.channel'
+        tags: ['controller.service_arguments']
 
     Odiseo\SyliusShoppingAssistantPlugin\Twig\Component\Admin\Conversation\TranscriptComponent:
         arguments:

@@ -29,6 +29,18 @@ final class StatisticsPeriod
         return self::preset(\in_array($preset, self::PRESETS, true) ? $preset : self::DEFAULT, $today->setTime(0, 0));
     }
 
+    /**
+     * The query string that rebuilds this period.
+     *
+     * @return array<string, string>
+     */
+    public function toQuery(): array
+    {
+        return null !== $this->preset
+            ? ['period' => $this->preset]
+            : ['from' => $this->from->format('Y-m-d'), 'to' => $this->to->format('Y-m-d')];
+    }
+
     /** Start of the day after `to`, for a half-open range. */
     public function end(): \DateTimeImmutable
     {

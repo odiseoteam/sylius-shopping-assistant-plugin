@@ -5,6 +5,8 @@
 {% block body %}
     {% hook ['odiseo_sylius_shopping_assistant.admin.statistics.index', 'sylius_admin.common.index'] with {
         period,
+        channel,
+        channels,
         statistics,
     } %}
 {% endblock %}
