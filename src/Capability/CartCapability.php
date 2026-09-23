@@ -20,6 +20,7 @@ use Odiseo\AiConversationalAgentBundle\Streaming\AgentEvent;
 use Odiseo\AiConversationalAgentBundle\Streaming\ToolOutcome;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\Cart;
 use Odiseo\SyliusShoppingAssistantPlugin\Port\CartOperator;
+use Odiseo\SyliusShoppingAssistantPlugin\Port\OrderAttributor;
 use Odiseo\SyliusShoppingAssistantPlugin\Port\Unavailable;
 use Odiseo\SyliusShoppingAssistantPlugin\ShoppingAssistantConfig;
 
@@ -44,6 +45,7 @@ final class CartCapability implements Capability, DomainErrorMapper
     public function __construct(
         private readonly CartOperator $cart,
         private readonly ShoppingAssistantConfig $config,
+        private readonly OrderAttributor $attributor,
     ) {
     }
 
@@ -204,6 +206,10 @@ final class CartCapability implements Capability, DomainErrorMapper
         }
 
         $cart = $this->cart->add($productId, $allowed);
+
+        // El único write que hace venta. El botón "Agregar" de una card entra por acá también.
+        $this->attributor->attributeCart($context->session->sessionId);
+
         $capped = $allowed < $requested ? \sprintf(' (capped at the per-item limit of %d)', $max) : '';
 
         // La confirmación nombra el id nada más: los títulos son texto del catálogo y van dentro del fence.

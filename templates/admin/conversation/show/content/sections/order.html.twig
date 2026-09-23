@@ -1,0 +1,46 @@
+{% import '@SyliusAdmin/shared/helper/money.html.twig' as money %}
+{% from '@SyliusAdmin/order/macro/order_state_label.html.twig' import label as order_state_label %}
+{% from '@SyliusAdmin/order/macro/order_payment_state_label.html.twig' import label as payment_state_label %}
+
+{% set order = hookable_metadata.context.resource.order %}
+
+<div class="card mb-3">
+    <div class="card-header">
+        <div class="card-title">
+            {{ 'sylius.ui.order'|trans }}
+        </div>
+    </div>
+    <div class="card-body">
+        {% if order is null %}
+            <span class="text-secondary">{{ 'odiseo_sylius_shopping_assistant.ui.no_cart'|trans }}</span>
+        {% elseif order.state == constant('Sylius\\Component\\Order\\Model\\OrderInterface::STATE_CART') %}
+            <div class="mb-2 text-secondary">{{ 'odiseo_sylius_shopping_assistant.ui.open_cart'|trans }}</div>
+            <div class="divide-y mb-3">
+                {% for item in order.items %}
+                    <div class="d-flex justify-content-between gap-2">
+                        <span>{{ item.quantity }} × {{ item.productName|default(item.variantName) }}</span>
+                        <span class="text-nowrap">{{ money.format(item.total, order.currencyCode) }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="d-flex justify-content-between fw-bold">
+                <span>{{ 'sylius.ui.total'|trans }}</span>
+                <span>{{ money.format(order.total, order.currencyCode) }}</span>
+            </div>
+        {% else %}
+            <div class="d-flex gap-2 align-items-center mb-3">
+                <a class="fw-medium" href="{{ path('sylius_admin_order_show', { id: order.id }) }}">#{{ order.number }}</a>
+                {{ order_state_label(order.state) }}
+                {{ payment_state_label(order.paymentState) }}
+            </div>
+            <div>
+                <strong>{{ 'sylius.ui.order.date'|trans }}:</strong>
+            </div>
+            <div class="mb-3">{{ order.checkoutCompletedAt|format_datetime }}</div>
+            <div>
+                <strong>{{ 'sylius.ui.total'|trans }}:</strong>
+            </div>
+            <div>{{ money.format(order.total, order.currencyCode) }}</div>
+        {% endif %}
+    </div>
+</div>

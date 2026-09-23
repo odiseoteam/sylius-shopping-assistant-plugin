@@ -29,6 +29,7 @@ services:
     Odiseo\SyliusShoppingAssistantPlugin\Port\OrderReader: '@Odiseo\SyliusShoppingAssistantPlugin\Sylius\SyliusOrderReader'
     Odiseo\SyliusShoppingAssistantPlugin\Port\FulfillmentReader: '@Odiseo\SyliusShoppingAssistantPlugin\Sylius\SyliusFulfillmentReader'
     Odiseo\SyliusShoppingAssistantPlugin\Port\ShopperContext: '@Odiseo\SyliusShoppingAssistantPlugin\Sylius\SyliusShopperContext'
+    Odiseo\SyliusShoppingAssistantPlugin\Port\OrderAttributor: '@Odiseo\SyliusShoppingAssistantPlugin\Sylius\SyliusOrderAttributor'
 
     # Lo que la tienda le da al core para sus rutas y su consola: el principal sale del
     # firewall shop, el carrito se persiste antes del turno, la consola empuja una sesión.
@@ -97,6 +98,11 @@ services:
         arguments:
             $customerContext: '@sylius.context.customer'
 
+    Odiseo\SyliusShoppingAssistantPlugin\Sylius\SyliusOrderAttributor:
+        arguments:
+            $cartContext: '@sylius.context.cart'
+            $logger: '@logger'
+
     # -- Shells ------------------------------------------------------------------------
 
     Odiseo\SyliusShoppingAssistantPlugin\Controller\CartController:
@@ -113,6 +119,24 @@ services:
         arguments:
             $template: '%odiseo_sylius_shopping_assistant.showcase_template%'
         tags: ['controller.service_arguments']
+
+    # -- Admin -------------------------------------------------------------------------
+
+    Odiseo\SyliusShoppingAssistantPlugin\Menu\AdminMenuListener:
+        tags:
+            - { name: kernel.event_listener, event: sylius.menu.admin.main, method: addAdminMenuItems }
+
+    Odiseo\SyliusShoppingAssistantPlugin\Twig\Component\Admin\Conversation\TranscriptComponent:
+        arguments:
+            $messageRepository: '@odiseo_sylius_shopping_assistant.repository.message'
+        tags:
+            - { name: sylius.twig_component, key: 'odiseo_sylius_shopping_assistant:admin:conversation:transcript' }
+
+    Odiseo\SyliusShoppingAssistantPlugin\Twig\Component\Admin\Conversation\MemoryFactsComponent:
+        arguments:
+            $memoryFactRepository: '@odiseo_sylius_shopping_assistant.repository.memory_fact'
+        tags:
+            - { name: sylius.twig_component, key: 'odiseo_sylius_shopping_assistant:admin:conversation:memory_facts' }
 
     # -- Core: lo que la tienda le fija al bundle ------------------------------------
 

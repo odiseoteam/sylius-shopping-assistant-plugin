@@ -1,0 +1,70 @@
+sylius_twig_hooks:
+    hooks:
+        'odiseo_sylius_shopping_assistant.admin.conversation.show.content':
+            sections:
+                template: '@OdiseoSyliusShoppingAssistantPlugin/admin/conversation/show/content/sections.html.twig'
+                priority: 0
+
+        'odiseo_sylius_shopping_assistant.admin.conversation.show.content.header':
+            breadcrumbs:
+                template: '@SyliusAdmin/shared/crud/show/content/header/breadcrumbs.html.twig'
+                configuration:
+                    rendered_field_prefix: '#'
+                    rendered_field: id
+                priority: 0
+
+        'odiseo_sylius_shopping_assistant.admin.conversation.show.content.header.title_block':
+            title:
+                template: '@OdiseoSyliusShoppingAssistantPlugin/admin/conversation/show/content/header/title_block/title.html.twig'
+                priority: 100
+
+        'odiseo_sylius_shopping_assistant.admin.conversation.show.content.sections#left':
+            transcript:
+                component: 'odiseo_sylius_shopping_assistant:admin:conversation:transcript'
+                props:
+                    conversation: '@=_context.resource'
+                    template: '@OdiseoSyliusShoppingAssistantPlugin/admin/conversation/show/content/sections/transcript.html.twig'
+                priority: 0
+
+        'odiseo_sylius_shopping_assistant.admin.conversation.show.content.sections#right':
+            general:
+                template: '@OdiseoSyliusShoppingAssistantPlugin/admin/conversation/show/content/sections/general.html.twig'
+                priority: 300
+            customer:
+                template: '@OdiseoSyliusShoppingAssistantPlugin/admin/conversation/show/content/sections/customer.html.twig'
+                priority: 200
+            order:
+                template: '@OdiseoSyliusShoppingAssistantPlugin/admin/conversation/show/content/sections/order.html.twig'
+                priority: 100
+            memory:
+                component: 'odiseo_sylius_shopping_assistant:admin:conversation:memory_facts'
+                props:
+                    conversation: '@=_context.resource'
+                    template: '@OdiseoSyliusShoppingAssistantPlugin/admin/conversation/show/content/sections/memory.html.twig'
+                priority: 0
+
+        'odiseo_sylius_shopping_assistant.admin.conversation.show.content.sections.general':
+            started_at:
+                template: '@OdiseoSyliusShoppingAssistantPlugin/admin/conversation/show/content/sections/general/started_at.html.twig'
+                priority: 200
+            last_activity:
+                template: '@OdiseoSyliusShoppingAssistantPlugin/admin/conversation/show/content/sections/general/last_activity.html.twig'
+                priority: 100
+            session:
+                template: '@OdiseoSyliusShoppingAssistantPlugin/admin/conversation/show/content/sections/general/session.html.twig'
+                priority: 0
+
+        # Los de Sylius leen `resource.customer`, que la conversación también tiene.
+        'odiseo_sylius_shopping_assistant.admin.conversation.show.content.sections.customer':
+            full_name:
+                template: '@SyliusAdmin/order/show/content/sections/customer/full_name.html.twig'
+                priority: 300
+            customer_since:
+                template: '@SyliusAdmin/order/show/content/sections/customer/customer_since.html.twig'
+                priority: 200
+            email:
+                template: '@SyliusAdmin/order/show/content/sections/customer/email.html.twig'
+                priority: 100
+            phone:
+                template: '@SyliusAdmin/order/show/content/sections/customer/phone.html.twig'
+                priority: 0

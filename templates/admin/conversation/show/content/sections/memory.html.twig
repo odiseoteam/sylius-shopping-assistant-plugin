@@ -1,0 +1,17 @@
+<div class="card mb-3">
+    <div class="card-header">
+        <div class="card-title">
+            {{ 'odiseo_sylius_shopping_assistant.ui.memory'|trans }}
+        </div>
+    </div>
+    <div class="card-body">
+        {% for fact in facts %}
+            <div class="mb-2">
+                <div>{{ fact.factValue }}</div>
+                <div class="text-secondary small">{{ fact.category }} · {{ fact.updatedAt|format_date }}</div>
+            </div>
+        {% else %}
+            <span class="text-secondary">{{ 'odiseo_sylius_shopping_assistant.ui.no_memory'|trans }}</span>
+        {% endfor %}
+    </div>
+</div>

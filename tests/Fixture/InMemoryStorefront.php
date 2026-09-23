@@ -15,6 +15,7 @@ use Odiseo\SyliusShoppingAssistantPlugin\Model\SearchFilters;
 use Odiseo\SyliusShoppingAssistantPlugin\Port\CartOperator;
 use Odiseo\SyliusShoppingAssistantPlugin\Port\CatalogReader;
 use Odiseo\SyliusShoppingAssistantPlugin\Port\FulfillmentReader;
+use Odiseo\SyliusShoppingAssistantPlugin\Port\OrderAttributor;
 use Odiseo\SyliusShoppingAssistantPlugin\Port\OrderReader;
 use Odiseo\SyliusShoppingAssistantPlugin\Port\ShopperContext;
 use Odiseo\SyliusShoppingAssistantPlugin\Port\SignInRequired;
@@ -25,7 +26,7 @@ use Sylius\Component\Core\Model\CustomerInterface;
  * Los cinco ports sobre un catálogo chico en memoria: un producto simple, una familia con dos
  * variantes (una sin stock) y un pedido. Es lo que hace `MockRetail` en la referencia.
  */
-final class InMemoryStorefront implements CatalogReader, CartOperator, OrderReader, FulfillmentReader, ShopperContext
+final class InMemoryStorefront implements CatalogReader, CartOperator, OrderReader, FulfillmentReader, ShopperContext, OrderAttributor
 {
     /** @var array<string, Product> */
     public array $products = [];
@@ -165,6 +166,14 @@ final class InMemoryStorefront implements CatalogReader, CartOperator, OrderRead
     public function customer(): ?CustomerInterface
     {
         return null;
+    }
+
+    /** @var list<string> las sesiones cuyo carrito se atribuyó */
+    public array $attributed = [];
+
+    public function attributeCart(string $sessionId): void
+    {
+        $this->attributed[] = $sessionId;
     }
 
     public function profile(): array

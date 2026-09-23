@@ -63,7 +63,7 @@ final class ShoppingAssistantBuilder
             new MemoryCapability($this->memory),
             new SuggestionsCapability($this->config->limits),
             new CatalogCapability($this->store, $this->shopConfig),
-            new CartCapability($this->store, $this->shopConfig),
+            new CartCapability($this->store, $this->shopConfig, $this->store),
             new OrdersCapability($this->store, $this->shopConfig),
             new PolicyCapability(new InMemoryPolicies(), $this->shopConfig),
             new FulfillmentCapability($this->store),

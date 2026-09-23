@@ -1,0 +1,2 @@
+odiseo_sylius_shopping_assistant_admin_conversation:
+    resource: admin/conversation.yaml

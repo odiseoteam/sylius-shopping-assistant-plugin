@@ -1,0 +1,13 @@
+{% from '@OdiseoSyliusShoppingAssistantPlugin/admin/conversation/macro/stage_label.html.twig' import label %}
+
+{% set conversation = hookable_metadata.context.resource %}
+
+<div class="col-12 col-md-6">
+    <div class="d-flex gap-2 align-items-center">
+        <h1 class="page-title">
+            {{ 'odiseo_sylius_shopping_assistant.ui.conversation'|trans }}
+            #{{ conversation.id }}
+        </h1>
+        {{ label(conversation.stage) }}
+    </div>
+</div>

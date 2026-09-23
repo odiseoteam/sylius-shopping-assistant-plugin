@@ -1,0 +1,72 @@
+sylius_grid:
+    grids:
+        odiseo_sylius_shopping_assistant_admin_conversation:
+            driver:
+                name: doctrine/orm
+                options:
+                    class: "%odiseo_sylius_shopping_assistant.model.conversation.class%"
+                    repository:
+                        method: createListQueryBuilder
+            sorting:
+                updatedAt: desc
+            fields:
+                createdAt:
+                    type: twig
+                    label: odiseo_sylius_shopping_assistant.ui.started_at
+                    sortable: ~
+                    options:
+                        template: "@SyliusAdmin/shared/grid/field/date.html.twig"
+                        vars:
+                            th_class: "w-1 text-center"
+                customer:
+                    type: twig
+                    label: sylius.ui.customer
+                    sortable: customer.lastName
+                    options:
+                        template: "@OdiseoSyliusShoppingAssistantPlugin/admin/conversation/grid/field/customer.html.twig"
+                        vars:
+                            th_class: "w-100"
+                stage:
+                    type: twig
+                    label: odiseo_sylius_shopping_assistant.ui.stage
+                    options:
+                        template: "@OdiseoSyliusShoppingAssistantPlugin/admin/conversation/grid/field/stage.html.twig"
+                order:
+                    type: twig
+                    label: sylius.ui.order
+                    options:
+                        template: "@OdiseoSyliusShoppingAssistantPlugin/admin/conversation/grid/field/order.html.twig"
+                updatedAt:
+                    type: twig
+                    label: odiseo_sylius_shopping_assistant.ui.last_activity
+                    sortable: ~
+                    options:
+                        template: "@SyliusAdmin/shared/grid/field/date.html.twig"
+                        vars:
+                            th_class: "w-1 text-center"
+            filters:
+                stage:
+                    type: odiseo_sylius_shopping_assistant_conversation_stage
+                    label: odiseo_sylius_shopping_assistant.ui.stage
+                    form_options:
+                        choices:
+                            odiseo_sylius_shopping_assistant.ui.stage_browsing: browsing
+                            odiseo_sylius_shopping_assistant.ui.stage_carted: carted
+                            odiseo_sylius_shopping_assistant.ui.stage_ordered: ordered
+                customer:
+                    type: ux_autocomplete
+                    label: sylius.ui.customer
+                    form_options:
+                        extra_options:
+                            class: '%sylius.model.customer.class%'
+                            choice_label: fullname
+                date:
+                    type: date
+                    label: sylius.ui.date
+                    options:
+                        field: createdAt
+                        inclusive_to: true
+            actions:
+                item:
+                    show:
+                        type: show

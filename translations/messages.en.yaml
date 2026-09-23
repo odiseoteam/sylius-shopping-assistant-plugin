@@ -1,0 +1,35 @@
+# Admin strings. Sylius translates admin labels from the default domain.
+odiseo_sylius_shopping_assistant:
+    menu:
+        admin:
+            header: 'Shopping Assistant'
+            conversations: 'Conversations'
+    ui:
+        conversation: 'Conversation'
+        conversations: 'Conversations'
+        started_at: 'Started'
+        last_activity: 'Last activity'
+        session: 'Session'
+        stage: 'Stage'
+        stage_browsing: 'Browsing'
+        stage_carted: 'Cart'
+        stage_ordered: 'Ordered'
+        guest: 'Guest'
+        open_cart: 'Open cart'
+        no_cart: 'No cart linked.'
+        transcript: 'Transcript'
+        no_messages: 'No messages.'
+        shopper: 'Shopper'
+        assistant: 'Assistant'
+        memory: 'What the assistant remembers'
+        no_memory: 'Nothing remembered.'
+        tool:
+            present_products: 'Showed products'
+            present_comparison: 'Showed a comparison'
+            present_plan: 'Showed a plan'
+            present_guide: 'Showed a guide'
+            present_order_status: 'Showed an order'
+            checkout: 'Showed checkout'
+            add_to_cart: 'Added to cart'
+            update_cart_item: 'Changed cart'
+            remove_from_cart: 'Removed from cart'

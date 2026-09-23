@@ -1,0 +1,35 @@
+# Textos del admin. Sylius traduce las etiquetas del admin desde el dominio por defecto.
+odiseo_sylius_shopping_assistant:
+    menu:
+        admin:
+            header: 'Asistente de compras'
+            conversations: 'Conversaciones'
+    ui:
+        conversation: 'Conversación'
+        conversations: 'Conversaciones'
+        started_at: 'Inicio'
+        last_activity: 'Última actividad'
+        session: 'Sesión'
+        stage: 'Etapa'
+        stage_browsing: 'Navegando'
+        stage_carted: 'Carrito'
+        stage_ordered: 'Compró'
+        guest: 'Invitado'
+        open_cart: 'Carrito abierto'
+        no_cart: 'Sin carrito asociado.'
+        transcript: 'Conversación'
+        no_messages: 'Sin mensajes.'
+        shopper: 'Cliente'
+        assistant: 'Asistente'
+        memory: 'Lo que recuerda el asistente'
+        no_memory: 'No recuerda nada.'
+        tool:
+            present_products: 'Mostró productos'
+            present_comparison: 'Mostró una comparación'
+            present_plan: 'Mostró un plan'
+            present_guide: 'Mostró una guía'
+            present_order_status: 'Mostró un pedido'
+            checkout: 'Mostró el checkout'
+            add_to_cart: 'Agregó al carrito'
+            update_cart_item: 'Cambió el carrito'
+            remove_from_cart: 'Quitó del carrito'

@@ -1,0 +1,13 @@
+# Sólo lectura: la conversación es el registro de lo que pasó, no algo que se edita.
+odiseo_sylius_shopping_assistant_admin_conversation:
+    resource: |
+        alias: odiseo_sylius_shopping_assistant.conversation
+        section: admin
+        templates: "@SyliusAdmin\\shared\\crud"
+        grid: odiseo_sylius_shopping_assistant_admin_conversation
+        only: ['index', 'show']
+        permission: true
+        vars:
+            all:
+                hook_prefix: 'odiseo_sylius_shopping_assistant.admin.conversation'
+    type: sylius.resource

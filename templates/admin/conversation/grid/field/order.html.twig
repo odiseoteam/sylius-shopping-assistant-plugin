@@ -1,0 +1,8 @@
+{# Un carrito no tiene detalle en el admin de Sylius: sólo se enlaza el pedido puesto. #}
+{% if data is null %}
+    <span class="text-secondary">-</span>
+{% elseif data.state == constant('Sylius\\Component\\Order\\Model\\OrderInterface::STATE_CART') %}
+    <span class="text-secondary">{{ 'odiseo_sylius_shopping_assistant.ui.open_cart'|trans }}</span>
+{% else %}
+    {% include '@SyliusAdmin/shared/grid/field/order_number.html.twig' %}
+{% endif %}

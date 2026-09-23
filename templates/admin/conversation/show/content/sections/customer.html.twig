@@ -1,0 +1,16 @@
+<div class="card mb-3">
+    <div class="card-header">
+        <div class="card-title">
+            {{ 'sylius.ui.customer'|trans }}
+        </div>
+    </div>
+    <div class="card-body">
+        {% if hookable_metadata.context.resource.customer is not null %}
+            <div>
+                {% hook 'customer' %}
+            </div>
+        {% else %}
+            <span class="text-secondary">{{ 'odiseo_sylius_shopping_assistant.ui.guest'|trans }}</span>
+        {% endif %}
+    </div>
+</div>

@@ -12,6 +12,7 @@ use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentMessage;
 use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentMessageInterface;
 use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentSpendEntry;
 use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentSpendEntryInterface;
+use Odiseo\SyliusShoppingAssistantPlugin\Repository\AgentConversationRepository;
 use Sylius\Bundle\ResourceBundle\Controller\ResourceController;
 use Sylius\Bundle\ResourceBundle\Form\Type\DefaultResourceType;
 use Sylius\Resource\Factory\Factory;
@@ -29,12 +30,15 @@ final class Configuration implements ConfigurationInterface
     public const CORE_SECTIONS = ['identity', 'models', 'budgets', 'memory', 'latency', 'fence', 'sessions'];
     public const OWN_LIMITS = ['max_quantity_per_item', 'max_cart_lines', 'max_search_results'];
 
-    /** Resource name → [modelo, interfaz]; el modelo se reenvía al core como clase de su store. */
+    /**
+     * Nombre → [modelo, interfaz, repositorio propio o null]. El modelo se reenvía al core como
+     * clase de su store.
+     */
     public const RESOURCES = [
-        'conversation' => [AgentConversation::class, AgentConversationInterface::class],
-        'message' => [AgentMessage::class, AgentMessageInterface::class],
-        'memory_fact' => [AgentMemoryFact::class, AgentMemoryFactInterface::class],
-        'spend_entry' => [AgentSpendEntry::class, AgentSpendEntryInterface::class],
+        'conversation' => [AgentConversation::class, AgentConversationInterface::class, AgentConversationRepository::class],
+        'message' => [AgentMessage::class, AgentMessageInterface::class, null],
+        'memory_fact' => [AgentMemoryFact::class, AgentMemoryFactInterface::class, null],
+        'spend_entry' => [AgentSpendEntry::class, AgentSpendEntryInterface::class, null],
     ];
 
     public function getConfigTreeBuilder(): TreeBuilder
@@ -97,14 +101,17 @@ final class Configuration implements ConfigurationInterface
     private function addResourcesSection(ArrayNodeDefinition $node): void
     {
         $resources = $node->children()->arrayNode('resources')->addDefaultsIfNotSet()->children();
-        foreach (self::RESOURCES as $name => [$model, $interface]) {
+        foreach (self::RESOURCES as $name => [$model, $interface, $repository]) {
             $classes = $resources->arrayNode($name)->addDefaultsIfNotSet()->children()
                 ->variableNode('options')->end()
                 ->arrayNode('classes')->addDefaultsIfNotSet()->children();
             $classes->scalarNode('model')->defaultValue($model)->cannotBeEmpty();
             $classes->scalarNode('interface')->defaultValue($interface)->cannotBeEmpty();
             $classes->scalarNode('controller')->defaultValue(ResourceController::class)->cannotBeEmpty();
-            $classes->scalarNode('repository')->cannotBeEmpty();
+            $repositoryNode = $classes->scalarNode('repository')->cannotBeEmpty();
+            if (null !== $repository) {
+                $repositoryNode->defaultValue($repository);
+            }
             $classes->scalarNode('factory')->defaultValue(Factory::class);
             $classes->scalarNode('form')->defaultValue(DefaultResourceType::class)->cannotBeEmpty();
         }

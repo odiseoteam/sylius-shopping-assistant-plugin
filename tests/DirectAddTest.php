@@ -64,6 +64,22 @@ final class DirectAddTest extends TestCase
         self::assertStringContainsString('Set de bochas navideñas', $events[0]);
     }
 
+    public function testAnAddAttributesTheCartToTheConversation(): void
+    {
+        $this->seed(CatalogCapability::DETAILS, ['product_id' => '6VAL24']);
+
+        $this->controller->add($this->request('6VAL24_ORO', 2));
+
+        self::assertSame([$this->sessionId], $this->builder->store->attributed);
+    }
+
+    public function testARefusedAddAttributesNothing(): void
+    {
+        $this->controller->add($this->request('TREN01'));
+
+        self::assertSame([], $this->builder->store->attributed);
+    }
+
     public function testAnIdTheSessionNeverSawIsRefusedWithAShortReason(): void
     {
         $response = $this->controller->add($this->request('TREN01'));

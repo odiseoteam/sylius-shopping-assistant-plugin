@@ -49,6 +49,10 @@ composer require odiseoteam/sylius-shopping-assistant-plugin
         # The routes live under /agent; to move them, import the bundle's and the plugin's
         # files yourself with the prefix you want.
 
+    odiseo_sylius_shopping_assistant_admin:
+        resource: "@OdiseoSyliusShoppingAssistantPlugin/config/routes/admin.yaml"
+        prefix: '/%sylius_admin.path_name%'
+
     when@dev:
         odiseo_sylius_shopping_assistant_showcase:
             resource: "@OdiseoSyliusShoppingAssistantPlugin/config/routes_dev.yaml"
@@ -62,6 +66,9 @@ composer require odiseoteam/sylius-shopping-assistant-plugin
    tools when a customer asks in their own language:
 
     ```yaml
+    imports:
+        - { resource: "@OdiseoSyliusShoppingAssistantPlugin/config/config.yaml" }
+
     odiseo_sylius_shopping_assistant:
         identity:
             brand_name: 'My Store'
@@ -78,6 +85,9 @@ composer require odiseoteam/sylius-shopping-assistant-plugin
             order_cues: ['?', dónde, cuándo, estado]
             product_id_patterns: ['\b\d{9,13}\b']
     ```
+
+    The import brings the admin: grid and detail for the conversations, under their own
+    "Shopping Assistant" section of the menu.
 
     Run `bin/console config:dump-reference odiseo_sylius_shopping_assistant` for the plugin's tree and
     `config:dump-reference odiseo_ai_conversational_agent` for the forwarded sections.

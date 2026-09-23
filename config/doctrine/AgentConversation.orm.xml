@@ -7,8 +7,17 @@
     <!-- Mapped superclass que el resource bundle convierte en entidad para la clase configurada
          como modelo; las columnas del core vienen heredadas. -->
     <mapped-superclass name="Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentConversation" table="odiseo_agent_conversation">
+        <indexes>
+            <index name="idx_odiseo_agent_conversation_order" columns="order_id" />
+        </indexes>
+
         <many-to-one field="customer" target-entity="Sylius\Component\Customer\Model\CustomerInterface">
             <join-column name="customer_id" referenced-column-name="id" nullable="true" on-delete="SET NULL" />
+        </many-to-one>
+
+        <!-- El pedido que fue su carrito. SET NULL: si se borra el pedido la conversación queda. -->
+        <many-to-one field="order" target-entity="Sylius\Component\Core\Model\OrderInterface">
+            <join-column name="order_id" referenced-column-name="id" nullable="true" on-delete="SET NULL" />
         </many-to-one>
     </mapped-superclass>
 </doctrine-mapping>
