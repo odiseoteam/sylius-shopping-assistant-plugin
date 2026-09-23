@@ -10,7 +10,10 @@ use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentMemoryFactInterface;
 use Psr\Log\LoggerInterface;
 use Sylius\Bundle\UserBundle\Event\UserEvent;
 use Sylius\Component\Core\Model\CustomerInterface;
+use Sylius\Component\Core\Model\OrderInterface;
 use Sylius\Component\Core\Model\ShopUserInterface;
+use Sylius\Component\Order\Context\CartContextInterface;
+use Sylius\Component\Order\Context\CartNotFoundException;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Http\Event\InteractiveLoginEvent;
 
@@ -18,6 +21,9 @@ use Symfony\Component\Security\Http\Event\InteractiveLoginEvent;
  * Al loguearse, lo que el invitado habló con el agente pasa al cliente: sus conversaciones y su
  * memoria. El widget sigue en la misma sesión y el admin la ve con su cliente. Es lo mismo que
  * hace Sylius con el carrito.
+ *
+ * Si el login le cambia el carrito (Sylius prefiere el último del cliente al de la sesión), las
+ * conversaciones con un carrito abierto pasan al activo; los pedidos ya puestos no se tocan.
  *
  * Son UPDATE directos para no subir la versión de una conversación que tenga un turno en curso.
  * Si un hecho de memoria ya existe en los dos lados, queda el más reciente.
@@ -27,13 +33,16 @@ final class GuestConversationClaimer
     /**
      * @param class-string<AgentConversationInterface> $conversationClass
      * @param class-string<AgentMemoryFactInterface>   $memoryFactClass
+     * @param class-string<OrderInterface>             $orderClass
      */
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly RequestStack $requestStack,
+        private readonly CartContextInterface $cartContext,
         private readonly LoggerInterface $logger,
         private readonly string $conversationClass,
         private readonly string $memoryFactClass,
+        private readonly string $orderClass,
     ) {
     }
 
@@ -65,7 +74,12 @@ final class GuestConversationClaimer
         $principal = SyliusShopperContext::customerPrincipal($customer);
 
         try {
-            $this->em->wrapInTransaction(function () use ($guest, $principal, $customer): void {
+            $cart = $this->activeCart();
+            $this->em->wrapInTransaction(function () use ($guest, $principal, $customer, $cart): void {
+                if (null !== $cart) {
+                    $this->followCart($guest, $cart);
+                }
+
                 $this->em->createQueryBuilder()
                     ->update($this->conversationClass, 'c')
                     ->set('c.principalId', ':principal')
@@ -87,6 +101,36 @@ final class GuestConversationClaimer
                 'exception' => $failed,
             ]);
         }
+    }
+
+    private function activeCart(): ?OrderInterface
+    {
+        try {
+            $cart = $this->cartContext->getCart();
+        } catch (CartNotFoundException) {
+            return null;
+        }
+
+        return $cart instanceof OrderInterface && null !== $cart->getId() ? $cart : null;
+    }
+
+    private function followCart(string $guest, OrderInterface $cart): void
+    {
+        $open = $this->em->createQueryBuilder()
+            ->select('o.id')
+            ->from($this->orderClass, 'o')
+            ->where('o.state = :cartState');
+
+        $this->em->createQueryBuilder()
+            ->update($this->conversationClass, 'c')
+            ->set('c.order', ':cart')
+            ->where('c.principalId = :guest')
+            ->andWhere(\sprintf('c.order IN (%s)', $open->getDQL()))
+            ->setParameter('cart', $cart->getId())
+            ->setParameter('guest', $guest)
+            ->setParameter('cartState', OrderInterface::STATE_CART)
+            ->getQuery()
+            ->execute();
     }
 
     private function mergeMemory(string $guest, string $principal): void

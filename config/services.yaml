@@ -105,6 +105,7 @@ services:
 
     Odiseo\SyliusShoppingAssistantPlugin\Sylius\GuestConversationClaimer:
         arguments:
+            $cartContext: '@sylius.context.cart'
             $logger: '@logger'
         tags:
             - { name: kernel.event_listener, event: sylius.user.security.implicit_login, method: onImplicitLogin }

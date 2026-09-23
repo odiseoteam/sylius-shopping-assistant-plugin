@@ -49,7 +49,8 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
             ->setArgument('$conversationClass', $config['resources']['conversation']['classes']['model']);
         $container->getDefinition(GuestConversationClaimer::class)
             ->setArgument('$conversationClass', $config['resources']['conversation']['classes']['model'])
-            ->setArgument('$memoryFactClass', $config['resources']['memory_fact']['classes']['model']);
+            ->setArgument('$memoryFactClass', $config['resources']['memory_fact']['classes']['model'])
+            ->setArgument('$orderClass', '%sylius.model.order.class%');
     }
 
     /**
