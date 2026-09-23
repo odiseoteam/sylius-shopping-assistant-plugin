@@ -8,6 +8,6 @@ use Sylius\Component\Core\Model\ShipmentInterface;
 
 interface TrackingUrlResolver
 {
-    /** El link de seguimiento de un envío, o null si todavía no tiene. */
+    /** A shipment's tracking link, or null if it has none yet. */
     public function trackingUrl(ShipmentInterface $shipment): ?string;
 }

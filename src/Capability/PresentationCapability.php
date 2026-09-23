@@ -16,9 +16,8 @@ use Odiseo\AiConversationalAgentBundle\Streaming\ToolOutcome;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\Product;
 
 /**
- * Las cards de productos: una selección, una comparación, un plan por pasos y una guía. El
- * modelo elige ids y escribe el motivo; precio, título, imagen y stock se unen desde lo que la
- * sesión leyó.
+ * Product cards: a selection, a comparison, a step-by-step plan and a guide. The model picks
+ * ids and writes the reasons; price, title, image and stock come from what the session read.
  */
 final class PresentationCapability implements Capability
 {
@@ -229,9 +228,9 @@ final class PresentationCapability implements Capability
         ], static fn (mixed $v): bool => null !== $v);
     }
 
-    // Frames parciales: misma forma que la card final con lo que ya está escrito. Sólo entran
-    // los ids que la sesión vio; un id desconocido o a medio escribir se saltea sin nota, y
-    // nada se rechaza: si al final no queda nada, lo dice la validación de la llamada completa.
+    // Partial frames: the final card's shape with what is written so far. Only ids the session
+    // saw get in; unknown or half-written ids are skipped silently. Nothing is rejected here:
+    // the full call's validation reports an empty result.
 
     /**
      * @param array<string, mixed> $input
@@ -294,7 +293,7 @@ final class PresentationCapability implements Capability
             $context->note('Only one entry survived provenance; the comparison shows it alone.');
         }
 
-        // La diferencia de precio contra el más barato la calcula el host, no el modelo.
+        // The host computes the price difference to the cheapest, not the model.
         $prices = array_map(static fn (array $e): float => (float) $e['price'], $entries);
         $cheapest = [] === $prices ? 0.0 : min($prices);
         foreach ($entries as &$entry) {
@@ -523,7 +522,7 @@ final class PresentationCapability implements Capability
         return \is_array($value) ? array_values(array_filter($value, 'is_array')) : [];
     }
 
-    /** El producto visto en la sesión detrás de un id, sin nota cuando no está. */
+    /** The session's product for an id, with no note when missing. */
     private static function seen(EnrichmentContext $context, mixed $rawId): ?Product
     {
         $id = \is_scalar($rawId) ? trim((string) $rawId) : '';

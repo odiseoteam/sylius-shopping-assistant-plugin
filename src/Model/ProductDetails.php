@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Odiseo\SyliusShoppingAssistantPlugin\Model;
 
 /**
- * La ficha completa de un producto: descripción, specs y, para una familia, sus variantes
- * comprables. Las variantes entran en la proveniencia junto con el registro.
+ * A product's full record: description, specs and, for a family, its purchasable variants.
+ * Variants enter provenance with the record.
  */
 final readonly class ProductDetails
 {

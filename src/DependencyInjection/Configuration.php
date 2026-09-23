@@ -21,9 +21,8 @@ use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\ConfigurationInterface;
 
 /**
- * Lo que cada tienda le fija al plugin. Los defaults son neutros: sin lexicón el grounding
- * no dispara, sin fixture no hay showcase; los rubros salen del catálogo, no de acá.
- * Asignar una lista reemplaza el default, no lo extiende.
+ * Store settings. Defaults are neutral: no lexicon means no grounding, no fixture means no
+ * showcase. Categories come from the catalog. Setting a list replaces the default.
  */
 final class Configuration implements ConfigurationInterface
 {
@@ -31,8 +30,7 @@ final class Configuration implements ConfigurationInterface
     public const OWN_LIMITS = ['max_quantity_per_item', 'max_cart_lines', 'max_search_results'];
 
     /**
-     * Nombre → [modelo, interfaz, repositorio propio o null]. El modelo se reenvía al core como
-     * clase de su store.
+     * Name → [model, interface, custom repository or null]. The model is also the core store's class.
      */
     public const RESOURCES = [
         'conversation' => [AgentConversation::class, AgentConversationInterface::class, AgentConversationRepository::class],
@@ -75,14 +73,14 @@ final class Configuration implements ConfigurationInterface
             ->info('Regexes of product ids as customers type them; a message with one must go through get_product_details.')
             ->scalarPrototype();
 
-        // Con los suyos, acepta los del core (max_components_per_turn, etc.) y los reenvía.
+        // Also accepts the core's keys (max_components_per_turn, etc.) and forwards them.
         $limits = $children->arrayNode('limits')->addDefaultsIfNotSet()->ignoreExtraKeys(false)->children();
         $limits->integerNode('max_quantity_per_item')->min(1)->defaultValue(24);
         $limits->integerNode('max_cart_lines')->min(1)->defaultValue(100);
         $limits->integerNode('max_search_results')->min(1)->defaultValue(8);
 
-        // Lo que una tienda le fija al runtime del agente va acá y se reenvía tal cual al
-        // bundle, que lo valida: una tienda no necesita escribir `odiseo_ai_conversational_agent:` nunca.
+        // Runtime settings, forwarded as-is to the bundle, which validates them. A store never
+        // writes `odiseo_ai_conversational_agent:` itself.
         foreach (self::CORE_SECTIONS as $section) {
             $children->variableNode($section)
                 ->info(\sprintf('Forwarded as is to odiseo_ai_conversational_agent.%s; see the bundle for its keys.', $section))
@@ -97,7 +95,7 @@ final class Configuration implements ConfigurationInterface
         return $treeBuilder;
     }
 
-    /** Las entidades del agente como resources de Sylius; una tienda cambia el modelo por una subclase suya. */
+    /** The agent's entities as Sylius resources. A store can swap a model for its own subclass. */
     private function addResourcesSection(ArrayNodeDefinition $node): void
     {
         $resources = $node->children()->arrayNode('resources')->addDefaultsIfNotSet()->children();

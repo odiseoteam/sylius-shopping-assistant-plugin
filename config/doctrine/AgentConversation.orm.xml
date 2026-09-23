@@ -4,8 +4,8 @@
                   xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping
                                       http://doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
 
-    <!-- Mapped superclass que el resource bundle convierte en entidad para la clase configurada
-         como modelo; las columnas del core vienen heredadas. -->
+    <!-- Mapped superclass; the resource bundle turns the configured model class into the entity.
+         The core's columns are inherited. -->
     <mapped-superclass name="Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentConversation" table="odiseo_agent_conversation">
         <indexes>
             <index name="idx_odiseo_agent_conversation_order" columns="order_id" />
@@ -15,7 +15,7 @@
             <join-column name="customer_id" referenced-column-name="id" nullable="true" on-delete="SET NULL" />
         </many-to-one>
 
-        <!-- El pedido que fue su carrito. SET NULL: si se borra el pedido la conversación queda. -->
+        <!-- The order its cart became. SET NULL keeps the conversation if the order is deleted. -->
         <many-to-one field="order" target-entity="Sylius\Component\Core\Model\OrderInterface">
             <join-column name="order_id" referenced-column-name="id" nullable="true" on-delete="SET NULL" />
         </many-to-one>

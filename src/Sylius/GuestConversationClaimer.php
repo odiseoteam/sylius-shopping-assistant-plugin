@@ -18,15 +18,14 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Http\Event\InteractiveLoginEvent;
 
 /**
- * Al loguearse, lo que el invitado habló con el agente pasa al cliente: sus conversaciones y su
- * memoria. El widget sigue en la misma sesión y el admin la ve con su cliente. Es lo mismo que
- * hace Sylius con el carrito.
+ * On sign-in, the guest's conversations and memory move to the customer, as Sylius does with
+ * the cart. The widget keeps the same session and the admin shows it with the customer.
  *
- * Si el login le cambia el carrito (Sylius prefiere el último del cliente al de la sesión), las
- * conversaciones con un carrito abierto pasan al activo; los pedidos ya puestos no se tocan.
+ * If sign-in switches the cart (Sylius prefers the customer's latest over the session's),
+ * conversations on an open cart follow the active one; placed orders are left alone.
  *
- * Son UPDATE directos para no subir la versión de una conversación que tenga un turno en curso.
- * Si un hecho de memoria ya existe en los dos lados, queda el más reciente.
+ * Plain UPDATEs, so a conversation with a running turn keeps its version. When a memory fact
+ * exists on both sides, the newest wins.
  */
 final class GuestConversationClaimer
 {
@@ -63,7 +62,7 @@ final class GuestConversationClaimer
             return;
         }
 
-        // El token sobrevive al login: Symfony migra la sesión conservando sus atributos.
+        // The token survives sign-in: Symfony migrates the session with its attributes.
         $session = $this->requestStack->getSession();
         $token = $session->get(SyliusShopperContext::GUEST_TOKEN_KEY);
         if (!\is_string($token) || '' === $token) {
@@ -95,7 +94,7 @@ final class GuestConversationClaimer
             });
             $session->remove(SyliusShopperContext::GUEST_TOKEN_KEY);
         } catch (\Throwable $failed) {
-            // El login no puede fallar por esto: lo que se pierde es la continuidad del chat.
+            // Sign-in must not fail over this; only chat continuity is lost.
             $this->logger->error('the guest conversations could not be claimed', [
                 'customer' => $customer->getId(),
                 'exception' => $failed,
@@ -144,7 +143,7 @@ final class GuestConversationClaimer
             ->getQuery()
             ->getArrayResult();
 
-        // Por clave, el más reciente de cada lado; el otro se borra antes de mover los del invitado.
+        // Per key, keep the newest side; delete the other before moving the guest's facts.
         $latest = [];
         $stale = [];
         foreach ($rows as $row) {

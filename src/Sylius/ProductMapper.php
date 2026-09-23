@@ -20,10 +20,10 @@ use Sylius\Component\Taxonomy\Model\TaxonInterface;
 use Symfony\Component\Routing\RouterInterface;
 
 /**
- * De las entidades de Sylius a los registros que ve el modelo. Un producto simple es su única
- * variante y lleva el código del producto como id; una familia lleva `options` y sus variantes
- * (código de variante como id, `variantOf` = código del producto). Precio y stock salen del
- * canal actual, que es la fuente canónica aunque el índice de búsqueda esté atrasado.
+ * Maps Sylius entities to the records the model sees. A simple product is its only variant and
+ * uses the product code as id; a family has `options` and variants (variant code as id,
+ * `variantOf` = product code). Price and stock come from the current channel, which is
+ * canonical even when the search index lags.
  */
 final class ProductMapper
 {
@@ -85,7 +85,7 @@ final class ProductMapper
         );
     }
 
-    /** Una variante de una familia, con su propio precio y stock y la familia en variant_of. */
+    /** A family's variant, with its own price and stock and the family in variant_of. */
     public function variant(ProductVariantInterface $variant, Product $family, ?string $locale = null): Product
     {
         $locale ??= $this->locale();
@@ -163,7 +163,7 @@ final class ProductMapper
             }
         }
 
-        // El "desde" es el de la variante en stock más barata; sin stock, el más barato a secas.
+        // "From" is the cheapest in-stock variant; with no stock, the cheapest overall.
         return null !== $cheapestInStock
             ? [$this->money($cheapestInStock), $cheapestInStockOriginal, true]
             : [$this->money($cheapest ?? 0), $cheapestOriginal, $anyInStock];
@@ -231,7 +231,7 @@ final class ProductMapper
             return $raw ? 'yes' : 'no';
         }
         if (\is_array($raw)) {
-            // Un select guarda las claves; el texto está en la configuración del atributo.
+            // A select stores keys; the labels live in the attribute's configuration.
             $choices = $value->getAttribute()?->getConfiguration()['choices'] ?? [];
             $texts = [];
             foreach ($raw as $key) {
@@ -260,7 +260,7 @@ final class ProductMapper
         return null;
     }
 
-    /** El rubro de un taxón: su ancestro de nivel 1 dentro de su propio árbol. */
+    /** A taxon's category: its level-1 ancestor within its own tree. */
     public function rootCategory(?TaxonInterface $taxon, string $locale): ?string
     {
         if (null === $taxon) {

@@ -1,11 +1,10 @@
-# Rutas del agente. Caen bajo el firewall `shop` (todo lo que no es admin ni API), así que el
-# cliente logueado y el carrito de sesión se resuelven igual que en el resto de la tienda.
-# Sesión, chat y memoria son del core; acá va sólo lo que es de la tienda.
+# Agent routes. They fall under the `shop` firewall, so the signed-in customer and the session
+# cart resolve as anywhere else in the shop. Session, chat and memory come from the core.
 odiseo_ai_conversational_agent:
     resource: '@OdiseoAiConversationalAgentBundle/config/routes.yaml'
     prefix: /agent
 
-# Acción del sitio fuera de un turno: el botón "Agregar" de una card.
+# A shop action outside a turn: the card's "Add" button.
 odiseo_sylius_shopping_assistant_cart_add:
     path: /agent/cart/add
     controller: Odiseo\SyliusShoppingAssistantPlugin\Controller\CartController::add

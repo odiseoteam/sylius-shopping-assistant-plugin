@@ -9,8 +9,8 @@ use Odiseo\AiConversationalAgentBundle\Session\SessionContext;
 use Odiseo\SyliusShoppingAssistantPlugin\Port\CartOperator;
 
 /**
- * La sesión PHP se guarda al emitir la respuesta: un carrito creado durante el stream no
- * quedaría asociado al invitado, así que se persiste antes de cada turno.
+ * The PHP session is written when the response starts, so a cart created mid-stream would not
+ * stay linked to the guest. The cart is saved before each turn.
  */
 final class CartTurnHook implements TurnHook
 {

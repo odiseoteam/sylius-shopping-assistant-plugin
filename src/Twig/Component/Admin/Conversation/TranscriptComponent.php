@@ -11,8 +11,8 @@ use Sylius\TwigHooks\Twig\Component\HookableComponentTrait;
 use Symfony\UX\TwigComponent\Attribute\ExposeInTemplate;
 
 /**
- * El hilo como lo vio la persona: el texto de cada lado y, del agente, las cards que mostró y lo
- * que tocó del carrito. Búsquedas, lecturas y resultados de tools no se muestran.
+ * The thread as the shopper saw it: each side's text plus the agent's cards and cart changes.
+ * Searches, reads and tool results are hidden.
  */
 class TranscriptComponent
 {

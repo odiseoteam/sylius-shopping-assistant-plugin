@@ -12,9 +12,9 @@ use Odiseo\SyliusShoppingAssistantPlugin\Port\CartOperator;
 use Odiseo\SyliusShoppingAssistantPlugin\Port\ShopperContext;
 
 /**
- * Lo que la tienda pone frente al modelo en cada request: quién es el cliente, qué tiene en
- * el carrito, en qué página está y qué ids ya vio la conversación. Va detrás del breakpoint
- * de cache, así que se mantiene chico.
+ * What the shop tells the model on each request: who the customer is, what is in the cart,
+ * which page they are on and which ids the conversation has seen. It sits after the cache
+ * breakpoint, so it stays small.
  */
 final class ShopContextProvider implements ContextProvider
 {
@@ -45,7 +45,7 @@ final class ShopContextProvider implements ContextProvider
             $payload['current_page'] = $session->surface;
         }
 
-        // Los ids ya leídos, para que el modelo los reutilice en vez de volver a buscar.
+        // Ids already read, so the model reuses them instead of searching again.
         $seen = $state->seenIds();
         if ([] !== $seen) {
             $payload['products_seen'] = \array_slice($seen, -20);

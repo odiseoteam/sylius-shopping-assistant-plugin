@@ -1,11 +1,9 @@
-# Every string the shopper can see, in English.
+# Everything the shopper reads.
 #
-# The widget template renders the `widget.*`, `card.*`, `tool.*` and `error.js.*` groups into a
-# JSON dictionary and hands it to the Stimulus controller, so the browser never needs a
-# translation runtime. The `error.http.*` group is used by the controllers for JSON responses.
+# The widget template passes the `widget.*`, `card.*`, `tool.*` and `error.js.*` groups to the
+# Stimulus controller as a JSON dictionary. `error.http.*` covers the error codes the routes return.
 #
-# A store overrides any of these the usual Symfony way, by dropping a file of the same name in
-# its own translations/ directory — no template override needed.
+# To change a string, add a file with the same name to the store's translations/ directory.
 
 widget:
     launcher: 'Ask the assistant'
@@ -14,15 +12,15 @@ widget:
     close: 'Close'
     welcome:
         title: 'What are you looking for?'
-        body: 'Tell me who it is for, what you are putting together, or which order you have a question about.'
+        body: "Tell me what you need and who it's for, or ask about an order."
     chips:
-        first: 'What do you have in navy?'
-        second: 'What is on sale?'
+        first: 'A gift for a 5-year-old'
+        second: "What's on sale?"
         third: 'Track my order'
         fourth: 'How much is shipping?'
     input:
         label: 'Your message'
-        placeholder: 'Type your question'
+        placeholder: 'Ask a question'
         placeholder_busy: 'Thinking…'
     send: 'Send'
     status:
@@ -38,7 +36,7 @@ card:
     add: 'Add'
     adding: 'Adding…'
     added: 'Added'
-    add_failed: 'Not added'
+    add_failed: "Couldn't add"
     choose_options: 'Choose options'
     choose_options_message: 'I want to add "%title%" (%id%) to the cart'
     cart_title: 'Your cart'
@@ -56,9 +54,9 @@ card:
         compared_on: 'Compared on'
     plan:
         planned_picks: 'Planned picks'
-        cheapest: '(cheapest option per step)'
-        no_items: 'No items to show for this step.'
-        steps_without_items: '%count% step(s) with no items to show'
+        cheapest: '(cheapest per step)'
+        no_items: 'Nothing to show for this step.'
+        steps_without_items: '%count% step(s) with nothing to show'
     order:
         number: 'Order'
         stage:
@@ -79,16 +77,16 @@ card:
         tax: 'Tax'
         at_checkout: 'Calculated at checkout'
         estimated_total: 'Estimated total'
-        before_note: 'Before shipping and tax; the final total appears at checkout.'
-        before_tax_note: 'Before tax; the final total appears at checkout.'
+        before_note: 'Shipping and tax are added at checkout.'
+        before_tax_note: 'Tax is added at checkout.'
         cta: 'Continue to checkout'
-        footnote: 'Nothing is charged here. Payment happens when you check out.'
+        footnote: "You won't be charged until you check out."
 
-# Status line shown while each tool runs, when the model sent no label of its own.
+# Shown while a tool runs, unless the model sent its own label.
 tool:
     search_products: 'Searching the catalog…'
-    get_product_details: 'Reading the product page…'
-    search_policies: 'Checking the policies…'
+    get_product_details: 'Checking the product…'
+    search_policies: 'Checking store policies…'
     get_orders: 'Looking up your orders…'
     get_order_status: 'Looking up your order…'
     get_fulfillment_options: 'Checking delivery and pickup…'
@@ -98,31 +96,30 @@ tool:
     remove_from_cart: 'Updating the cart…'
     checkout: 'Preparing the summary…'
     recall_memories: 'Remembering what you told me…'
-    save_memory: 'Noting that for next time…'
+    save_memory: 'Saving that for next time…'
     load_skill: 'Loading…'
-    presenting: 'Putting the answer together…'
+    presenting: 'Preparing the answer…'
 
 error:
-    # Raised in the browser, by the widget itself.
+    # Raised by the widget itself.
     js:
-        connection_lost: 'The connection dropped. Please try again.'
-        unavailable: 'The assistant is unavailable right now.'
-        session_expired: 'The conversation expired. Write to the assistant again.'
-        add_refused: 'That could not be added. Ask the assistant for it.'
+        connection_lost: 'Connection lost. Try again.'
+        unavailable: "The assistant isn't available right now."
+        session_expired: 'This chat expired. Send a message to start a new one.'
+        add_refused: "Couldn't add it. Ask the assistant."
 
-    # Error codes the routes answer with (`{code, message}` on JSON and on the SSE error event); the
-    # widget translates the code here and falls back to the neutral message it came with.
+    # Codes the routes return as `{code, message}`. Without a key here, the widget shows `message`.
     http:
-        too_many_sessions: 'Too many sessions from this connection. Please try later.'
-        too_many_messages: 'Too many messages in a short time. Please try again shortly.'
-        empty_message: 'The message is empty.'
-        not_configured: 'The assistant is not configured in this environment. Write to us and we will answer anyway.'
-        turn_failed: 'Something went wrong on our side. Please try again in a moment.'
-        budget_exceeded: 'This conversation has reached its limit for now. Please try again later.'
-        too_many_cart_changes: 'Too many cart changes in a short time. Please try again shortly.'
-        missing_product: 'The product is missing.'
-        out_of_stock: 'There is not enough stock of that product.'
-        add_failed: 'We could not add it. Please try again in a moment.'
-        add_refused: 'That could not be added. Ask the assistant for it.'
-        not_in_conversation: 'That product did not come up in this conversation.'
-        choose_options: 'Choose the options with the assistant before adding it.'
+        too_many_sessions: 'Too many chats from this connection. Try again later.'
+        too_many_messages: "You're sending messages too fast. Wait a moment."
+        empty_message: 'Write a message first.'
+        not_configured: "The assistant isn't set up yet."
+        turn_failed: 'Something went wrong. Try again in a moment.'
+        budget_exceeded: 'This chat reached its limit. Try again later.'
+        too_many_cart_changes: 'Too many cart changes. Wait a moment.'
+        missing_product: 'No product selected.'
+        out_of_stock: 'Not enough stock.'
+        add_failed: "Couldn't add it. Try again in a moment."
+        add_refused: "Couldn't add it. Ask the assistant."
+        not_in_conversation: 'Ask the assistant about this product first.'
+        choose_options: 'Choose the options with the assistant first.'

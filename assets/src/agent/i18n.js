@@ -1,9 +1,7 @@
-// Fallbacks del widget, en inglés.
+// English fallbacks for the widget.
 //
-// El copy real lo manda el template como diccionario plano (`data-agent-chat-i18n-value`),
-// resuelto por el traductor de Symfony contra el dominio OdiseoSyliusShoppingAssistant. Esto es solo
-// la red: si una tienda se quedó con un override viejo del template, el widget sigue en inglés
-// en lugar de mostrar la clave cruda.
+// The real strings come from the template (`data-agent-chat-i18n-value`), translated by Symfony.
+// These cover a store with an outdated template override, so the widget never shows raw keys.
 
 export const FALLBACK = {
   'card.pros': 'Pros',
@@ -13,7 +11,7 @@ export const FALLBACK = {
   'card.add': 'Add',
   'card.adding': 'Adding…',
   'card.added': 'Added',
-  'card.add_failed': 'Not added',
+  'card.add_failed': "Couldn't add",
   'card.choose_options': 'Choose options',
   'card.choose_options_message': 'I want to add "%title%" (%id%) to the cart',
   'card.cart_title': 'Your cart',
@@ -28,9 +26,9 @@ export const FALLBACK = {
   'card.comparison.price_difference': 'Price difference',
   'card.comparison.compared_on': 'Compared on',
   'card.plan.planned_picks': 'Planned picks',
-  'card.plan.cheapest': '(cheapest option per step)',
-  'card.plan.no_items': 'No items to show for this step.',
-  'card.plan.steps_without_items': '%count% step(s) with no items to show',
+  'card.plan.cheapest': '(cheapest per step)',
+  'card.plan.no_items': 'Nothing to show for this step.',
+  'card.plan.steps_without_items': '%count% step(s) with nothing to show',
   'card.order.number': 'Order',
   'card.order.stage.placed': 'Placed',
   'card.order.stage.paid': 'Paid',
@@ -47,20 +45,20 @@ export const FALLBACK = {
   'card.checkout.tax': 'Tax',
   'card.checkout.at_checkout': 'Calculated at checkout',
   'card.checkout.estimated_total': 'Estimated total',
-  'card.checkout.before_note': 'Before shipping and tax; the final total appears at checkout.',
-  'card.checkout.before_tax_note': 'Before tax; the final total appears at checkout.',
+  'card.checkout.before_note': 'Shipping and tax are added at checkout.',
+  'card.checkout.before_tax_note': 'Tax is added at checkout.',
   'card.checkout.cta': 'Continue to checkout',
-  'card.checkout.footnote': 'Nothing is charged here. Payment happens when you check out.',
+  'card.checkout.footnote': "You won't be charged until you check out.",
 
-  'widget.input.placeholder': 'Type your question',
+  'widget.input.placeholder': 'Ask a question',
   'widget.input.placeholder_busy': 'Thinking…',
   'widget.status.online': 'Online',
   'widget.status.typing': 'Typing…',
   'widget.status.thinking': 'Thinking',
 
   'tool.search_products': 'Searching the catalog…',
-  'tool.get_product_details': 'Reading the product page…',
-  'tool.search_policies': 'Checking the policies…',
+  'tool.get_product_details': 'Checking the product…',
+  'tool.search_policies': 'Checking store policies…',
   'tool.get_orders': 'Looking up your orders…',
   'tool.get_order_status': 'Looking up your order…',
   'tool.get_fulfillment_options': 'Checking delivery and pickup…',
@@ -70,14 +68,14 @@ export const FALLBACK = {
   'tool.remove_from_cart': 'Updating the cart…',
   'tool.checkout': 'Preparing the summary…',
   'tool.recall_memories': 'Remembering what you told me…',
-  'tool.save_memory': 'Noting that for next time…',
+  'tool.save_memory': 'Saving that for next time…',
   'tool.load_skill': 'Loading…',
-  'tool.presenting': 'Putting the answer together…',
+  'tool.presenting': 'Preparing the answer…',
 
-  'error.js.connection_lost': 'The connection dropped. Please try again.',
-  'error.js.unavailable': 'The assistant is unavailable right now.',
-  'error.js.session_expired': 'The conversation expired. Write to the assistant again.',
-  'error.js.add_refused': 'That could not be added. Ask the assistant for it.',
+  'error.js.connection_lost': 'Connection lost. Try again.',
+  'error.js.unavailable': "The assistant isn't available right now.",
+  'error.js.session_expired': 'This chat expired. Send a message to start a new one.',
+  'error.js.add_refused': "Couldn't add it. Ask the assistant.",
 };
 
 /** @param {Record<string, string>} dictionary the translated strings handed over by the template */

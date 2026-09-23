@@ -16,8 +16,8 @@ use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Cache\ItemInterface;
 
 /**
- * Lo que comparten los lectores de catálogo, sea cual sea el motor que ordena: la ficha por
- * id, la resolución del rubro que escribe el modelo al taxón y la lista de rubros del catálogo.
+ * Shared by the catalog readers, whatever ranks the results: details by id, resolving the
+ * model's category to a taxon, and the catalog's category list.
  */
 final class ProductLookup
 {
@@ -37,7 +37,7 @@ final class ProductLookup
     ) {
     }
 
-    /** La ficha de un producto o, con el id de una variante, esa variante con su familia como registro. */
+    /** A product's record or, for a variant id, that variant with its family. */
     public function details(string $productId): ?ProductDetails
     {
         $product = $this->products->findOneByCode($productId);
@@ -64,9 +64,8 @@ final class ProductLookup
     }
 
     /**
-     * Los rubros en uso: la categoría raíz (nivel 1, dentro de su propio árbol) del taxón
-     * principal de cada producto habilitado. Es dato del catálogo, no una constante, y va al
-     * prompt: se cachea una hora para que cada request no recorra el árbol.
+     * Categories in use: the level-1 ancestor, within its own tree, of each enabled product's
+     * main taxon. It goes in the prompt, so it is cached for an hour.
      *
      * @return list<string>
      */
@@ -100,8 +99,7 @@ final class ProductLookup
     }
 
     /**
-     * El taxón de un rubro por nombre (sin distinguir mayúsculas, acentos ni puntuación) o
-     * por código; null si no hay.
+     * A category's taxon by name (ignoring case, accents and punctuation) or code; null if none.
      */
     public function taxon(?string $category): ?TaxonInterface
     {
@@ -109,8 +107,8 @@ final class ProductLookup
             return null;
         }
 
-        // Los nombres se comparan plegados en PHP: un `LIKE` no absorbe la puntuación
-        // ("Arte, Librería y Mercería") y los taxones de una tienda son unos cientos.
+        // Names are compared folded in PHP: `LIKE` can't skip punctuation ("Arts, Crafts & Sewing"),
+        // and a store has a few hundred taxons at most.
         $wanted = $this->text->fold($category);
         /** @var list<TaxonInterface> $matches */
         $matches = [];
@@ -121,8 +119,8 @@ final class ProductLookup
             }
         }
 
-        // Un nombre se repite entre árboles (el de marketing duplica rubros del catálogo): gana
-        // el más alto y, a igual nivel, el de subárbol más grande, que es el del catálogo.
+        // A name can repeat across trees (e.g. a marketing tree): the highest wins and, at equal
+        // level, the one with the larger subtree.
         usort($matches, static fn (TaxonInterface $a, TaxonInterface $b): int => (($a->getLevel() ?? 99) <=> ($b->getLevel() ?? 99))
             ?: ((($b->getRight() ?? 0) - ($b->getLeft() ?? 0)) <=> (($a->getRight() ?? 0) - ($a->getLeft() ?? 0))));
 

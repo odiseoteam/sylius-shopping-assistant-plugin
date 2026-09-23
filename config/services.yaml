@@ -1,6 +1,6 @@
-# Cableado del agente de compras. Las capabilities se registran solas (autoconfigure las
-# etiqueta `odiseo_ai_conversational_agent.capability`); los ports se atan acá a sus implementaciones Sylius.
-# Los parámetros `odiseo_sylius_shopping_assistant.*` los fija la extensión desde la config.
+# Shopping assistant services. Capabilities register themselves (autoconfigure tags them
+# `odiseo_ai_conversational_agent.capability`); ports are bound here to their Sylius implementations.
+# The extension sets the `odiseo_sylius_shopping_assistant.*` parameters from the config.
 services:
     _defaults:
         autowire: true
@@ -24,8 +24,8 @@ services:
         tags: ['controller.service_arguments']
 
     # -- Ports → Sylius --------------------------------------------------------------
-    # CatalogReader, PolicyReader, PostalCodeHint y TrackingUrlResolver los ata
-    # RegisterDefaultAdaptersPass: según lo instalado, o al default si la tienda no fijó un alias.
+    # RegisterDefaultAdaptersPass binds CatalogReader, PolicyReader, PostalCodeHint and
+    # TrackingUrlResolver based on what is installed, unless the store set an alias.
 
     Odiseo\SyliusShoppingAssistantPlugin\Port\CartOperator: '@Odiseo\SyliusShoppingAssistantPlugin\Sylius\SyliusCartOperator'
     Odiseo\SyliusShoppingAssistantPlugin\Port\OrderReader: '@Odiseo\SyliusShoppingAssistantPlugin\Sylius\SyliusOrderReader'
@@ -33,8 +33,8 @@ services:
     Odiseo\SyliusShoppingAssistantPlugin\Port\ShopperContext: '@Odiseo\SyliusShoppingAssistantPlugin\Sylius\SyliusShopperContext'
     Odiseo\SyliusShoppingAssistantPlugin\Port\OrderAttributor: '@Odiseo\SyliusShoppingAssistantPlugin\Sylius\SyliusOrderAttributor'
 
-    # Lo que la tienda le da al core para sus rutas y su consola: el principal sale del
-    # firewall shop, el carrito se persiste antes del turno, la consola empuja una sesión.
+    # What the core needs from the shop: the principal comes from the shop firewall, the cart is
+    # saved before each turn, and the console pushes a session.
     Odiseo\AiConversationalAgentBundle\Host\PrincipalResolver: '@Odiseo\SyliusShoppingAssistantPlugin\Sylius\SyliusShopperContext'
     Odiseo\AiConversationalAgentBundle\Bridge\Doctrine\ConversationInitializer: '@Odiseo\SyliusShoppingAssistantPlugin\Sylius\SyliusConversationInitializer'
     Odiseo\AiConversationalAgentBundle\Host\TurnHook: '@Odiseo\SyliusShoppingAssistantPlugin\Sylius\CartTurnHook'
@@ -148,7 +148,7 @@ services:
         tags:
             - { name: sylius.twig_component, key: 'odiseo_sylius_shopping_assistant:admin:conversation:memory_facts' }
 
-    # -- Core: lo que la tienda le fija al bundle ------------------------------------
+    # -- Core: shop settings for the bundle ------------------------------------------
 
     Odiseo\AiConversationalAgentBundle\Agent\ContextProvider: '@Odiseo\SyliusShoppingAssistantPlugin\Prompt\ShopContextProvider'
 
@@ -163,8 +163,8 @@ services:
         arguments:
             $timezone: '%odiseo_sylius_shopping_assistant.timezone%'
 
-# Los lectores por defecto no tienen referencias cuando el adaptador opcional está instalado;
-# la suite de integración los prueba igual, así que en test quedan alcanzables.
+# With an optional adapter installed, the default readers are unused. Tests still cover them,
+# so they stay public in test.
 when@test:
     services:
         _defaults:

@@ -6,7 +6,7 @@ namespace Odiseo\SyliusShoppingAssistantPlugin\Entity;
 
 use Odiseo\AiConversationalAgentBundle\Bridge\Doctrine\Model\SpendEntry;
 
-/** Una llamada al modelo cobrada. La sesión es un string: los techos suman aunque la sesión ya no exista. */
+/** A billed model call. The session is a plain string so caps still add up after it is gone. */
 class AgentSpendEntry extends SpendEntry implements AgentSpendEntryInterface
 {
 }

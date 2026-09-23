@@ -13,7 +13,7 @@ use Odiseo\AiConversationalAgentBundle\Streaming\EventType;
 use Odiseo\SyliusShoppingAssistantPlugin\Tests\Fixture\ShoppingAssistantBuilder;
 use PHPUnit\Framework\TestCase;
 
-/** El loop entero sobre un proveedor guionado: un turno de texto y un turno con búsqueda y card. */
+/** The full loop on a scripted provider: a text turn and a turn with a search and a card. */
 final class AgentSmokeTest extends TestCase
 {
     public function testAPlainTurnStreamsATextDelta(): void

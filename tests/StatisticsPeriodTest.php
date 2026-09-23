@@ -7,7 +7,7 @@ namespace Odiseo\SyliusShoppingAssistantPlugin\Tests;
 use Odiseo\SyliusShoppingAssistantPlugin\Statistics\StatisticsPeriod;
 use PHPUnit\Framework\TestCase;
 
-/** Días enteros con `to` incluido; lo que no se entiende cae en los últimos 30 días. */
+/** Whole days with `to` included; anything invalid falls back to the last 30 days. */
 final class StatisticsPeriodTest extends TestCase
 {
     private \DateTimeImmutable $today;

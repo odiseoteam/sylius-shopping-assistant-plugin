@@ -9,7 +9,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Twig\Environment;
 
-/** Página de muestra de los componentes del asistente; la ruta existe solo en dev y sin fixture no hay página. */
+/** Showcase of the assistant's cards. Dev only; without a fixture there is no page. */
 final class ShowcaseController
 {
     public function __construct(

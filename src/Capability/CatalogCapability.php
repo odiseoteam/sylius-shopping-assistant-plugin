@@ -19,8 +19,8 @@ use Odiseo\SyliusShoppingAssistantPlugin\Port\CatalogReader;
 use Odiseo\SyliusShoppingAssistantPlugin\ShoppingAssistantConfig;
 
 /**
- * Buscar y leer el catálogo. Todo lo que devuelve entra en la proveniencia de la sesión; las
- * variantes de una familia entran junto con su ficha, para que el carrito acepte sus ids.
+ * Catalog search and details. Everything returned enters the session's provenance, variants
+ * included, so the cart accepts their ids.
  */
 final class CatalogCapability implements Capability
 {
@@ -92,7 +92,7 @@ final class CatalogCapability implements Capability
     public function promptFragments(): array
     {
         $fragments = [];
-        // Los rubros son dato del catálogo; la nota de la tienda agrega lo que el catálogo no dice.
+        // Categories come from the catalog; the store's note adds what the catalog doesn't say.
         $categories = $this->catalog->rootCategories();
         if ([] !== $categories) {
             $fragments[] = new PromptFragment(
@@ -133,8 +133,7 @@ final class CatalogCapability implements Capability
     public function groundingRules(): array
     {
         return [
-            // Una mención con forma de código de producto fuerza la lectura de su ficha, salvo
-            // que la sesión ya la haya visto.
+            // A product-code-like mention forces a details read, unless the session saw it.
             new GroundingRule(
                 'catalog',
                 self::DETAILS,

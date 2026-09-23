@@ -18,7 +18,7 @@ use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\RateLimiter\Storage\InMemoryStorage;
 use Symfony\Component\Translation\IdentityTranslator;
 
-/** El botón "Agregar": mismos gates que el modelo, carrito escrito, nota para el turno siguiente. */
+/** The "Add" button: same gates as the model, cart written, note for the next turn. */
 final class DirectAddTest extends TestCase
 {
     private CartController $controller;
@@ -113,7 +113,7 @@ final class DirectAddTest extends TestCase
     }
 
     /**
-     * Una lectura previa del agente, guardada como quedaría al terminar ese request.
+     * An earlier agent read, saved as it would be at the end of that request.
      *
      * @param array<string, mixed> $input
      */
@@ -127,13 +127,13 @@ final class DirectAddTest extends TestCase
     /** @return list<string> */
     private function pendingAppEvents(): array
     {
-        // El listener de terminate no corre acá: se guarda a mano lo que el controller mutó.
+        // The terminate listener doesn't run here: save what the controller changed by hand.
         $this->resolver->save();
 
         return $this->sessions->require($this->sessionId)->pendingAppEvents;
     }
 
-    /** El código de la respuesta rechazada; el `message` traducido no se prueba acá. */
+    /** The rejected response's code; the translated `message` isn't tested here. */
     private function error(Response $response): string
     {
         return (string) json_decode((string) $response->getContent(), true)['code'];

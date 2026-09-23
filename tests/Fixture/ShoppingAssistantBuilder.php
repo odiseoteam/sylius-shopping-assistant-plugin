@@ -36,7 +36,7 @@ use Odiseo\SyliusShoppingAssistantPlugin\Capability\PresentationCapability;
 use Odiseo\SyliusShoppingAssistantPlugin\Prompt\ShopContextProvider;
 use Odiseo\SyliusShoppingAssistantPlugin\ShoppingAssistantConfig;
 
-/** Arma el agente de la tienda sobre los dobles en memoria, como lo arma el contenedor. */
+/** Builds the shop agent over the in-memory doubles, as the container does. */
 final class ShoppingAssistantBuilder
 {
     public InMemoryStorefront $store;
@@ -108,7 +108,7 @@ final class ShoppingAssistantBuilder
         );
     }
 
-    /** Una config de tienda en español, con lexicón y patrones de id, para probar el grounding. */
+    /** A Spanish store config with lexicon and id patterns, to test grounding. */
     public static function storeConfig(): ShoppingAssistantConfig
     {
         return new ShoppingAssistantConfig(

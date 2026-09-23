@@ -7,10 +7,9 @@ namespace Odiseo\SyliusShoppingAssistantPlugin\Policy;
 use Odiseo\SyliusShoppingAssistantPlugin\Port\PolicyReader;
 
 /**
- * Lector por defecto: un archivo Markdown por política en un directorio, con frontmatter
- * `id`, `title` y `url` (los tres opcionales: sin ellos valen el nombre del archivo, el
- * primer título y nada). Un directorio inexistente o vacío es un corpus vacío, no un error:
- * el modelo dice que la tienda no publicó esa política.
+ * Default reader: one Markdown file per policy, with optional `id`, `title` and `url` front
+ * matter (falling back to the file name, the first heading and none). A missing or empty
+ * directory is an empty corpus, not an error: the model says the store has no such policy.
  */
 final class MarkdownPolicyReader implements PolicyReader
 {
@@ -69,7 +68,7 @@ final class MarkdownPolicyReader implements PolicyReader
         return 1 === preg_match('/^#{1,6}\s+(.+)$/mu', $body, $m) ? trim($m[1]) : null;
     }
 
-    /** Markdown a texto llano: fuera marcas de título, énfasis, links e imágenes. */
+    /** Markdown to plain text: drops headings, emphasis, links and images. */
     private function plain(string $body): string
     {
         $text = preg_replace([

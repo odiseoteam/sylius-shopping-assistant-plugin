@@ -8,19 +8,19 @@ use Odiseo\AiConversationalAgentBundle\Host\PrincipalResolver;
 use Sylius\Component\Core\Model\CustomerInterface;
 
 /**
- * Quién es el que habla, resuelto por el host a partir de la sesión de la tienda. Es lo único
- * que entra como principal al store de sesiones del agente; ninguna tool lo recibe.
+ * Who is talking, resolved by the host from the shop session. It is the principal in the
+ * agent's session store; no tool receives it.
  */
 interface ShopperContext extends PrincipalResolver
 {
-    /** `customer-{id}` para un cliente logueado, `guest-{token}` para un invitado. */
+    /** `customer-{id}` for a signed-in customer, `guest-{token}` for a guest. */
     public function principalId(): string;
 
     public function isGuest(): bool;
 
-    /** El cliente logueado, o null si es un invitado o no hay request. */
+    /** The signed-in customer, or null for a guest or without a request. */
     public function customer(): ?CustomerInterface;
 
-    /** @return array<string, mixed> perfil chico para el bloque de contexto (nombre, etc.) */
+    /** @return array<string, mixed> small profile for the context block (name, etc.) */
     public function profile(): array;
 }

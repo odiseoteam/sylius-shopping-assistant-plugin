@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 use Sylius\Component\Core\Model\Order;
 use Sylius\Component\Core\OrderCheckoutStates;
 
-/** El embudo sale del pedido atado, no de una columna que alguien tenga que mantener. */
+/** The funnel stage comes from the linked order, not a column someone has to maintain. */
 final class ConversationStageTest extends TestCase
 {
     public function testSinPedidoEstaNavegando(): void
@@ -28,7 +28,7 @@ final class ConversationStageTest extends TestCase
         self::assertSame(ConversationStage::Ordered, ConversationStage::of($this->conversationWith(OrderCheckoutStates::STATE_COMPLETED)));
     }
 
-    /** Un pedido cancelado deja de contar sin que nadie actualice nada: la etapa se relee. */
+    /** A cancelled order stops counting with nothing to update: the stage is re-read. */
     public function testUnPedidoQueVuelveAtrasDejaDeContarComoVenta(): void
     {
         $conversation = $this->conversationWith(OrderCheckoutStates::STATE_COMPLETED);

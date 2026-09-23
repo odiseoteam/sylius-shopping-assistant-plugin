@@ -19,9 +19,9 @@ use Sylius\Component\Customer\Context\CustomerContextInterface;
 use Sylius\Component\Product\Model\ProductOptionValueInterface;
 
 /**
- * Los pedidos del cliente logueado, y nada más: un invitado no tiene historial y la tool le
- * dice al modelo que pida iniciar sesión. El estado que ve el modelo es el del pedido más el
- * de pago y envío, con el link de seguimiento que resuelva la tienda.
+ * The signed-in customer's orders only: guests have no history and the tool asks the model to
+ * have them sign in. The model sees order, payment and shipping states, with the shop's
+ * tracking link.
  */
 final class SyliusOrderReader implements OrderReader
 {

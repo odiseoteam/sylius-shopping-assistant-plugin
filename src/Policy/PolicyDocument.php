@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusShoppingAssistantPlugin\Policy;
 
-/** Una política ya aplanada a texto, lista para que el ranker la puntúe. */
+/** A policy flattened to text, ready for the ranker. */
 final readonly class PolicyDocument
 {
     public function __construct(

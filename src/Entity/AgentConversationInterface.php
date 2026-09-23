@@ -10,7 +10,7 @@ use Sylius\Component\Core\Model\OrderInterface;
 use Sylius\Component\Customer\Model\CustomerInterface;
 use Sylius\Resource\Model\ResourceInterface;
 
-/** La sesión del agente del core, más el cliente y el pedido de la tienda cuando los hubo. */
+/** The core's agent session, plus the shop's customer and order when there are any. */
 interface AgentConversationInterface extends ConversationInterface, ResourceInterface
 {
     public function getCustomer(): ?CustomerInterface;
@@ -21,6 +21,6 @@ interface AgentConversationInterface extends ConversationInterface, ResourceInte
 
     public function setOrder(?OrderInterface $order): void;
 
-    /** Derivada del pedido, no guardada. */
+    /** Derived from the order, not stored. */
     public function getStage(): ConversationStage;
 }

@@ -12,8 +12,8 @@ use Odiseo\SyliusShoppingAssistantPlugin\Model\FulfillmentOption;
 use Odiseo\SyliusShoppingAssistantPlugin\Port\FulfillmentReader;
 
 /**
- * Retiro y envío. En esta tienda el costo no depende del producto sino del código postal, así
- * que la tool lo toma como argumento opcional y, sin él, devuelve el envío sin cotizar.
+ * Pickup and shipping. Cost depends on the postal code, an optional argument; without it,
+ * shipping comes back unquoted.
  */
 final class FulfillmentCapability implements Capability
 {

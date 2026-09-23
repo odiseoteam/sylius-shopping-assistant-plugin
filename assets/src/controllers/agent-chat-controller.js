@@ -5,24 +5,22 @@ import { renderMarkdown } from '../agent/markdown.js';
 import { clearTranscript, loadTranscript, rememberPanelOpen, saveTranscript, wasPanelOpen } from '../agent/transcript-store.js';
 
 /**
- * Widget del asistente de compras: un turno por envío, en Server-Sent Events.
+ * Shopping assistant widget. Each message runs one turn over Server-Sent Events.
  *
- * Cada turno es un bloque con segmentos (texto, card, error) y una línea de actividad al pie:
- * líneas shimmer hasta el primer evento, el label de la tool mientras corre, nada cuando llega
- * texto. Una tool presentable monta una card esqueleto que el `ui` siguiente del mismo
- * componente reemplaza; `ui_partial` se maneja desde el principio aunque el core aún no lo emita.
+ * A turn is a block of segments (text, card, error) with an activity line below it: shimmer
+ * until the first event, then the running tool's label, then nothing once text arrives. A
+ * presentation tool mounts a skeleton card that the next `ui` event of that component replaces.
  *
- * La sesión del agente queda en localStorage junto con el principal (cliente o invitado) que
- * la abrió. Si el invitado se loguea, el servidor le pasa la sesión al cliente y el widget la
- * sigue; si otro cliente entra en el mismo navegador, se abre una nueva. Lo que
- * se renderizó (mensajes, cards, chips) se guarda al cerrar cada turno y se repone al cargar
- * la página siguiente; la tienda no es SPA.
+ * The session id is stored in localStorage with the principal (customer or guest) that opened
+ * it. When a guest signs in, the server hands the session to the customer and the widget keeps
+ * it; another customer in the same browser gets a new one. The rendered thread is saved after
+ * each turn and restored on the next page load, since the shop is not a SPA.
  */
 export default class extends Controller {
   static targets = ['panel', 'launcher', 'thread', 'welcome', 'chips', 'form', 'input', 'submit', 'status', 'indicator'];
   static values = {
     principal: String, sessionUrl: String, chatUrl: String, cartAddUrl: String, showcase: Object,
-    // Copy resuelto por el traductor de Symfony, y el locale/moneda del canal para los precios.
+    // Strings translated by Symfony, plus the channel's locale and currency for prices.
     i18n: Object, locale: { type: String, default: 'en' }, currency: { type: String, default: 'USD' },
   };
 
@@ -48,9 +46,8 @@ export default class extends Controller {
     this.restore();
   }
 
-  // Página de muestra (dev): cada card con su payload ya enriquecido, sin sesión ni turno.
-  // Es de solo lectura: lo que tocaría al servidor (chips, opciones, "Agregar") se muestra
-  // en un cuadro al pie en lugar de mandarse.
+  // Showcase page (dev): every card with a ready payload, no session or turn. Read-only:
+  // actions that would hit the server (chips, options, "Add") are shown in a box instead.
   mountShowcase() {
     this.readonly = true;
     document.body.classList.add('agent-showcase');
@@ -103,8 +100,8 @@ export default class extends Controller {
     }
   }
 
-  // Autosize del textarea. Con el panel oculto no hay layout y scrollHeight vale 0: ahí se
-  // deja la altura natural y se vuelve a medir al abrir.
+  // Autosize the textarea. While the panel is hidden scrollHeight is 0, so it is measured
+  // again on open.
   draft() {
     const input = this.inputTarget;
     this.submitTarget.disabled = this.busy || input.value.trim() === '';
@@ -165,14 +162,14 @@ export default class extends Controller {
     if (this.lastMessage) this.submit(this.lastMessage);
   }
 
-  // -- transporte ---------------------------------------------------------------
+  // -- transport ----------------------------------------------------------------
 
   async stream(message) {
     const sessionId = await this.session();
     let response = await this.post(sessionId, message);
 
     if (response.status === 401) {
-      // La sesión venció o cambió de principal: se abre otra y se reintenta una vez.
+      // Expired session or new principal: open another one and retry once.
       this.forgetSession();
       response = await this.post(await this.session(), message);
     }
@@ -271,18 +268,16 @@ export default class extends Controller {
     }
   }
 
-  // Lo que la tienda quiera hacer cuando cambió el carrito (refrescar el badge, abrir el
-  // offcanvas) lo escucha acá; el widget sólo avisa. `source` distingue el botón de la card
-  // ('button') de una escritura del agente por chat ('agent').
+  // The shop listens to this to react to cart changes (refresh the badge, open the offcanvas).
+  // `source` is 'button' for the card button and 'agent' for a change made in the chat.
   cartChanged(cart, source = 'agent') {
     document.dispatchEvent(new CustomEvent('agent:cart-updated', { detail: { cart, source } }));
   }
 
-  // -- botón "Agregar" -------------------------------------------------------------
+  // -- "Add" button --------------------------------------------------------------
 
-  // Agrega sin pasar por el modelo: el servidor corre la misma tool con los mismos gates y le
-  // deja una nota al asistente para el turno siguiente. Una familia con opciones no se agrega
-  // directo: se lo pide al asistente, que las resuelve por chat.
+  // Adds without the model: the server runs the same tool with the same gates and leaves a note
+  // for the next turn. A product with options is not added directly; the assistant asks for them.
   async addToCart(product, button) {
     if (this.readonly) {
       this.showPrefill(`add_to_cart · ${product.title} (${product.product_id}) ×1`);
@@ -330,7 +325,7 @@ export default class extends Controller {
     button.classList.toggle('is-error', phase === 'error');
     button.textContent = { busy: this.t('card.adding'), done: this.t('card.added'), error: this.t('card.add_failed') }[phase] ?? this.t('card.add');
 
-    // El motivo queda a la vista hasta el próximo intento, debajo de la fila del botón.
+    // The reason stays under the button until the next attempt.
     const card = button.closest('.agent-product, .agent-compare');
     if (phase === 'busy' || reason) card?.querySelector('.agent-product__error')?.remove();
     if (reason) {
@@ -340,7 +335,7 @@ export default class extends Controller {
     }
   }
 
-  // -- turno ---------------------------------------------------------------------
+  // -- turn ----------------------------------------------------------------------
 
   openTurn() {
     const node = this.element('div', undefined, 'agent-turn');
@@ -361,7 +356,7 @@ export default class extends Controller {
     if (!this.turn) return;
     this.turn.activity.remove();
     for (const skeleton of this.turn.pending.values()) skeleton.remove();
-    // Una card que quedó en parcial nunca recibió su ui: la llamada terminó rechazada.
+    // A card still partial never got its ui event: the call was rejected.
     for (const node of this.turn.streams.values()) {
       if (node.dataset.partial === undefined) continue;
       this.turn.record.segments = this.turn.record.segments.filter((segment) => segment !== node.record);
@@ -374,7 +369,7 @@ export default class extends Controller {
     requestAnimationFrame(() => this.scroll());
   }
 
-  // -- reponer el hilo de la página anterior -------------------------------------
+  // -- restore the previous page's thread ----------------------------------------
 
   restore() {
     const stored = this.ownSession();
@@ -424,9 +419,8 @@ export default class extends Controller {
     this.threadTarget.append(node);
   }
 
-  // Indicador de actividad: vive debajo de lo que se va escribiendo durante todo el turno.
-  // El nodo sale de la plantilla de la tienda (o es un punto por defecto); al lado, el
-  // mensaje de la tool en curso cuando lo hay.
+  // Activity indicator, below the streaming text for the whole turn. The node comes from the
+  // shop's template (a dot by default), next to the running tool's label.
   showThinking() {
     const { line, message } = this.activityLine();
     this.turn.message = message;
@@ -444,8 +438,8 @@ export default class extends Controller {
     return { line, message };
   }
 
-  // El mensaje queda hasta que lo reemplace otro o llegue contenido, y nunca menos de
-  // ACTIVITY_HOLD_MS: una tool rápida lo mostraría unos milisegundos y parpadearía.
+  // A label stays until replaced or content arrives, and at least ACTIVITY_HOLD_MS so fast
+  // tools don't flicker.
   static ACTIVITY_HOLD_MS = 600;
 
   setActivity(message) {
@@ -466,8 +460,7 @@ export default class extends Controller {
     else turn.message.textContent = '';
   }
 
-  // Los skeletons pendientes van siempre al final: el texto que llega mientras corre la
-  // tool queda arriba y la card cae debajo, donde el modelo la termina de presentar.
+  // Pending skeletons stay last: text that streams while the tool runs goes above the card.
   keepPendingLast() {
     for (const skeleton of this.turn.pending.values()) this.turn.segments.append(skeleton);
   }
@@ -489,7 +482,7 @@ export default class extends Controller {
   }
 
   skeleton(component, label) {
-    // Sin texto: el mensaje ya va al lado del indicador de actividad, justo debajo.
+    // No text: the label already shows next to the activity indicator.
     const node = this.element('section', undefined, `agent-card agent-card--skeleton agent-card--${component}`);
     node.setAttribute('role', 'status');
     node.setAttribute('aria-label', label);
@@ -522,8 +515,7 @@ export default class extends Controller {
     node.dataset.component = component;
     const existing = (streamId && this.turn.streams.get(streamId)) || this.turn.pending.get(component) || null;
 
-    // Un frame parcial que reemplaza a otro no vuelve a animar la card entera: sólo entran
-    // con reveal los productos que no estaban en el frame anterior.
+    // A partial frame replacing another only animates the products that are new.
     if (partial) node.dataset.partial = '';
     if (existing?.dataset.partial !== undefined) {
       node.classList.remove('agent-reveal');
@@ -531,7 +523,7 @@ export default class extends Controller {
       node.querySelectorAll('.agent-product').forEach((product, index) => { if (index >= shown) product.classList.add('agent-reveal'); });
     }
 
-    // Un parcial reemplazado conserva su registro; un skeleton no tiene ninguno.
+    // A replaced partial keeps its record; a skeleton has none.
     const record = existing?.record ?? { type: 'ui' };
     record.component = component;
     record.payload = payload;
@@ -552,8 +544,7 @@ export default class extends Controller {
     this.scroll();
   }
 
-  // Un frame parcial lleva al final un esqueleto: el producto, la columna, el paso o la
-  // sección que el modelo está escribiendo en ese momento.
+  // A partial frame ends with a skeleton for the item the model is still writing.
   card(component, payload, partial = false) {
     const node = this.element('section', undefined, `agent-card agent-card--${component} agent-reveal`);
 
@@ -580,8 +571,7 @@ export default class extends Controller {
 
     const picks = payload.picks ?? [];
     const list = payload.layout === 'list' ? this.element('div', undefined, 'agent-products agent-products--list') : this.carousel();
-    // Todas las tiles reservan el alto de la razón cuando alguna la trae, así el precio y el
-    // botón quedan a la misma altura en toda la fila.
+    // If any tile has a reason, all reserve its height so prices and buttons line up.
     const noted = picks.some((pick) => pick.reason);
     for (const pick of picks) {
       list.append(this.productCard(pick, { note: pick.reason ?? (noted ? '' : null), variant: payload.layout === 'list' ? 'row' : 'tile' }));
@@ -590,8 +580,8 @@ export default class extends Controller {
     node.append(list.closest('.agent-carousel') ?? list);
   }
 
-  // Fila con scroll horizontal, flechas y fades que aparecen sólo cuando hay más contenido
-  // de cada lado. Devuelve la lista; el wrapper es `list.closest('.agent-carousel')`.
+  // Horizontal scroller with arrows and fades shown only when there is more on that side.
+  // Returns the list; the wrapper is `list.closest('.agent-carousel')`.
   carousel(compact = false) {
     const wrapper = this.element('div', undefined, 'agent-carousel');
     const list = this.element('div', undefined, `agent-products agent-products--carousel${compact ? ' agent-products--compact' : ''}`);
@@ -627,8 +617,7 @@ export default class extends Controller {
     return block;
   }
 
-  // Una tile del carousel por defecto; `compact` es la mini tile del plan y `row` la fila
-  // con miniatura de una lista.
+  // Carousel tile by default; `compact` is the plan's mini tile and `row` a list row.
   productCard(product, { note = null, variant = 'tile' } = {}) {
     const card = this.element('article', undefined, `agent-product agent-product--${variant}`);
 
@@ -703,8 +692,8 @@ export default class extends Controller {
     return wrapper;
   }
 
-  // Cada card es una fila de la grilla (cabecera, ideal para, pros, contras, botón) con
-  // subgrid, así el mismo bloque queda a la misma altura en todas las columnas.
+  // Each block (header, best for, pros, cons, button) is a subgrid row, so it lines up
+  // across columns.
   renderComparison(node, payload, partial = false) {
     if (payload.title) node.append(this.element('h3', payload.title, 'agent-card__title'));
 
@@ -810,7 +799,7 @@ export default class extends Controller {
     node.append(list);
   }
 
-  // Cada paso con productos aporta el más barato; la barra reparte el total entre pasos.
+  // Each step adds its cheapest product; the bar splits the total by step.
   planBudget(steps) {
     const priced = steps.map((step) => ((step.products ?? []).length > 0 ? Math.min(...step.products.map((product) => product.price)) : 0));
     const total = priced.reduce((sum, price) => sum + price, 0);
@@ -857,8 +846,8 @@ export default class extends Controller {
     }
   }
 
-  // Estados de Sylius: el pedido siempre está hecho; pagado según payment_state y enviado
-  // según shipping_state. Un pedido cancelado no lleva riel.
+  // Sylius states: always placed; paid by payment_state, shipped by shipping_state. A
+  // cancelled order has no progress rail.
   static ORDER_STAGES = [
     { key: 'placed', reached: () => true },
     { key: 'paid', reached: (order) => ['paid', 'partially_paid', 'partially_refunded', 'refunded'].includes(order.payment_state) },
@@ -914,7 +903,7 @@ export default class extends Controller {
     if (payload.next_step) node.append(this.element('p', payload.next_step, 'agent-order__next'));
   }
 
-  // Sólo la fecha, leída por partes para que la zona horaria no la corra un día.
+  // Date only, parsed by parts so the time zone can't shift it a day.
   shortDate(value) {
     const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value ?? '');
     if (!match) return value ?? null;
@@ -952,7 +941,7 @@ export default class extends Controller {
       }
       const label = this.element('span', undefined, 'agent-lines__label');
       label.append(this.element('span', `${line.title} × ${line.quantity}`, 'agent-lines__title'));
-      // El nombre de una variante en Sylius ya trae sus opciones; no se repiten debajo.
+      // A Sylius variant name already includes its options; don't repeat them.
       const options = Object.values(line.option_values ?? {}).filter((value) => !(line.title ?? '').includes(value));
       const meta = [options.length > 0 ? options.join(' · ') : null, line.quantity > 1 ? this.t('card.checkout.each').replace('%price%', this.money(line.unit_price, cart.currency)) : null].filter(Boolean);
       if (meta.length > 0) label.append(this.element('span', meta.join(' · '), 'agent-lines__options'));
@@ -1013,7 +1002,7 @@ export default class extends Controller {
       this.turn.segments.append(this.turn.text);
       this.keepPendingLast();
     } else if (this.turn.afterTool && !/\s$/.test(this.turn.raw) && !/^\s/.test(text)) {
-      // Prosa a los dos lados de una tool comparte segmento; el límite lleva salto de párrafo.
+      // Text on both sides of a tool shares a segment, split by a paragraph break.
       this.turn.raw += '\n\n';
     }
     this.turn.afterTool = false;
@@ -1024,8 +1013,7 @@ export default class extends Controller {
     this.scroll();
   }
 
-  // Un error del servidor trae `{code, message}`: se traduce el código y, si la tienda no lo
-  // tiene, queda el texto neutro con el que vino.
+  // Server errors come as `{code, message}`: translate the code, or show `message`.
   errorText(data, fallback = this.t('error.js.unavailable')) {
     const key = data?.code ? `error.http.${data.code}` : null;
     if (key && this.t(key) !== key) return this.t(key);
@@ -1069,7 +1057,7 @@ export default class extends Controller {
     if (busy) this.setStatus(this.t('widget.status.typing'));
   }
 
-  // El scroll sigue a la respuesta mientras el lector esté abajo; si subió a leer, se queda.
+  // Follow the answer while the reader is at the bottom; stay put if they scrolled up.
   trackScroll() {
     const node = this.threadTarget;
     this.stick = node.scrollHeight - node.scrollTop - node.clientHeight < this.constructor.STICK_PX;
@@ -1089,8 +1077,7 @@ export default class extends Controller {
     return node;
   }
 
-  // El locale y la moneda salen del canal, no del código: formatear siempre en es-AR con cero
-  // decimales redondeaba los precios de cualquier tienda que no vendiera en pesos.
+  // Locale and currency come from the channel.
   money(amount, currency) {
     const code = currency || this.currencyValue;
     try {
@@ -1129,8 +1116,8 @@ export default class extends Controller {
     return this.sessionId;
   }
 
-  // La sesión guardada, si es de este principal. La de un invitado que ya se logueó se adopta:
-  // el servidor la reclamó al login y, si no, contesta 401 y se abre otra.
+  // The stored session, if it belongs to this principal. A guest session is adopted after
+  // sign-in: the server claimed it, or answers 401 and a new one opens.
   ownSession() {
     const stored = this.storedSession();
     if (!stored) return null;
@@ -1145,7 +1132,7 @@ export default class extends Controller {
     try {
       localStorage.setItem(this.constructor.STORAGE_KEY, JSON.stringify({ id, principal: this.principalValue }));
     } catch {
-      // Sin storage la sesión dura lo que dura la página.
+      // Without storage the session lasts as long as the page.
     }
   }
 
@@ -1164,7 +1151,7 @@ export default class extends Controller {
     try {
       localStorage.removeItem(this.constructor.STORAGE_KEY);
     } catch {
-      // idem
+      // Same as above.
     }
   }
 }

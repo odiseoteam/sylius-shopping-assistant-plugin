@@ -8,7 +8,7 @@ use Odiseo\SyliusShoppingAssistantPlugin\Port\PostalCodeHint;
 use Sylius\Component\Core\Model\OrderInterface;
 use Sylius\Component\Order\Context\CartContextInterface;
 
-/** Default: el código postal de la dirección de envío del carrito, si ya la cargó. */
+/** Default: the postal code of the cart's shipping address, if set. */
 final class CartPostalCodeHint implements PostalCodeHint
 {
     public function __construct(private readonly CartContextInterface $cartContext)

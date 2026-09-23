@@ -15,10 +15,10 @@ use Sylius\Component\Core\Model\Shipment;
 use Sylius\Component\Shipping\Model\ShippableInterface;
 
 /**
- * Un envío hipotético para cotizar el carrito a un código postal que el comprador dijo pero
- * no cargó: mismo canal, mismos ítems, y una dirección con sólo país y código postal. No se
- * persiste ni toca el carrito real, por eso las magnitudes (peso, volumen, unidades, total)
- * se derivan de los ítems del carrito en vez de mover sus unidades de envío.
+ * A hypothetical shipment to quote the cart to a postal code the shopper mentioned but hasn't
+ * entered: same channel and items, an address with only country and postal code. It is never
+ * saved and doesn't touch the real cart, so weight, volume, units and total are derived from
+ * the cart items.
  */
 final class QuoteShipment extends Shipment
 {

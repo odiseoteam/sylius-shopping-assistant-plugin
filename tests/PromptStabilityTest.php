@@ -9,8 +9,8 @@ use Odiseo\SyliusShoppingAssistantPlugin\Tests\Fixture\ShoppingAssistantBuilder;
 use PHPUnit\Framework\TestCase;
 
 /**
- * El prompt estático es la parte cacheada: tiene que ser byte a byte igual entre turnos y entre
- * procesos, y cada línea condicional aparece sólo cuando su capability está registrada.
+ * The static prompt is the cached part: it must be byte-identical across turns and processes,
+ * and each conditional line appears only when its capability is registered.
  */
 final class PromptStabilityTest extends TestCase
 {

@@ -8,10 +8,10 @@ use Odiseo\AiConversationalAgentBundle\Presentation\EnrichmentContext;
 use Odiseo\AiConversationalAgentBundle\Presentation\PayloadGuard;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\Product;
 
-/** Lo que un producto es en una card: resuelto por proveniencia y con valores canónicos de la sesión, nunca del modelo. */
+/** A product as a card shows it: resolved by provenance, with the session's values, never the model's. */
 final class ProductCard
 {
-    /** El producto detrás de un id, o null con una nota cuando la sesión nunca lo vio. */
+    /** The product for an id, or null with a note when the session never saw it. */
     public static function resolve(EnrichmentContext $context, mixed $rawId): ?Product
     {
         $record = PayloadGuard::seen($context, $rawId, Provenance::KIND_PRODUCT, Provenance::RESOLVE_HINT);

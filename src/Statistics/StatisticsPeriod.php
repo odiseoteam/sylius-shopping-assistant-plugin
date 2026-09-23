@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusShoppingAssistantPlugin\Statistics;
 
-/** Días enteros, `to` incluido. Sale de un atajo (`?period=`) o de un rango (`?from=&to=`). */
+/** Whole days, `to` included. Built from a preset (`?period=`) or a range (`?from=&to=`). */
 final class StatisticsPeriod
 {
     public const PRESETS = ['7d', '30d', 'this_month', 'last_month'];
@@ -29,7 +29,7 @@ final class StatisticsPeriod
         return self::preset(\in_array($preset, self::PRESETS, true) ? $preset : self::DEFAULT, $today->setTime(0, 0));
     }
 
-    /** Inicio del día siguiente a `to`: el rango se consulta semiabierto. */
+    /** Start of the day after `to`, for a half-open range. */
     public function end(): \DateTimeImmutable
     {
         return $this->to->modify('+1 day');

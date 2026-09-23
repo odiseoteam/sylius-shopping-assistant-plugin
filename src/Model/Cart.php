@@ -49,7 +49,7 @@ final readonly class Cart
         ];
     }
 
-    /** Una línea para el modelo después de una escritura; los títulos quedan dentro del fence. */
+    /** One line for the model after a write; titles stay inside the fence. */
     public function summary(): string
     {
         return \sprintf('%d item(s), total %s %s', $this->itemCount(), $this->currency, number_format($this->total, 2, '.', ''));

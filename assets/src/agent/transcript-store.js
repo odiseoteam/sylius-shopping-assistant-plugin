@@ -1,5 +1,5 @@
-// Lo que el widget ya renderizó, guardado del lado del navegador para reponerlo al cambiar
-// de página. Vive atado al id de sesión: otra sesión empieza en cero.
+// The rendered thread, kept in the browser to restore it on the next page. Tied to the
+// session id: a new session starts empty.
 
 const TRANSCRIPT_KEY = 'commerce_agent.transcript';
 const OPEN_KEY = 'commerce_agent.open';
@@ -18,7 +18,7 @@ export function saveTranscript(sessionId, items) {
   try {
     localStorage.setItem(TRANSCRIPT_KEY, JSON.stringify({ session: sessionId, items: items.slice(-MAX_ITEMS) }));
   } catch {
-    // Sin storage (o lleno) el hilo dura lo que dura la página.
+    // Without storage (or when full) the thread lasts as long as the page.
   }
 }
 
@@ -26,7 +26,7 @@ export function clearTranscript() {
   try {
     localStorage.removeItem(TRANSCRIPT_KEY);
   } catch {
-    // idem
+    // Same as above.
   }
 }
 
@@ -42,6 +42,6 @@ export function rememberPanelOpen(open) {
   try {
     localStorage.setItem(OPEN_KEY, open ? '1' : '0');
   } catch {
-    // idem
+    // Same as above.
   }
 }

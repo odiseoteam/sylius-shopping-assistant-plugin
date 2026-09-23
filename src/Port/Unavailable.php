@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Odiseo\SyliusShoppingAssistantPlugin\Port;
 
 /**
- * Un producto o variante que existe pero no se puede comprar ahora (sin stock, deshabilitado).
- * El mensaje nombra ids nada más: qué no está y, para una variante, qué hermanas sí tienen stock.
+ * A product or variant that exists but can't be bought now (out of stock, disabled). The message
+ * names ids only: what is missing and, for a variant, which siblings are in stock.
  */
 final class Unavailable extends \RuntimeException
 {

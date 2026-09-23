@@ -9,7 +9,7 @@ use Odiseo\SyliusShoppingAssistantPlugin\Model\Order;
 interface OrderReader
 {
     /**
-     * Los pedidos del cliente de la sesión, más nuevo primero.
+     * The session customer's orders, newest first.
      *
      * @return list<Order>
      *

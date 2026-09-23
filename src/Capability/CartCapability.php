@@ -25,12 +25,11 @@ use Odiseo\SyliusShoppingAssistantPlugin\Port\Unavailable;
 use Odiseo\SyliusShoppingAssistantPlugin\ShoppingAssistantConfig;
 
 /**
- * Las escrituras del agente, cada una detrás de sus gates: una escritura acepta sólo ids que
- * un tool devolvió esta sesión (o líneas que ya están en el carrito), frena el alta de una
- * familia con opciones sin elegir y señala sus variantes, y capa la cantidad de la línea.
+ * Cart writes, each behind its gates: only ids a tool returned this session (or lines already
+ * in the cart), no product with unchosen options, and a per-line quantity cap.
  *
- * `checkout` no coloca pedido ni cobra: arma la card con el carrito y el link al checkout de
- * la tienda, que es donde el cliente confirma.
+ * `checkout` neither places an order nor charges: it shows the cart and a link to the shop's
+ * checkout, where the customer confirms.
  */
 final class CartCapability implements Capability, DomainErrorMapper
 {
@@ -207,12 +206,12 @@ final class CartCapability implements Capability, DomainErrorMapper
 
         $cart = $this->cart->add($productId, $allowed);
 
-        // El único write que hace venta. El botón "Agregar" de una card entra por acá también.
+        // The only write that makes a sale. The card's "Add" button comes through here too.
         $this->attributor->attributeCart($context->session->sessionId);
 
         $capped = $allowed < $requested ? \sprintf(' (capped at the per-item limit of %d)', $max) : '';
 
-        // La confirmación nombra el id nada más: los títulos son texto del catálogo y van dentro del fence.
+        // Only the id is echoed: titles are catalog text and belong inside the fence.
         return $this->written(\sprintf('Added %s x%d%s. Cart now has %s.', $productId, $allowed, $capped, $cart->summary()), $cart);
     }
 
@@ -243,7 +242,7 @@ final class CartCapability implements Capability, DomainErrorMapper
         return $this->written(\sprintf('Removed. Cart now has %s.', $cart->summary()), $cart);
     }
 
-    /** Una familia con opciones sin elegir no se agrega: el carrito toma una de sus variantes. */
+    /** A product with unchosen options can't be added; the cart takes one of its variants. */
     private function checkOptions(ToolContext $context, string $productId): ?ToolOutcome
     {
         $product = Provenance::product($context->state, $productId);
@@ -261,7 +260,7 @@ final class CartCapability implements Capability, DomainErrorMapper
         ));
     }
 
-    /** Actualizar y quitar aceptan también una línea que ya está en el carrito, aunque sea anterior a la sesión. */
+    /** Update and remove also accept a line already in the cart, even from before the session. */
     private function checkProvenanceOrCart(ToolContext $context, string $productId): ?ToolOutcome
     {
         if (Provenance::hasSeenProduct($context->state, $productId) || null !== $this->cart->cart()->line($productId)) {
@@ -304,7 +303,7 @@ final class CartCapability implements Capability, DomainErrorMapper
             $context->note('The cart is empty, so the checkout card shows nothing to confirm; add the items first.');
         }
 
-        // La URL la pone el host: nunca es argumento de tool ni llega al modelo.
+        // The host sets the URL; it is never a tool argument and never reaches the model.
         return array_filter([
             'intent' => $payload['intent'],
             'cart' => $cart->toArray(),

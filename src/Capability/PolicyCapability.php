@@ -18,9 +18,8 @@ use Odiseo\SyliusShoppingAssistantPlugin\Port\PolicyReader;
 use Odiseo\SyliusShoppingAssistantPlugin\ShoppingAssistantConfig;
 
 /**
- * Los términos de la tienda y sus guías, leídos de las páginas del CMS. Una pregunta sobre
- * devoluciones, envíos o garantía arranca de una lectura forzada: sin eso el modelo contesta
- * con lo que cree que es habitual, que no es lo que dice esta tienda.
+ * Store policies and guides. A question about returns, shipping or warranty forces a read
+ * first; otherwise the model answers with what is usual, not what this store says.
  */
 final class PolicyCapability implements Capability
 {

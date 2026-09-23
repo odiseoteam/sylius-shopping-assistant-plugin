@@ -1,4 +1,4 @@
-# Textos del admin. Sylius traduce las etiquetas del admin desde el dominio por defecto.
+# Admin strings. Sylius reads admin labels from the default domain.
 odiseo_sylius_shopping_assistant:
     menu:
         admin:
@@ -39,13 +39,13 @@ odiseo_sylius_shopping_assistant:
         stage_ordered: 'Compró'
         guest: 'Invitado'
         open_cart: 'Carrito abierto'
-        no_cart: 'Sin carrito asociado.'
+        no_cart: 'Sin carrito.'
         transcript: 'Conversación'
         no_messages: 'Sin mensajes.'
         shopper: 'Cliente'
         assistant: 'Asistente'
         memory: 'Lo que recuerda el asistente'
-        no_memory: 'No recuerda nada.'
+        no_memory: 'Todavía nada.'
         tool:
             present_products: 'Mostró productos'
             present_comparison: 'Mostró una comparación'

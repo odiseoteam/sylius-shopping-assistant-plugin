@@ -1,12 +1,12 @@
 # Sylius Shopping Assistant
 
-A conversational shopping assistant for [Sylius](https://sylius.com) 2. It searches the catalog,
-compares products, builds the cart, quotes shipping, answers policy questions and follows up
-on orders — from a chat widget in the shop, grounded in the store's own data.
+A shopping assistant for [Sylius](https://sylius.com) 2. From a chat widget in the shop, it
+searches the catalog, compares products, fills the cart, quotes shipping, answers policy
+questions and tracks orders. Every answer comes from the store's own data.
 
-Built on [`odiseoteam/ai-conversational-agent-bundle`](https://github.com/odiseoteam/ai-conversational-agent-bundle), which
-provides the agent loop, tool execution, gates, sessions, streaming, memory and evals. This
-plugin adds what is specific to commerce over Sylius.
+Built on [`odiseoteam/ai-conversational-agent-bundle`](https://github.com/odiseoteam/ai-conversational-agent-bundle),
+which runs the agent: tools, gates, sessions, streaming, memory and evals. This plugin adds the
+Sylius commerce layer.
 
 ## What it does
 
@@ -15,17 +15,17 @@ plugin adds what is specific to commerce over Sylius.
 | Catalog | `search_products`, `get_product_details` | Doctrine |
 | Cart | `get_cart`, `add_to_cart`, `update_cart_item`, `remove_from_cart`, `checkout` | The Sylius cart of the current session |
 | Orders | `get_orders`, `get_order_status` | The signed-in customer's orders |
-| Policies | `search_policies` | Markdown pages |
+| Policies | `search_policies` | Markdown files |
 | Fulfillment | `get_fulfillment_options` | Sylius shipping methods, quoted like the checkout |
 
-The widget renders product carousels, comparisons, plans, guides and order cards; a card's
-"add" button goes through the same gates as the model. The assistant never invents a product:
-every id it acts on must have come back from a tool in the conversation.
+The widget shows product carousels, comparisons, plans, guides and order cards. The "Add"
+button on a card goes through the same checks as the model. The assistant never makes up a
+product: it can only act on ids a tool returned in the same conversation.
 
 ## Requirements
 
 - PHP 8.2+, Sylius 2.0
-- An Anthropic API key (`symfony/ai-anthropic-platform` is wired by the bundle)
+- An Anthropic API key (the bundle wires `symfony/ai-anthropic-platform`)
 - Node/Yarn with Webpack Encore for the widget assets
 
 ## Installation
@@ -46,8 +46,7 @@ composer require odiseoteam/sylius-shopping-assistant-plugin
     ```yaml
     odiseo_sylius_shopping_assistant:
         resource: "@OdiseoSyliusShoppingAssistantPlugin/config/routes.yaml"
-        # The routes live under /agent; to move them, import the bundle's and the plugin's
-        # files yourself with the prefix you want.
+        # Mounted under /agent. For another prefix, import the bundle's and the plugin's files yourself.
 
     odiseo_sylius_shopping_assistant_admin:
         resource: "@OdiseoSyliusShoppingAssistantPlugin/config/routes/admin.yaml"
@@ -58,12 +57,13 @@ composer require odiseoteam/sylius-shopping-assistant-plugin
             resource: "@OdiseoSyliusShoppingAssistantPlugin/config/routes_dev.yaml"
     ```
 
-3. Configure the plugin in `config/packages/odiseo_sylius_shopping_assistant.yaml`. One file: the
-   runtime sections (`identity`, `models`, `budgets`, `memory`, `latency`, `fence`, `sessions`, `conversations`,
-   `evals_dir`, and the core keys of `limits`) are forwarded to the underlying
-   `odiseo_ai_conversational_agent` bundle, so you never write its config yourself. Every option has a neutral
-   default; the grounding lexicon is what makes the assistant reach for the policy and order
-   tools when a customer asks in their own language:
+3. Configure the plugin in `config/packages/odiseo_sylius_shopping_assistant.yaml`. This is the only
+   config file: the runtime sections (`identity`, `models`, `budgets`, `memory`, `latency`,
+   `fence`, `sessions`, `conversations`, `evals_dir` and the core keys of `limits`) are passed
+   on to the `odiseo_ai_conversational_agent` bundle. Every option has a neutral default.
+
+    The grounding lexicon lists the words that should send the assistant to the policy and
+    order tools. Write it in your customers' language:
 
     ```yaml
     imports:
@@ -76,28 +76,29 @@ composer require odiseoteam/sylius-shopping-assistant-plugin
         models:
             turn: 'claude-sonnet-5'
         sessions:
-            timezone: 'America/Argentina/Buenos_Aires'
-        search_notes: 'Prices are in ARS. Product attributes go in filters.attributes under the name the product page uses.'
+            timezone: 'America/New_York'
+        search_notes: 'Prices are in USD. Put product attributes in filters.attributes, named as on the product page.'
         grounding:
-            policy_terms: [devolución, reembolso, garantía, envío gratis]
-            policy_cues: ['?', cómo, puedo, cuánto]
-            order_terms: [pedido, envío, seguimiento]
-            order_cues: ['?', dónde, cuándo, estado]
+            policy_terms: [return, refund, warranty, free shipping]
+            policy_cues: ['?', how, can, much]
+            order_terms: [order, shipping, tracking]
+            order_cues: ['?', where, when, status]
             product_id_patterns: ['\b\d{9,13}\b']
     ```
 
-    The import brings the admin, under its own "Shopping Assistant" section of the menu:
-    statistics for a period (conversations, carts, orders, assisted revenue, AI spend) and the
-    grid and detail of the conversations.
+    The import also adds a "Shopping Assistant" section to the admin menu, with:
+    - **Statistics** for a period: conversations, carts, orders, assisted revenue and AI spend.
+    - **Conversations**: a grid and a detail page with the transcript.
 
-    Run `bin/console config:dump-reference odiseo_sylius_shopping_assistant` for the plugin's tree and
-    `config:dump-reference odiseo_ai_conversational_agent` for the forwarded sections.
+    To see every option, run `bin/console config:dump-reference odiseo_sylius_shopping_assistant`
+    for the plugin and `config:dump-reference odiseo_ai_conversational_agent` for the
+    forwarded sections.
 
-4. The plugin registers four Doctrine entities as Sylius resources — conversation, message,
-   memory fact, spend entry — that implement the core's ORM stores; run
-   `bin/console doctrine:migrations:diff` and migrate. A store that wants its own subclass
-   (to add a field, relate to something else) overrides `odiseo_sylius_shopping_assistant.resources.<name>.classes.model`
-   with a class extending the plugin's entity; the core follows automatically.
+4. The plugin adds four Doctrine entities as Sylius resources: conversation, message, memory
+   fact and spend entry. Run `bin/console doctrine:migrations:diff` and migrate.
+
+    To add fields, extend the plugin's entity and set it in
+    `odiseo_sylius_shopping_assistant.resources.<name>.classes.model`. The core picks it up.
 
 5. Add the widget to the shop build. In `package.json`:
 
@@ -111,48 +112,48 @@ composer require odiseoteam/sylius-shopping-assistant-plugin
     "@odiseoteam/sylius-shopping-assistant-plugin": { "agent-chat": { "enabled": true, "fetch": "eager" } }
     ```
 
-    And in the shop stylesheet: `@import "~@odiseoteam/sylius-shopping-assistant-plugin/styles/agent-chat";`.
-    The widget is mounted on the `sylius_shop.base.offcanvas` hook. Its colours, radii and
-    motion come from `--sa-*` custom properties: redefine them on `:root` after the import to
-    match the shop's identity.
+    In the shop stylesheet: `@import "~@odiseoteam/sylius-shopping-assistant-plugin/styles/agent-chat";`.
 
-6. Set the environment: `ANTHROPIC_API_KEY`, and the shop's PHP sessions must be shared by every
-   container that serves `/agent/*` (the cart lives in the session).
+    The widget mounts on the `sylius_shop.base.offcanvas` hook. To match your shop, redefine
+    the `--sa-*` custom properties (colors, radii, motion) on `:root` after the import.
+
+6. Set `ANTHROPIC_API_KEY`. Every container that serves `/agent/*` must share the shop's PHP
+   sessions, because the cart lives there.
 
 ## Texts and translations
 
-Every customer-facing string lives in one domain, `OdiseoSyliusShoppingAssistant` (`translations/`,
-`en` and `es`): the widget, the cards, the tool labels and the error texts. Override any of them
-with a file of the same name in your app's `translations/`. Server errors travel as
-`{code, message}`; the widget shows `error.http.<code>` from that domain and falls back to the
-neutral message the response carried.
+All shopper-facing strings live in the `OdiseoSyliusShoppingAssistant` domain (`translations/`,
+`en` and `es`): widget, cards, tool labels and errors. To change one, add a file with the same
+name to your app's `translations/`.
+
+Errors arrive as `{code, message}`. The widget shows `error.http.<code>` from that domain, or
+`message` when the key is missing.
 
 ## Policies
 
-Drop Markdown files in `policies_dir` (default `config/shopping_assistant/policies`), with optional
-front matter:
+Put Markdown files in `policies_dir` (default `config/shopping_assistant/policies`). Front matter
+is optional:
 
 ```markdown
 ---
 id: returns
-title: Cambios y devoluciones
-url: /cambios-y-devoluciones
+title: Returns and exchanges
+url: /returns
 ---
-Tenés 30 días desde la entrega...
+You have 30 days from delivery to return an item...
 ```
 
 ## Showcase
 
-In `dev`, `GET /agent/showcase` renders every card over real products with no model call. Point
-`showcase.fixture` at a JSON listing product ids of your catalog (see `config/shopping_assistant/showcase.json`
-in the reference store).
+In `dev`, `GET /agent/showcase` renders every card with real products and no model call. Set
+`showcase.fixture` to a JSON file with product ids from your catalog.
 
 ## Console
 
-`bin/console agent:chat` talks to the assistant from the terminal, with a real cart.
-
-`bin/console agent:prune` drops the conversations past `conversations.retention_days` (180 by
-default) and the memory past `memory.retention_days`; `--dry-run` only counts. Run it daily.
+- `bin/console agent:chat` chats with the assistant from the terminal, with a real cart.
+- `bin/console agent:prune` deletes conversations inactive for more than
+  `conversations.retention_days` (180 by default) and memory not updated in
+  `memory.retention_days`. Run it daily; `--dry-run` only counts.
 
 ## Development
 
@@ -161,6 +162,6 @@ make install   # composer install
 make check     # php-cs-fixer, phpstan, phpunit
 ```
 
-The unit suite runs on in-memory doubles. An integration suite over a Sylius test application
-is planned.
+The unit tests run on in-memory doubles. An integration suite on a Sylius test application is
+planned.
 

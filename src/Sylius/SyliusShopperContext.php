@@ -10,9 +10,9 @@ use Sylius\Component\Customer\Context\CustomerContextInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
- * El principal sale del firewall `shop`: el cliente logueado, o un invitado identificado por un
- * token que vive en su sesión PHP (la misma que lleva su carrito). Un invitado que se loguea
- * cambia de principal; `GuestConversationClaimer` le pasa lo suyo al cliente.
+ * The principal comes from the `shop` firewall: the signed-in customer, or a guest identified by
+ * a token in their PHP session (the one holding their cart). On sign-in the principal changes;
+ * `GuestConversationClaimer` hands the guest's data to the customer.
  */
 final class SyliusShopperContext implements ShopperContext
 {

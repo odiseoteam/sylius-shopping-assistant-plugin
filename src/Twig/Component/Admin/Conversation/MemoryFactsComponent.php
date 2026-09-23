@@ -10,7 +10,7 @@ use Sylius\Resource\Doctrine\Persistence\RepositoryInterface;
 use Sylius\TwigHooks\Twig\Component\HookableComponentTrait;
 use Symfony\UX\TwigComponent\Attribute\ExposeInTemplate;
 
-/** Lo que el agente recuerda de quien habló: los hechos se guardan por principal, no por sesión. */
+/** What the agent remembers about the shopper. Facts are stored per principal, not per session. */
 class MemoryFactsComponent
 {
     use HookableComponentTrait;

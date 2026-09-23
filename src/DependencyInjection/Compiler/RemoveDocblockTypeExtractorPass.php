@@ -9,35 +9,28 @@ use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
 /**
- * Desactiva el extractor de tipos por docblock que este plugin enciende sin querer y que no puede
- * parsear una dependencia del propio Sylius.
+ * Disables the docblock type extractor this plugin turns on by accident, which can't parse a
+ * Sylius dependency.
  *
- * FrameworkBundle registra `property_info.phpstan_extractor` solo si están instalados
- * `phpstan/phpdoc-parser` Y `phpdocumentor/type-resolver`. Sylius ya trae el primero; el segundo
- * llega con `symfony/ai-platform`, que odiseoteam/ai-conversational-agent-bundle necesita para el adaptador de
- * Anthropic. O sea que instalar el plugin enciende por primera vez un extractor que en un Sylius
- * pelado nunca existió.
+ * FrameworkBundle registers `property_info.phpstan_extractor` only when both
+ * `phpstan/phpdoc-parser` and `phpdocumentor/type-resolver` are installed. Sylius ships the
+ * first; the second comes with `symfony/ai-platform`, which the bundle needs for Anthropic.
  *
- * Una vez encendido, el PropertyInfoLoader del validador lo corre sobre cada clase cuyos metadatos
- * carga, incluida Gedmo\Loggable\Entity\MappedSuperclass\AbstractLogEntry, cuyo docblock declara
- * `@template T of Loggable|object`. symfony/type-info rechaza esa unión — "Cannot create union with
- * both 'object' and class type" — y la falla aparece lejos de su causa: como las rutas de API
- * Platform que no cargan, lo que voltea `cache:clear` y todos los requests.
+ * Once on, the validator runs it on every class it loads, including Gedmo's AbstractLogEntry,
+ * whose `@template T of Loggable|object` symfony/type-info rejects ("Cannot create union with
+ * both 'object' and class type"). API Platform routes then fail to load, which breaks
+ * `cache:clear` and every request.
  *
- * Reemplazar el extractor devuelve el contenedor al estado que la tienda tenía antes de instalar
- * el plugin: ninguno de los dos extractores de docblock existía, así que nada que antes funcionara
- * pierde información de tipos. El agente no se ve afectado: sus esquemas de tools son JSON Schema
- * escrito a mano, no reflexión sobre docblocks.
+ * Replacing the extractor restores the container a plain Sylius has, so nothing loses type
+ * info. The agent is unaffected: its tool schemas are hand-written JSON Schema.
  *
- * Es un parche a dos bugs ajenos: el `@template` de gedmo está mal escrito, y discutiblemente
- * TypeContextFactory::collectTemplates() no debería reventar por un `@template` que no puede
- * parsear. Cuando cualquiera de los dos se arregle upstream, esto se puede borrar.
+ * Remove once gedmo fixes its `@template` or TypeContextFactory::collectTemplates() stops
+ * failing on it.
  */
 final class RemoveDocblockTypeExtractorPass implements CompilerPassInterface
 {
     /**
-     * Hacen falta las dos: API Platform no reusa el extractor de FrameworkBundle, registra el suyo
-     * y lo cablea a la cadena que alimenta sus metadata factories.
+     * Both are needed: API Platform registers its own extractor for its metadata factories.
      */
     private const EXTRACTORS = [
         'property_info.phpstan_extractor',
@@ -45,13 +38,11 @@ final class RemoveDocblockTypeExtractorPass implements CompilerPassInterface
     ];
 
     /**
-     * Se cambia la clase detrás del id en vez de destaguear o borrar el servicio.
+     * Swaps the class behind the id instead of untagging or removing the service.
      *
-     * Destaguear no sirve: para cuando corre un compiler pass, la cadena de extractores ya es una
-     * lista explícita de referencias, así que limpiar el tag cambia el listado de tags y nada más.
-     * Borrar el servicio rompe la compilación, porque la referencia explícita queda colgada. Y
-     * filtrar las referencias del IteratorArgument tampoco alcanza, porque varios bundles rearman
-     * esa lista después. Reemplazar la clase deja a todos con un servicio válido que no dice nada.
+     * Untagging does nothing: by now the extractor chain is an explicit list of references.
+     * Removing breaks compilation on the dangling reference, and several bundles rebuild the
+     * IteratorArgument later. A replaced class leaves a valid service that returns nothing.
      */
     public function process(ContainerBuilder $container): void
     {

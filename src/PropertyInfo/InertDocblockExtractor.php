@@ -10,11 +10,10 @@ use Symfony\Component\PropertyInfo\PropertyTypeExtractorInterface;
 use Symfony\Component\TypeInfo\Type;
 
 /**
- * Ocupa el lugar del PhpStanExtractor de Symfony respondiendo "no sé nada" a todo.
+ * Stands in for Symfony's PhpStanExtractor and answers "unknown" to everything.
  *
- * Implementa las mismas tres interfaces que el extractor que reemplaza, así cualquier consumidor
- * que ya tenga la referencia a `property_info.phpstan_extractor` sigue funcionando y simplemente
- * cae al siguiente extractor de la cadena, que es lo que pasaba antes de que estuviera registrado.
+ * It implements the same three interfaces, so anything holding `property_info.phpstan_extractor`
+ * keeps working and falls through to the next extractor, as before it was registered.
  *
  * @see \Odiseo\SyliusShoppingAssistantPlugin\DependencyInjection\Compiler\RemoveDocblockTypeExtractorPass
  */

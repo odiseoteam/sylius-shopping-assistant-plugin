@@ -10,9 +10,9 @@ use Odiseo\AiConversationalAgentBundle\Session\TurnState;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\Product;
 
 /**
- * Cómo entra un producto en la proveniencia de la sesión y cómo se lo recupera. Un id que la
- * sesión no vio no llega a una escritura ni a una card. La búsqueda es la del core (sin
- * distinguir mayúsculas); acá sólo está la forma del producto.
+ * How a product enters the session's provenance and how it is read back. An id the session
+ * never saw can't reach a write or a card. Lookup is the core's (case-insensitive); this class
+ * only knows the product's shape.
  */
 final class Provenance
 {

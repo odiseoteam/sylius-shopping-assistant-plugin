@@ -20,12 +20,10 @@ use Sylius\Component\Shipping\Calculator\DelegatingCalculatorInterface;
 use Sylius\Component\Shipping\Resolver\ShippingMethodsResolverInterface;
 
 /**
- * Cotiza como el checkout: los métodos que Sylius resuelve para el carrito (zona, canal,
- * reglas) y el calculator de cada uno, sobre un envío hipotético al código postal que dio el
- * comprador (o el que la tienda ya conoce). Así cualquier calculator instalado cotiza igual
- * que en la tienda sin que el agente lo conozca. El que no puede cotizar (un cotizador externo
- * sin código postal, una API caída) vuelve sin costo y con una nota, para que el modelo pida
- * el dato en vez de inventarlo.
+ * Quotes like the checkout: the methods Sylius resolves for the cart (zone, channel, rules) and
+ * each one's calculator, on a hypothetical shipment to the shopper's postal code (or the one the
+ * shop knows). Any installed calculator quotes as in the shop. One that can't quote (no postal
+ * code, an API down) returns no cost and a note, so the model asks instead of guessing.
  */
 final class SyliusFulfillmentReader implements FulfillmentReader
 {
@@ -57,7 +55,7 @@ final class SyliusFulfillmentReader implements FulfillmentReader
         $countryCode = $this->countryCode($cart);
         $shipment = new QuoteShipment($cart, $countryCode, $postalCode);
 
-        // Sin país no hay zona que matchear: quedan los métodos del canal.
+        // Without a country there is no zone to match: keep the channel's methods.
         /** @var list<ShippingMethodInterface> $methods */
         $methods = null !== $countryCode && $this->methodsResolver->supports($shipment)
             ? $this->methodsResolver->getSupportedMethods($shipment)
@@ -92,7 +90,7 @@ final class SyliusFulfillmentReader implements FulfillmentReader
         return $options;
     }
 
-    /** El país de la dirección del carrito o, si la tienda vende a uno solo, ese. */
+    /** The cart address's country or, if the shop sells to only one, that one. */
     private function countryCode(OrderInterface $cart): ?string
     {
         $fromCart = $cart->getShippingAddress()?->getCountryCode() ?? $cart->getBillingAddress()?->getCountryCode();

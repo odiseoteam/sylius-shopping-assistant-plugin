@@ -8,12 +8,10 @@ use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentConversationInterface;
 use Sylius\Component\Core\OrderCheckoutStates;
 
 /**
- * En qué punto del embudo quedó una conversación. No es una columna: se lee del pedido atado,
- * así que un pedido cancelado deja de contar como venta sin que nadie tenga que acordarse de
- * actualizar nada.
+ * Where a conversation stands in the funnel. Not a column: it is read from the linked order, so
+ * a cancelled order stops counting as a sale with nothing to update.
  *
- * "Vendió" es el pedido puesto (`checkout_state = completed`), no el pedido cobrado: el cobro
- * es otro número, no otra definición de lo mismo.
+ * "Ordered" means the order was placed (`checkout_state = completed`), not paid.
  */
 enum ConversationStage: string
 {
@@ -31,7 +29,7 @@ enum ConversationStage: string
         return OrderCheckoutStates::STATE_COMPLETED === $order->getCheckoutState() ? self::Ordered : self::Carted;
     }
 
-    /** La misma regla en DQL, para filtrar la grilla sobre el pedido ya unido. */
+    /** The same rule in DQL, to filter the grid on the joined order. */
     public function condition(string $orderAlias): string
     {
         $completed = OrderCheckoutStates::STATE_COMPLETED;

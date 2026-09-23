@@ -19,14 +19,13 @@ use Sylius\Component\Core\Model\ProductVariantInterface;
 use Sylius\Component\Product\Model\ProductAttributeValueInterface;
 
 /**
- * Lector por defecto: sólo Doctrine, sin motor de búsqueda, para que el plugin corra en un
- * Sylius vanilla. La base preselecciona (cada término tiene que aparecer en nombre,
- * descripciones, atributos o valores de opción de la traducción) y PHP ordena: nombre pesa 3,
- * marca 2, el resto 1, y un término que la base dejó pasar de más se descarta acá.
+ * Default reader: Doctrine only, no search engine, so the plugin runs on plain Sylius. The
+ * database preselects (every term must appear in the translation's name, descriptions,
+ * attributes or option values) and PHP ranks: name weighs 3, brand 2, the rest 1. Loose
+ * database matches are dropped here.
  *
- * Insensible a mayúsculas y acentos vía `TextFolder`; sin tolerancia a errores de tipeo. El tope de
- * candidatos (por id) acota el costo del ranking y del filtro de atributos, que corren en PHP: en
- * una consulta muy amplia (cientos de matches) el orden es sobre esa muestra.
+ * Case- and accent-insensitive via `TextFolder`, with no typo tolerance. The candidate cap bounds
+ * the PHP ranking and attribute filtering; for very broad queries the order is over that sample.
  */
 final class DoctrineCatalogReader implements CatalogReader
 {
@@ -96,7 +95,7 @@ final class DoctrineCatalogReader implements CatalogReader
     }
 
     /**
-     * Los ids que pasan el prefiltro, o null cuando el rubro pedido no existe.
+     * Ids that pass the prefilter, or null when the requested category doesn't exist.
      *
      * @param list<string> $terms
      */
@@ -178,7 +177,7 @@ final class DoctrineCatalogReader implements CatalogReader
     /**
      * @param list<int> $ids
      *
-     * @return array<int, int> id del producto → precio más bajo del canal, en centavos
+     * @return array<int, int> product id → lowest channel price, in cents
      */
     private function cheapestPrices(array $ids): array
     {
@@ -211,7 +210,7 @@ final class DoctrineCatalogReader implements CatalogReader
     /**
      * @param list<int> $ids
      *
-     * @return array<int, string> id del producto → sus valores de opción en uso, como texto
+     * @return array<int, string> product id → its option values in use, as text
      */
     private function optionValues(array $ids, string $locale): array
     {
@@ -236,7 +235,7 @@ final class DoctrineCatalogReader implements CatalogReader
     }
 
     /**
-     * Puntaje del producto para los términos, o null si alguno no aparece en ningún lado.
+     * The product's score for the terms, or null if any term is missing.
      *
      * @param list<string> $terms
      */

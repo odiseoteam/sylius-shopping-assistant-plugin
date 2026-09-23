@@ -9,7 +9,7 @@ use Odiseo\AiConversationalAgentBundle\Session\TurnState;
 use Odiseo\SyliusShoppingAssistantPlugin\Tests\Fixture\ShoppingAssistantBuilder;
 use PHPUnit\Framework\TestCase;
 
-/** Las reglas de grounding con el lexicón en español de esta tienda. */
+/** Grounding rules with a Spanish store lexicon. */
 final class GroundingTest extends TestCase
 {
     public function testAPolicyQuestionForcesSearchPolicies(): void

@@ -10,8 +10,8 @@ use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentConversationInterface;
 use Odiseo\SyliusShoppingAssistantPlugin\Port\ShopperContext;
 
 /**
- * Relaciona la conversación con el cliente de la tienda al crearla, cuando el comprador todavía
- * está a mano. El core sólo guarda el principal string, y nadie lo vuelve a desarmar.
+ * Links a new conversation to the shop customer while the shopper is at hand. The core only
+ * stores the principal string.
  */
 final class SyliusConversationInitializer implements ConversationInitializer
 {
@@ -25,13 +25,13 @@ final class SyliusConversationInitializer implements ConversationInitializer
             return;
         }
 
-        // Sin cliente no hay nada que relacionar, y así tampoco se toca la sesión fuera de un request.
+        // No customer, nothing to link; this also avoids touching the session outside a request.
         $customer = $this->shopper->customer();
         if (null === $customer) {
             return;
         }
 
-        // Una conversación que no es la del comprador actual (una consola, un job) se deja como vino.
+        // Leave conversations that aren't the current shopper's (console, jobs) as they are.
         if ($conversation->getPrincipalId() !== $this->shopper->principalId()) {
             return;
         }

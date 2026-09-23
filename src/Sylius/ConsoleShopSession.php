@@ -11,9 +11,8 @@ use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 
 /**
- * El carrito y el cliente de Sylius viven en la sesión PHP, así que la consola empuja un
- * request con una sesión en memoria: el invitado de la consola tiene su carrito mientras dura
- * la corrida.
+ * Sylius keeps the cart and customer in the PHP session, so the console pushes a request with an
+ * in-memory session. The console guest keeps its cart for the whole run.
  */
 final class ConsoleShopSession implements ConsoleEnvironment
 {

@@ -28,9 +28,8 @@ use Odiseo\SyliusShoppingAssistantPlugin\Port\SignInRequired;
 use Odiseo\SyliusShoppingAssistantPlugin\ShoppingAssistantConfig;
 
 /**
- * El historial del cliente. Los ítems de sus pedidos cuentan como proveniencia, así que un
- * "compralo de nuevo" no necesita búsqueda. Un invitado no tiene historial: la tool le dice
- * al modelo que pida iniciar sesión en vez de dar la lectura por caída.
+ * The customer's order history. Ordered items count as provenance, so "buy it again" needs no
+ * search. Guests have no history: the tool tells the model to ask them to sign in.
  */
 final class OrdersCapability implements Capability, DomainErrorMapper
 {

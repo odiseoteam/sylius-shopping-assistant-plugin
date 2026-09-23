@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Odiseo\SyliusShoppingAssistantPlugin\Model;
 
 /**
- * Un registro del catálogo en una de tres formas. Simple: se compra tal cual. Familia: trae
- * `options` (cada opción con sus valores) y se compra como una de sus variantes; su precio es
- * el "desde" de la variante en stock más barata. Variante: viene en `ProductDetails::$variants`
- * con id propio, `optionValues` y la familia en `variantOf`.
+ * A catalog record in one of three shapes. Simple: bought as is. Family: has `options` (each
+ * with its values) and is bought as one of its variants; its price is the "from" price of the
+ * cheapest in-stock variant. Variant: listed in `ProductDetails::$variants`, with its own id,
+ * `optionValues` and the family in `variantOf`.
  */
 final readonly class Product
 {
@@ -44,7 +44,7 @@ final readonly class Product
     }
 
     /**
-     * Lo que ve el modelo en un resultado de búsqueda.
+     * What the model sees in a search result.
      *
      * @return array<string, mixed>
      */
@@ -69,7 +69,7 @@ final readonly class Product
     }
 
     /**
-     * Lo que guarda la sesión para volver a renderizar la card sin otra lectura.
+     * What the session keeps to render the card again without another read.
      *
      * @return array<string, mixed>
      */

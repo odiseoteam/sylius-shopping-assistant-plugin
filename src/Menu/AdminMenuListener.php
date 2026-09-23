@@ -6,7 +6,7 @@ namespace Odiseo\SyliusShoppingAssistantPlugin\Menu;
 
 use Sylius\Bundle\UiBundle\Menu\Event\MenuBuilderEvent;
 
-/** Sección propia del agente, después de Ventas: agrupa lo que no es de la tienda sino del asistente. */
+/** The assistant's own menu section, after Sales. */
 final class AdminMenuListener
 {
     private const SECTION = 'shopping_assistant';

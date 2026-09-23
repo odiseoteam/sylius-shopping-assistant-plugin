@@ -1,5 +1,5 @@
-// Markdown del asistente a nodos DOM, sin HTML crudo: todo texto entra por textContent.
-// Se vuelve a renderizar entero en cada delta; a este tamaño es más barato que parsear parcial.
+// Renders the assistant's Markdown to DOM nodes, never raw HTML: all text goes through textContent.
+// It re-renders fully on each delta; at this size that is cheaper than parsing incrementally.
 
 const INLINE = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)\s]+\)|\*[^*\s][^*]*\*|_[^_\s][^_]*_)/g;
 const BULLET = /^\s*[-*•]\s+/;
@@ -17,7 +17,7 @@ function node(tag, text, className) {
   return element;
 }
 
-// Solo links a la tienda: rutas relativas o el mismo origen.
+// Only links to the shop: relative paths or the same origin.
 function isSafeLink(url) {
   if (url.startsWith('/') && !url.startsWith('//')) return true;
   try {

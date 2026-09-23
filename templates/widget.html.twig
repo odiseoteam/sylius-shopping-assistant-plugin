@@ -1,9 +1,8 @@
-{# Widget del asistente de compras: lanzador flotante y panel. El principal (cliente o
-   invitado) viaja como valor del controller para que un login abra una sesión nueva.
+{# Shopping assistant widget: floating launcher and panel. The principal (customer or guest)
+   is passed to the controller so the widget can tell who owns the stored session.
 
-   El copy del widget sale del dominio OdiseoSyliusShoppingAssistant. Lo que necesita el JS viaja
-   como diccionario plano en `i18n`, así el navegador no carga un runtime de traducción y la
-   tienda puede pisar cualquier texto con un catálogo propio, sin duplicar este template. #}
+   Strings come from the OdiseoSyliusShoppingAssistant domain. The ones the JS needs go in `i18n`
+   as a flat dictionary, so the browser needs no translation runtime. #}
 {% set principal = sylius.customer is not null ? 'customer-' ~ sylius.customer.id : 'guest' %}
 {% set showcase = showcase|default(null) %}
 {% set domain = 'OdiseoSyliusShoppingAssistant' %}
@@ -138,8 +137,8 @@
             </div>
         </div>
 
-        {# Chips de arranque: la tienda las escribe en su catálogo, el controller las reemplaza
-           por las del turno. El quinto es opcional: se omite si la tienda no lo tradujo. #}
+        {# Starter chips from the translations; each turn replaces them. A chip without a
+           translation is skipped, so `fifth` is optional. #}
         <div class="agent-widget__chips" data-agent-chat-target="chips" data-action="click->agent-chat#pick">
             {% for chip in ['first', 'second', 'third', 'fourth', 'fifth'] %}
                 {% set label = ('widget.chips.' ~ chip)|trans({}, domain) %}

@@ -10,11 +10,10 @@ use Sylius\Component\Core\Model\OrderInterface;
 use Sylius\Component\Customer\Model\CustomerInterface;
 
 /**
- * La sesión del agente como la ve la tienda. El cliente lo llena SyliusConversationInitializer
- * al persistir; un invitado lo deja en null y se identifica por el principal. El pedido lo ata
- * SyliusOrderAttributor cuando el agente toca el carrito, y no se rehace al completarse: en
- * Sylius el carrito y el pedido son la misma entidad.
- * Tabla y relaciones en config/doctrine/AgentConversation.orm.xml.
+ * The agent session as the shop sees it. SyliusConversationInitializer sets the customer on
+ * persist; guests keep it null and are identified by the principal. SyliusOrderAttributor links
+ * the order when the agent touches the cart; in Sylius the cart and the order are one entity.
+ * Mapping in config/doctrine/AgentConversation.orm.xml.
  */
 class AgentConversation extends Conversation implements AgentConversationInterface
 {

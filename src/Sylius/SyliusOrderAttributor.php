@@ -13,16 +13,15 @@ use Sylius\Component\Order\Context\CartContextInterface;
 use Sylius\Component\Order\Context\CartNotFoundException;
 
 /**
- * Ata la conversación al carrito de la sesión. Se llama en cada alta, no sólo en la primera:
- * si la persona vuelve con otra conversación sobre el mismo carrito, las dos quedan atadas y
- * el crédito se decide al leer (la última que lo tocó), no al escribir.
+ * Links the conversation to the session cart. Runs on every add, not just the first: if someone
+ * comes back in another conversation on the same cart, both are linked and credit is decided on
+ * read (the last one to touch it).
  *
- * Es un UPDATE directo y no un cambio a la entidad: así no sube la versión de la conversación,
- * que el guardado del turno compara al final. Si subiera, ese guardado fallaría y el turno se
- * perdería del historial. El pedido se escribe cuando Sylius confirma el carrito, pase lo que
- * pase con el turno.
+ * A plain UPDATE, so the conversation's version doesn't change; otherwise the turn's save,
+ * which checks it, would fail and the turn would be lost. The order is written when Sylius
+ * flushes the cart, whatever happens to the turn.
  *
- * Un fallo acá no puede tumbar el turno: la venta ya ocurrió, lo que se pierde es el reporte.
+ * A failure here must not break the turn: the sale happened, only the report is lost.
  */
 final class SyliusOrderAttributor implements OrderAttributor
 {
@@ -52,7 +51,7 @@ final class SyliusOrderAttributor implements OrderAttributor
                 ->getQuery()
                 ->execute();
         } catch (CartNotFoundException) {
-            // Sin carrito no hay nada que atribuir.
+            // No cart, nothing to attribute.
         } catch (\Throwable $failed) {
             $this->logger->error('the cart could not be attributed to the conversation', [
                 'session' => $sessionId,

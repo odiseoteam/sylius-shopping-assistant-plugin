@@ -1,4 +1,4 @@
-{# Cada pedido una vez, aunque lo hayan tocado dos conversaciones; una línea por moneda. #}
+{# Each order counts once, even if two conversations touched it. One line per currency. #}
 {% import '@OdiseoSyliusShoppingAssistantPlugin/admin/statistics/macro/card.html.twig' as stat %}
 {% import '@SyliusAdmin/shared/helper/money.html.twig' as money %}
 {% set sales = hookable_metadata.context.statistics.sales %}

@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
 use Sylius\Component\Core\Model\Customer;
 use Sylius\Component\Core\Model\CustomerInterface;
 
-/** A quién se le cuelga la conversación al crearla, sin leer el principal como string. */
+/** Which customer a new conversation is linked to, without parsing the principal string. */
 final class ConversationInitializerTest extends TestCase
 {
     public function testACustomerConversationGetsTheCustomer(): void
@@ -37,8 +37,8 @@ final class ConversationInitializerTest extends TestCase
     }
 
     /**
-     * El comprador del request no es el dueño de esta conversación: una consola o un job que
-     * persiste la sesión de otro no le cuelga el cliente logueado.
+     * The request's shopper doesn't own this conversation: a console or job saving someone
+     * else's session must not link the signed-in customer.
      */
     public function testAConversationOfAnotherPrincipalIsLeftAlone(): void
     {
@@ -50,7 +50,7 @@ final class ConversationInitializerTest extends TestCase
         self::assertNull($conversation->getCustomer());
     }
 
-    /** Una conversación que no es la entidad de la tienda no tiene dónde colgar el cliente. */
+    /** A conversation that isn't the shop's entity has nowhere to link the customer. */
     public function testAConversationThatIsNotTheStoresIsLeftAlone(): void
     {
         $conversation = new class extends Conversation {};

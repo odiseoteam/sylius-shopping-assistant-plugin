@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace Odiseo\SyliusShoppingAssistantPlugin;
 
 /**
- * Lo que cada tienda le fija al plugin: notas de búsqueda para el prompt, lexicones de
- * grounding en el idioma del comprador, patrones de id de producto y topes del carrito.
- * Los defaults son neutros (sin lexicón el grounding no dispara; los rubros salen del
- * catálogo, no de acá). Constante dentro del proceso: cambia bytes del prompt cacheado.
+ * Store settings: search notes for the prompt, grounding lexicons in the shopper's language,
+ * product id patterns and cart caps. Defaults are neutral (no lexicon, no grounding). Constant
+ * per process, since it changes the cached prompt.
  *
- * Asignar una lista reemplaza el default, no lo extiende.
+ * Setting a list replaces the default.
  */
 final readonly class ShoppingAssistantConfig
 {

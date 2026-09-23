@@ -28,7 +28,7 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
         $container->setParameter('odiseo_sylius_shopping_assistant.showcase_fixture', $config['showcase']['fixture']);
         $container->setParameter('odiseo_sylius_shopping_assistant.showcase_template', $config['showcase']['template']);
 
-        // El entorno va al loader para que respete los bloques `when@test` de services.yaml.
+        // Pass the environment so the loader honors `when@test` in services.yaml.
         /** @var string $env */
         $env = $container->getParameter('kernel.environment');
         $loader = new YamlFileLoader($container, new FileLocator(\dirname(__DIR__, 2).'/config'), $env);
@@ -46,7 +46,7 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
             '$maxSearchResults' => $config['limits']['max_search_results'],
         ]);
 
-        // La atribución, el reclamo, las estadísticas y la grilla leen las entidades por su clase configurada, no por la de este paquete.
+        // These services query the configured entity classes, not this package's.
         $container->getDefinition(SyliusOrderAttributor::class)
             ->setArgument('$conversationClass', $config['resources']['conversation']['classes']['model']);
         $container->getDefinition(GuestConversationClaimer::class)
@@ -64,15 +64,14 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
     }
 
     /**
-     * Defaults que el plugin le fija a otros bundles: al core, dónde están las skills y el prompt
-     * de extracción de memoria; a framework, los limitadores que usan los controllers; a monolog,
-     * el canal propio; a twig hooks, el widget. La config de la tienda se mezcla encima y gana.
+     * Defaults for other bundles: the core's skills and memory prompt, framework's rate limiters,
+     * a monolog channel and the widget hook. The store's config is merged on top and wins.
      */
     public function prepend(ContainerBuilder $container): void
     {
         $root = \dirname(__DIR__, 2);
 
-        // La propia config del plugin, procesada acá para reenviar al core lo que la tienda puso.
+        // Process the plugin's own config to forward the store's settings to the core.
         /** @var array<string, mixed> $config */
         $config = $this->processConfiguration(new Configuration(), $container->getExtensionConfig('odiseo_sylius_shopping_assistant'));
 
@@ -96,12 +95,12 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
         if (null !== $config['evals_dir']) {
             $core['evals_dir'] = $config['evals_dir'];
         }
-        // Las clases de los stores del core son los modelos de los resources, sobreescribibles por la tienda.
+        // The core's store classes are the resource models, which the store can override.
         $core['orm'] = ['classes' => array_map(static fn (array $resource): string => $resource['classes']['model'], $config['resources'])];
         $container->prependExtensionConfig('odiseo_ai_conversational_agent', $core);
 
-        // Los resources van por sylius_resource, como los de Sylius: carga antes que el grid, así
-        // la grilla ve el parámetro de la clase configurada.
+        // Resources go through sylius_resource, which loads before the grid, so the grid sees the
+        // configured class parameter.
         /** @var array<string, array{options?: mixed, classes: array<string, string>}> $resources */
         $resources = $config['resources'];
         $sylius = [];
@@ -114,12 +113,12 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
         }
         $container->prependExtensionConfig('sylius_resource', ['resources' => $sylius]);
 
-        // Los de sesión y chat los trae el core; éste es el de la acción del sitio.
+        // The core brings the session and chat limiters; this one is for the shop action.
         $container->prependExtensionConfig('framework', ['rate_limiter' => [
             'agent_cart_action' => ['policy' => 'sliding_window', 'interval' => '1 hour', 'limit' => 120],
         ]]);
 
-        // El widget se monta en el offcanvas del shop; la tienda puede apagarlo o cambiar el template.
+        // The widget mounts in the shop's offcanvas; the store can disable it or swap the template.
         $container->prependExtensionConfig('sylius_twig_hooks', ['hooks' => [
             'sylius_shop.base.offcanvas' => ['agent_chat' => [
                 'template' => '@OdiseoSyliusShoppingAssistantPlugin/widget.html.twig',

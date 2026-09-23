@@ -1,6 +1,6 @@
-// Widget del asistente de compras: lanzador flotante, panel y las cards que renderiza.
-// Todo el color, radio, sombra y motion sale de los tokens `--sa-*`: la tienda los redefine
-// en su propia hoja (después de esta) para que el widget siga su identidad.
+// Shopping assistant widget: launcher, panel and cards.
+// Colors, radii, shadows and motion come from the `--sa-*` tokens. Redefine them in a stylesheet
+// loaded after this one to match the shop.
 
 :root {
   --sa-font: inherit;
@@ -54,7 +54,7 @@ $agent-mobile: 767.98px;
   color: var(--sa-ink);
 }
 
-// -- lanzador ------------------------------------------------------------------
+// -- launcher ------------------------------------------------------------------
 
 .agent-widget__launcher {
   display: inline-flex;
@@ -194,7 +194,7 @@ $agent-mobile: 767.98px;
   &:focus-visible { outline: none; box-shadow: var(--sa-shadow-focus); }
 }
 
-// -- hilo --------------------------------------------------------------------------
+// -- thread ------------------------------------------------------------------------
 
 .agent-widget__thread {
   flex: 1;
@@ -284,8 +284,8 @@ $agent-mobile: 767.98px;
   td:not(:first-child) { white-space: nowrap; }
 }
 
-// Indicador de actividad: debajo de lo que se escribe, durante todo el turno. La tienda
-// reemplaza el nodo con la plantilla `activity_indicator.html.twig`; el mensaje de la tool va al lado.
+// Activity indicator, below the streaming text for the whole turn. Override
+// `activity_indicator.html.twig` to replace the node; the tool label sits next to it.
 .agent-activity {
   display: flex;
   align-items: center;
@@ -336,7 +336,7 @@ $agent-mobile: 767.98px;
   &:hover { background: var(--sa-danger-deep); color: #fff; border-color: var(--sa-danger-deep); }
 }
 
-// -- shimmer y entrada --------------------------------------------------------
+// -- shimmer and entrance -----------------------------------------------------
 
 @keyframes agent-shimmer {
   from { background-position: 200% 0; }
@@ -505,7 +505,7 @@ $agent-mobile: 767.98px;
   &--accent { border-color: transparent; background: var(--sa-accent-soft); color: var(--sa-ink); font-size: 12px; }
 }
 
-// -- productos -------------------------------------------------------------------
+// -- products --------------------------------------------------------------------
 
 $tile-width: 168px;
 $compact-width: 148px;
@@ -514,7 +514,7 @@ $compact-width: 148px;
   position: relative;
   margin: 0 -14px;
 
-  // Fades y flechas sólo del lado donde queda contenido.
+  // Fades and arrows only on the side with more content.
   &::before,
   &::after {
     content: '';
@@ -651,7 +651,7 @@ $compact-width: 148px;
   text-overflow: ellipsis;
 }
 
-// Dos líneas siempre, así el precio y el botón quedan alineados entre tiles vecinas.
+// Always two lines, so prices and buttons line up across tiles.
 .agent-product__name {
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -734,7 +734,7 @@ $compact-width: 148px;
   color: var(--sa-danger-deep);
 }
 
-// Mini tile: la del plan con varios productos y la de los relacionados del guide.
+// Mini tile: plan steps with several products and the guide's related products.
 .agent-product--compact {
   .agent-product__body { padding: 8px 10px 10px; gap: 3px; }
   .agent-product__category { display: none; }
@@ -743,7 +743,7 @@ $compact-width: 148px;
   .agent-product__add { padding: 6px 8px; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; }
 }
 
-// Fila con miniatura: layout `list` y el paso del plan con un solo producto.
+// Row with thumbnail: the `list` layout and plan steps with one product.
 .agent-product--row {
   flex-direction: row;
   align-items: stretch;
@@ -763,7 +763,7 @@ $compact-width: 148px;
   gap: 10px;
 }
 
-// Cinco filas en subgrid: cabecera, ideal para, pros, contras y botón.
+// Five subgrid rows: header, best for, pros, cons and button.
 .agent-compare {
   display: grid;
   grid-row: span 5;
@@ -954,7 +954,7 @@ $compact-width: 148px;
   border-top: 1px solid var(--sa-line);
 }
 
-// -- líneas (order status y checkout) ----------------------------------------------
+// -- lines (order status and checkout) ---------------------------------------------
 
 .agent-lines {
   display: flex;
@@ -1038,7 +1038,7 @@ $compact-width: 148px;
   gap: 4px;
   text-align: center;
 
-  // La línea hacia la etapa siguiente sale del centro del punto.
+  // The line to the next stage starts at the dot's center.
   &:not(:last-child)::after {
     content: '';
     position: absolute;
@@ -1105,7 +1105,7 @@ $compact-width: 148px;
 
 .agent-checkout__foot { margin: 8px 0 0 !important; font-size: 11px; text-align: center; color: var(--sa-ink-40); }
 
-// -- mobile: pantalla completa -------------------------------------------------
+// -- mobile: full screen ------------------------------------------------------
 
 @media (max-width: $agent-mobile) {
   .agent-widget { right: 12px; bottom: 12px; }
@@ -1123,7 +1123,7 @@ $compact-width: 148px;
   .agent-widget__thread { padding: 16px 14px 10px; }
   .agent-widget__chips { padding: 6px 14px 8px; }
   .agent-widget__composer { margin: 0 10px calc(10px + env(safe-area-inset-bottom)); }
-  .agent-widget__composer textarea { font-size: 16px; } // evita el zoom de iOS al enfocar
+  .agent-widget__composer textarea { font-size: 16px; } // prevents iOS zoom on focus
   .agent-user { max-width: 86%; }
 
   body.agent-chat-open { overflow: hidden; }
@@ -1144,7 +1144,7 @@ $compact-width: 148px;
 }
 
 // -- showcase (dev) --------------------------------------------------------------------
-// Página propia, sin layout: cada card bajo su nombre, como el showcase de la referencia.
+// Standalone page, no layout: each card under its name.
 
 .agent-showcase {
   margin: 0;

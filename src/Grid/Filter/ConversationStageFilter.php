@@ -11,7 +11,7 @@ use Sylius\Component\Grid\Attribute\AsFilter;
 use Sylius\Component\Grid\Data\DataSourceInterface;
 use Sylius\Component\Grid\Filtering\FilterInterface;
 
-/** La etapa no es una columna: filtra con la condición de ConversationStage sobre el pedido unido. */
+/** Stage is not a column: filters with ConversationStage's condition on the joined order. */
 #[AsFilter(
     formType: SelectFilterType::class,
     type: self::TYPE,

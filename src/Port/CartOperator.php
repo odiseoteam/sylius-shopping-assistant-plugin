@@ -7,18 +7,16 @@ namespace Odiseo\SyliusShoppingAssistantPlugin\Port;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\Cart;
 
 /**
- * Las únicas escrituras del agente. Cada una llega después de los gates (proveniencia,
- * opciones, topes) y devuelve el carrito entero; la tienda sigue aplicando sus propias reglas
- * (stock, límites) por su cuenta.
+ * The agent's only writes. Each runs after the gates (provenance, options, caps) and returns the
+ * whole cart; the shop still applies its own rules (stock, limits).
  */
 interface CartOperator
 {
     public function cart(): Cart;
 
     /**
-     * Deja el carrito de la sesión persistido antes de un turno en streaming: la sesión PHP se
-     * guarda al emitir la respuesta, así que un carrito creado durante el stream no quedaría
-     * asociado al invitado.
+     * Saves the session cart before a streamed turn. The PHP session is written when the response
+     * starts, so a cart created mid-stream would not stay linked to the guest.
      */
     public function ensureCart(): void;
 
@@ -29,6 +27,6 @@ interface CartOperator
 
     public function remove(string $productId): Cart;
 
-    /** Adónde confirma la compra el cliente; la URL la pone el host, nunca el modelo. */
+    /** Where the customer confirms the purchase. The host sets the URL, never the model. */
     public function checkoutUrl(): string;
 }

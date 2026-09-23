@@ -9,8 +9,8 @@ use Odiseo\SyliusShoppingAssistantPlugin\Model\FulfillmentOption;
 interface FulfillmentReader
 {
     /**
-     * Retiro y envío para el carrito de la sesión. El costo del envío depende del código
-     * postal: sin uno (del argumento, del carrito o de la sesión) se devuelve sin cotizar.
+     * Pickup and shipping for the session cart. Shipping cost depends on the postal code; without
+     * one (from the argument, the cart or the session) it comes back unquoted.
      *
      * @return list<FulfillmentOption>
      */

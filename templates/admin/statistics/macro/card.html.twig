@@ -1,4 +1,4 @@
-{# Tarjeta como las del dashboard de Sylius, con un link opcional a la grilla filtrada. #}
+{# A card like the Sylius dashboard's, with an optional link to the filtered grid. #}
 {% macro card(icon, label, value, detail = null, url = null) %}
     <div class="col-sm-6 col-lg-4 mb-3">
         <div class="card card-sm h-100">
@@ -23,7 +23,7 @@
     </div>
 {% endmacro %}
 
-{# La grilla de conversaciones con el mismo rango y, si hace falta, una etapa. #}
+{# The conversations grid for the same range and, optionally, a stage. #}
 {% macro grid_url(period, stage = null) %}
     {%- set criteria = { date: { from: { date: period.from|date('Y-m-d') }, to: { date: period.to|date('Y-m-d') } } } -%}
     {%- if stage %}{% set criteria = criteria|merge({ stage: stage }) %}{% endif -%}

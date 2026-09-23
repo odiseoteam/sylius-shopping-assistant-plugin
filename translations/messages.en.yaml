@@ -1,4 +1,4 @@
-# Admin strings. Sylius translates admin labels from the default domain.
+# Admin strings. Sylius reads admin labels from the default domain.
 odiseo_sylius_shopping_assistant:
     menu:
         admin:
@@ -17,10 +17,10 @@ odiseo_sylius_shopping_assistant:
         to: 'To'
         apply: 'Apply'
         stat_conversations: 'Conversations'
-        stat_carted: 'With a cart'
-        stat_ordered: 'With an order'
+        stat_carted: 'Added to cart'
+        stat_ordered: 'Placed an order'
         stat_revenue: 'Assisted revenue'
-        stat_aov: 'Assisted average order value'
+        stat_aov: 'Average assisted order'
         stat_spend: 'AI spend'
         stat_of_conversations: '%rate% of conversations'
         stat_orders: '{0} No orders|{1} 1 order|]1,Inf[ %count% orders'
@@ -35,17 +35,17 @@ odiseo_sylius_shopping_assistant:
         session: 'Session'
         stage: 'Stage'
         stage_browsing: 'Browsing'
-        stage_carted: 'Cart'
+        stage_carted: 'In cart'
         stage_ordered: 'Ordered'
         guest: 'Guest'
-        open_cart: 'Open cart'
-        no_cart: 'No cart linked.'
+        open_cart: 'Active cart'
+        no_cart: 'No cart.'
         transcript: 'Transcript'
         no_messages: 'No messages.'
         shopper: 'Shopper'
         assistant: 'Assistant'
         memory: 'What the assistant remembers'
-        no_memory: 'Nothing remembered.'
+        no_memory: 'Nothing yet.'
         tool:
             present_products: 'Showed products'
             present_comparison: 'Showed a comparison'
@@ -54,5 +54,5 @@ odiseo_sylius_shopping_assistant:
             present_order_status: 'Showed an order'
             checkout: 'Showed checkout'
             add_to_cart: 'Added to cart'
-            update_cart_item: 'Changed cart'
+            update_cart_item: 'Changed the cart'
             remove_from_cart: 'Removed from cart'

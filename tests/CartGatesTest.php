@@ -15,7 +15,7 @@ use Odiseo\SyliusShoppingAssistantPlugin\ShoppingAssistantConfig;
 use Odiseo\SyliusShoppingAssistantPlugin\Tests\Fixture\ShoppingAssistantBuilder;
 use PHPUnit\Framework\TestCase;
 
-/** Los gates del carrito, en el orden en que frenan una escritura: proveniencia, opciones, topes. */
+/** Cart gates, in the order they stop a write: provenance, options, caps. */
 final class CartGatesTest extends TestCase
 {
     public function testAnIdTheSessionNeverSawIsHeldByProvenance(): void

@@ -25,15 +25,14 @@ final class OdiseoSyliusShoppingAssistantPlugin extends Bundle
     {
         parent::build($container);
 
-        // Las entidades del agente: mapped superclasses que el resource bundle vuelve entidades
-        // para la clase de modelo configurada (config/doctrine/*.orm.xml).
+        // The agent's mapped superclasses; the resource bundle turns the configured model classes
+        // into entities (config/doctrine/*.orm.xml).
         $container->addCompilerPass(DoctrineOrmMappingsPass::createXmlMappingDriver([
             $this->getPath().'/config/doctrine' => 'Odiseo\\SyliusShoppingAssistantPlugin\\Entity',
         ]));
 
         $container->addCompilerPass(new RegisterDefaultAdaptersPass());
-        // Prioridad baja para correr después de que los demás bundles armen la cadena de
-        // extractores de property_info.
+        // Low priority, so it runs after other bundles build the property_info extractor chain.
         $container->addCompilerPass(new RemoveDocblockTypeExtractorPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, -1000);
     }
 }

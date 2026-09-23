@@ -54,7 +54,7 @@ sylius_twig_hooks:
                 template: '@OdiseoSyliusShoppingAssistantPlugin/admin/conversation/show/content/sections/general/session.html.twig'
                 priority: 0
 
-        # Los de Sylius leen `resource.customer`, que la conversación también tiene.
+        # Sylius's templates read `resource.customer`, which the conversation also has.
         'odiseo_sylius_shopping_assistant.admin.conversation.show.content.sections.customer':
             full_name:
                 template: '@SyliusAdmin/order/show/content/sections/customer/full_name.html.twig'

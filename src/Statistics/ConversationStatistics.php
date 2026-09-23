@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusShoppingAssistantPlugin\Statistics;
 
-/** Los números de un período, sobre las conversaciones que empezaron en él. */
+/** A period's numbers, over the conversations that started in it. */
 final class ConversationStatistics
 {
-    /** @param array<string, array{revenue: int, orders: int}> $sales ingreso y pedidos distintos, por moneda */
+    /** @param array<string, array{revenue: int, orders: int}> $sales revenue and distinct orders, per currency */
     public function __construct(
         public readonly int $conversations,
         public readonly int $carted,

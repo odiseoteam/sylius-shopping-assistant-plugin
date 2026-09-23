@@ -6,7 +6,7 @@ namespace Odiseo\SyliusShoppingAssistantPlugin\Entity;
 
 use Odiseo\AiConversationalAgentBundle\Bridge\Doctrine\Model\MemoryFact;
 
-/** Un hecho de memoria por sujeto. Sin relación al cliente: el sujeto sobrevive a la conversación. */
+/** A memory fact per subject. No customer relation: the subject outlives the conversation. */
 class AgentMemoryFact extends MemoryFact implements AgentMemoryFactInterface
 {
 }

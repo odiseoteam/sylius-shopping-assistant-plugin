@@ -11,9 +11,9 @@ use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentMessageInterface;
 use Twig\Extension\RuntimeExtensionInterface;
 
 /**
- * Lo que la grilla muestra de cada conversación sin tenerlo en columnas: el primer mensaje de la
- * persona, cuántos escribió y el gasto. La primera fila que lo pide lo carga para todas las
- * conversaciones ya cargadas en la página, así son tres consultas y no tres por fila.
+ * Grid values that aren't columns: the shopper's first message, how many they wrote and the
+ * spend. The first row that asks loads them for every conversation on the page: three queries,
+ * not three per row.
  */
 final class ConversationActivityRuntime implements RuntimeExtensionInterface
 {

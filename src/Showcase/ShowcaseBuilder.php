@@ -18,11 +18,10 @@ use Odiseo\SyliusShoppingAssistantPlugin\Port\CartOperator;
 use Odiseo\SyliusShoppingAssistantPlugin\Port\CatalogReader;
 
 /**
- * Arma las cards de la página de muestra con el mismo camino que un turno real: los
- * productos del fixture se leen del catálogo y entran a la proveniencia, y cada componente
- * pasa por su validación y enriquecimiento. Lo que no sale de una tool (el checkout, que
- * lee el carrito de quien mira) viene ya armado en el fixture. El fixture es de cada tienda
- * (ids de su catálogo): sin uno configurado no hay muestra.
+ * Builds the showcase cards the way a real turn does: fixture products are read from the
+ * catalog into provenance, and each component is validated and enriched. What no tool returns
+ * (checkout, which reads the viewer's cart) comes ready in the fixture. Each store provides its
+ * own fixture; without one there is no showcase.
  */
 final class ShowcaseBuilder
 {
@@ -93,7 +92,7 @@ final class ShowcaseBuilder
     }
 
     /**
-     * Una línea del carrito del fixture no trae imagen; se toma la del producto del catálogo.
+     * Fixture cart lines have no image; take the catalog product's.
      *
      * @param array<string, mixed> $line
      *

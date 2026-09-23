@@ -6,6 +6,6 @@ namespace Odiseo\SyliusShoppingAssistantPlugin\Port;
 
 interface PostalCodeHint
 {
-    /** El código postal de entrega que la tienda ya conoce del comprador, si hay uno. */
+    /** The shopper's delivery postal code, if the shop already knows it. */
     public function postalCode(): ?string;
 }

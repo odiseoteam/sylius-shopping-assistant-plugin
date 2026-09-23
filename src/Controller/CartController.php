@@ -22,10 +22,9 @@ use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * El botón "Agregar" de una card: corre `add_to_cart` por el mismo executor que el modelo, así
- * proveniencia, opciones y topes valen igual, y le deja al modelo una nota para el turno
- * siguiente. El texto del resultado está escrito para el modelo; el botón recibe un motivo
- * corto en el idioma del cliente.
+ * The card's "Add" button. Runs `add_to_cart` through the model's executor, so provenance,
+ * options and caps apply the same, and leaves the model a note for the next turn. The result
+ * text is written for the model; the button gets a short reason in the customer's language.
  */
 final class CartController
 {
@@ -62,7 +61,7 @@ final class CartController
             return $this->refuse('missing_product', 400);
         }
 
-        // Igual que en el chat: el carrito se persiste antes de escribir, para que quede en la sesión.
+        // As in the chat, save the cart before writing so it stays in the session.
         $this->cart->ensureCart();
 
         $product = Provenance::product($record->state, $productId);
@@ -79,7 +78,7 @@ final class CartController
                 $note,
             );
         } catch (Unavailable $unavailable) {
-            // El detalle está escrito para el modelo; queda en el log, el botón recibe el resumen.
+            // The detail is written for the model: it goes to the log, the button gets the summary.
             $this->logger->notice('the direct add was refused by the cart', ['reason' => $unavailable->getMessage()]);
 
             return $this->refuse('out_of_stock', 400);
@@ -96,7 +95,7 @@ final class CartController
         return new JsonResponse(['ok' => true, 'cart' => $this->cartFrom($outcome)]);
     }
 
-    /** El mismo par que las rutas del bundle: código para el widget, texto como respaldo. */
+    /** Same pair as the bundle's routes: a code for the widget, text as fallback. */
     private function refuse(string $code, int $status): JsonResponse
     {
         return new JsonResponse(['code' => $code, 'message' => $this->trans('error.http.'.$code)], $status);

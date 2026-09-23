@@ -9,17 +9,16 @@ use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentConversationInterface;
 use Sylius\Bundle\ResourceBundle\Doctrine\ORM\EntityRepository;
 
 /**
- * Las lecturas de la grilla. El embudo sale del pedido atado (ConversationStage), no de una
- * columna; las estadísticas lo leen igual (ConversationStatisticsProvider).
+ * Grid queries. The funnel stage comes from the linked order (ConversationStage), not a column.
  */
 class AgentConversationRepository extends EntityRepository
 {
-    /** Alias del pedido en la grilla; el filtro de etapa aplica su condición sobre él. */
+    /** The order's alias in the grid; the stage filter applies its condition to it. */
     public const ORDER_ALIAS = 'conversationOrder';
 
     /**
-     * Base de la grilla: sólo entidades, porque el grid lee cada fila como objeto y arma las
-     * acciones con su id. Pedido y cliente van en el mismo SELECT para no consultar por fila.
+     * Grid base query. Entities only, since the grid reads each row as an object. Order and
+     * customer are joined to avoid a query per row.
      */
     public function createListQueryBuilder(): QueryBuilder
     {
@@ -31,8 +30,8 @@ class AgentConversationRepository extends EntityRepository
     }
 
     /**
-     * La conversación que se lleva el crédito de un pedido: la última que lo tocó. Varias pueden
-     * apuntar al mismo carrito cuando alguien vuelve otro día.
+     * The conversation credited with an order: the last one that touched it. Several can point to
+     * the same cart when someone comes back another day.
      */
     public function findCreditedFor(int $orderId): ?AgentConversationInterface
     {

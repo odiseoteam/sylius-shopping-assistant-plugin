@@ -12,10 +12,9 @@ use Odiseo\SyliusShoppingAssistantPlugin\Model\ConversationStage;
 use Sylius\Component\Core\Model\OrderInterface;
 
 /**
- * Cohorte por fecha de inicio: cuenta las conversaciones que empezaron en el período y lo que
- * salió de ellas, compren cuando compren. Así cada número se reproduce en la grilla con el
- * mismo rango. Las etapas son las de ConversationStage; el ingreso cuenta cada pedido una vez
- * aunque lo hayan tocado dos conversaciones.
+ * Cohort by start date: counts the conversations started in the period and what came of them,
+ * whenever the order happened. The grid shows the same numbers for the same range. Stages come
+ * from ConversationStage; revenue counts each order once, even if two conversations touched it.
  */
 final class ConversationStatisticsProvider
 {
@@ -82,7 +81,7 @@ final class ConversationStatisticsProvider
         );
     }
 
-    /** Subconsulta de las conversaciones del período, para usar dentro de un IN. */
+    /** Subquery of the period's conversations, for use inside IN. */
     private function started(string $select): QueryBuilder
     {
         return $this->em->createQueryBuilder()

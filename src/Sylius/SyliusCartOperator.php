@@ -26,9 +26,8 @@ use Sylius\Component\Resource\Factory\FactoryInterface;
 use Symfony\Component\Routing\RouterInterface;
 
 /**
- * El carrito del agente es el carrito del shop: `CartContext` lo resuelve desde la sesión PHP
- * (invitado) o desde el cliente logueado, y las escrituras pasan por los mismos modificadores
- * que el botón "agregar" de la tienda.
+ * The agent's cart is the shop's cart: `CartContext` resolves it from the PHP session (guest)
+ * or the signed-in customer, and writes use the same modifiers as the shop's "Add to cart".
  */
 final class SyliusCartOperator implements CartOperator
 {
@@ -150,8 +149,8 @@ final class SyliusCartOperator implements CartOperator
     }
 
     /**
-     * El id que escribe el modelo es el código de un producto simple o el de una variante;
-     * una familia no se compra como tal (el gate de opciones la frena antes de llegar acá).
+     * The model's id is a simple product's code or a variant's; a family can't be bought as
+     * such (the options gate stops it before this point).
      */
     private function purchasableVariant(string $productId): ProductVariantInterface
     {
@@ -159,8 +158,8 @@ final class SyliusCartOperator implements CartOperator
         if ($product instanceof ProductInterface) {
             $variants = $this->mapper->enabledVariants($product);
             if (!$product->isSimple()) {
-                // Muchos productos con opciones tienen una variante con el mismo código que el
-                // producto (importados de ML); ese id nombra a la variante, no a la familia.
+                // Imported catalogs often give a variant the product's code; that id names the
+                // variant, not the family.
                 foreach ($variants as $variant) {
                     if ($variant->getCode() === $productId) {
                         return $variant;
@@ -234,7 +233,7 @@ final class SyliusCartOperator implements CartOperator
         return null;
     }
 
-    /** El id de una línea es el del registro que la compró: el producto si es simple, si no la variante. */
+    /** A line's id is the record that bought it: the product if simple, otherwise the variant. */
     private function lineId(OrderItemInterface $item): string
     {
         $variant = $item->getVariant();

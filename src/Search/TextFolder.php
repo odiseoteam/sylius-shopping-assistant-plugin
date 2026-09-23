@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace Odiseo\SyliusShoppingAssistantPlugin\Search;
 
 /**
- * Normalización de texto para comparar lo que escribe el comprador con lo que hay en la base
- * sin depender de `unaccent` ni de la collation: en PHP se translitera con intl; para el
- * `LIKE` cada letra acentuable pasa a `_`, que funciona igual en Postgres y MySQL.
+ * Text folding to match what the shopper types against the database without `unaccent` or
+ * collations. PHP transliterates with intl; for `LIKE`, each letter that can carry an accent
+ * becomes `_`, which works the same in Postgres and MySQL.
  */
 final class TextFolder
 {
     private const WILDCARD_LETTERS = ['a', 'e', 'i', 'o', 'u', 'n', 'c'];
 
-    /** Palabras que no discriminan nada y matchean en cualquier descripción. */
+    /** Words that match any description and narrow nothing. */
     private const STOPWORDS = [
         'de', 'del', 'la', 'el', 'lo', 'los', 'las', 'un', 'una', 'unos', 'unas', 'al', 'en', 'con', 'por', 'para', 'que', 'y', 'o',
         'the', 'a', 'an', 'of', 'for', 'with', 'in', 'to', 'and', 'or',
@@ -21,10 +21,10 @@ final class TextFolder
 
     private ?\Transliterator $transliterator = null;
 
-    /** Minúsculas y sin acentos, sólo letras, dígitos y espacios. */
+    /** Lowercase, no accents, only letters, digits and spaces. */
     public function fold(string $text): string
     {
-        // Crear el transliterador cuesta milisegundos: uno solo por request.
+        // Creating the transliterator takes milliseconds: one per request.
         $this->transliterator ??= \Transliterator::create('Any-Latin; Latin-ASCII; Lower');
         $ascii = $this->transliterator?->transliterate($text);
 
@@ -32,8 +32,8 @@ final class TextFolder
     }
 
     /**
-     * Palabras plegadas y con el plural recortado: prefijo compartido entre "árbol", "árboles"
-     * y "arbolito", así la consulta y el texto se comparan igual.
+     * Folded words with plurals trimmed to a shared prefix ("árbol", "árboles", "arbolito"), so
+     * query and text compare the same way.
      *
      * @return list<string>
      */
@@ -56,7 +56,7 @@ final class TextFolder
         return array_values(array_unique($words));
     }
 
-    /** El patrón de `LIKE` que deja pasar cualquier acento de un texto ya plegado. */
+    /** A `LIKE` pattern for folded text that matches any accent. */
     public function likePattern(string $folded, bool $anywhere = true): string
     {
         $pattern = str_replace(self::WILDCARD_LETTERS, '_', $folded);

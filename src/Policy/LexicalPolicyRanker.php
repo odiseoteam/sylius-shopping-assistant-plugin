@@ -7,9 +7,8 @@ namespace Odiseo\SyliusShoppingAssistantPlugin\Policy;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\Policy;
 
 /**
- * Ranking léxico en memoria para un corpus chico de políticas, sea cual sea su origen: cada
- * documento se puntúa por las apariciones de los términos de la consulta (el título pesa
- * más) y se devuelve el tramo del texto alrededor del primer término encontrado.
+ * In-memory lexical ranking for a small set of policies, whatever their source. Each document
+ * scores by query term hits (the title weighs more) and returns the text around the first hit.
  */
 final class LexicalPolicyRanker
 {
