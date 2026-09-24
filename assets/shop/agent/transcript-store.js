@@ -3,6 +3,7 @@
 
 const TRANSCRIPT_KEY = 'shopping_assistant.transcript';
 const OPEN_KEY = 'shopping_assistant.open';
+const WIDE_KEY = 'shopping_assistant.wide';
 const MAX_ITEMS = 40;
 
 export function loadTranscript(sessionId) {
@@ -41,6 +42,22 @@ export function wasPanelOpen() {
 export function rememberPanelOpen(open) {
   try {
     localStorage.setItem(OPEN_KEY, open ? '1' : '0');
+  } catch {
+    // Same as above.
+  }
+}
+
+export function wasPanelWide() {
+  try {
+    return localStorage.getItem(WIDE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function rememberPanelWide(wide) {
+  try {
+    localStorage.setItem(WIDE_KEY, wide ? '1' : '0');
   } catch {
     // Same as above.
   }

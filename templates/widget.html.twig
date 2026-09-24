@@ -4,6 +4,7 @@
    Strings live under `odiseo_sylius_shopping_assistant.shop`. The ones the JS needs go in `i18n` as
    a flat dictionary, so the browser needs no translation runtime. #}
 {% set principal = sylius.customer is not null ? 'customer-' ~ sylius.customer.id : 'guest' %}
+{% set cart_count = odiseo_sylius_shopping_assistant_cart_count() %}
 {% set showcase = showcase|default(null) %}
 {% set prefix = 'odiseo_sylius_shopping_assistant.shop.' %}
 {% set i18n = {} %}
@@ -55,9 +56,9 @@
     'card.checkout.footnote',
     'widget.input.placeholder',
     'widget.input.placeholder_busy',
-    'widget.status.online',
-    'widget.status.typing',
     'widget.status.thinking',
+    'widget.expand',
+    'widget.collapse',
     'tool.search_products',
     'tool.get_product_details',
     'tool.search_policies',
@@ -102,7 +103,9 @@
      data-agent-chat-principal-value="{{ principal }}"
      data-agent-chat-session-url-value="{{ path('odiseo_ai_conversational_agent_session_start') }}"
      data-agent-chat-chat-url-value="{{ path('odiseo_ai_conversational_agent_chat') }}"
-     data-agent-chat-cart-add-url-value="{{ path('odiseo_sylius_shopping_assistant_cart_add') }}">
+     data-agent-chat-cart-add-url-value="{{ path('odiseo_sylius_shopping_assistant_cart_add') }}"
+     data-agent-chat-cart-url-value="{{ path('sylius_shop_cart_summary') }}"
+     data-agent-chat-cart-count-url-value="{{ path('odiseo_sylius_shopping_assistant_cart_count') }}">
 
     <button type="button" class="agent-widget__launcher" data-agent-chat-target="launcher"
             data-action="agent-chat#toggle" aria-expanded="false" aria-controls="agent-chat-panel">
@@ -114,21 +117,40 @@
         <span>{{ (prefix ~ 'widget.launcher')|trans }}</span>
     </button>
 
+    {# Only shown behind the wide panel; clicking it goes back to the rail. #}
+    <button type="button" class="agent-widget__veil" data-agent-chat-target="veil" tabindex="-1"
+            data-action="agent-chat#toggleWide" aria-hidden="true"></button>
+
     <section id="agent-chat-panel" class="agent-widget__panel" data-agent-chat-target="panel" hidden
              role="dialog" aria-label="{{ (prefix ~ 'widget.dialog_label')|trans }}">
+        {# Grab handle for the mobile sheet; decorative, the header buttons do the work. #}
+        <span class="agent-widget__grip" aria-hidden="true"></span>
+
         <header class="agent-widget__head">
-            <div class="agent-widget__identity">
-                <span class="agent-widget__avatar" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><path d="M12 3c4.97 0 9 3.36 9 7.5S16.97 18 12 18c-.72 0-1.42-.07-2.09-.2L5.5 20l.62-3.36C4.2 15.3 3 13.02 3 10.5 3 6.36 7.03 3 12 3Z"/></svg>
-                </span>
-                <div>
-                    <strong class="agent-widget__title">{{ (prefix ~ 'widget.title')|trans({'%channel%': sylius.channel.name}) }}</strong>
-                    <span class="agent-widget__status" data-agent-chat-target="status">{{ (prefix ~ 'widget.status.online')|trans }}</span>
-                </div>
-            </div>
-            <button type="button" class="agent-widget__close" data-action="agent-chat#toggle" aria-label="{{ (prefix ~ 'widget.close')|trans }}">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            {# Hidden on mobile, where the sheet already fills the screen. #}
+            <button type="button" class="agent-widget__icon agent-widget__expand" data-agent-chat-target="expand"
+                    data-action="agent-chat#toggleWide" aria-pressed="false"
+                    aria-label="{{ (prefix ~ 'widget.expand')|trans }}">
+                {# Material Symbols open_in_full / close_fullscreen (Apache 2.0). #}
+                <svg class="agent-widget__expand-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21v-8h2v4.6L17.6 5H13V3h8v8h-2V6.4L6.4 19H11v2H3Z"/></svg>
+                <svg class="agent-widget__expand-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 22 2 20.6 8.6 14H4v-2h8v8h-2v-4.6L3.4 22ZM12 12V4h2v4.6L20.6 2 22 3.4 15.4 10H20v2h-8Z"/></svg>
             </button>
+
+            <strong class="agent-widget__title">{{ (prefix ~ 'widget.title')|trans({'%channel%': sylius.channel.name}) }}</strong>
+
+            <div class="agent-widget__actions">
+                <button type="button" class="agent-widget__icon agent-widget__cart" data-action="agent-chat#openCart"
+                        aria-label="{{ (prefix ~ 'widget.cart')|trans }}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22c-.55 0-1.02-.2-1.41-.59A1.93 1.93 0 0 1 4 20V8c0-.55.2-1.02.59-1.41C4.98 6.2 5.45 6 6 6h2c0-1.1.39-2.04 1.18-2.83A3.85 3.85 0 0 1 12 2c1.1 0 2.04.39 2.83 1.17C15.6 3.96 16 4.9 16 6h2c.55 0 1.02.2 1.41.59.39.39.59.86.59 1.41v12c0 .55-.2 1.02-.59 1.41-.39.39-.86.59-1.41.59H6Zm0-3a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1h-1v3h-2V8h-4v3H8V8H7a1 1 0 0 0-1 1v10Zm4-13h4c0-.55-.2-1.02-.59-1.41A1.93 1.93 0 0 0 12 4c-.55 0-1.02.2-1.41.59C10.2 4.98 10 5.45 10 6Z"/></svg>
+                    <span class="agent-widget__badge" data-agent-chat-target="cartCount"
+                          {{ cart_count > 0 ? '' : 'hidden' }}>{{ cart_count }}</span>
+                </button>
+
+                <button type="button" class="agent-widget__icon" data-action="agent-chat#toggle"
+                        aria-label="{{ (prefix ~ 'widget.close')|trans }}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 19 5 17.6l5.6-5.6L5 6.4 6.4 5l5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19Z"/></svg>
+                </button>
+            </div>
         </header>
 
         <template data-agent-chat-target="indicator">{% include '@OdiseoSyliusShoppingAssistantPlugin/activity_indicator.html.twig' %}</template>

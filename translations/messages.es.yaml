@@ -65,6 +65,9 @@ odiseo_sylius_shopping_assistant:
             dialog_label: 'Asistente de compras'
             title: 'Asistente de %channel%'
             close: 'Cerrar'
+            expand: 'Ampliar'
+            collapse: 'Reducir'
+            cart: 'Ver el carrito'
             welcome:
                 title: '¿Qué estás buscando?'
                 body: 'Dime qué necesitas y para quién es, o pregúntame por un pedido.'
@@ -79,8 +82,6 @@ odiseo_sylius_shopping_assistant:
                 placeholder_busy: 'Pensando…'
             send: 'Enviar'
             status:
-                online: 'En línea'
-                typing: 'Escribiendo…'
                 thinking: 'Pensando'
 
         card:

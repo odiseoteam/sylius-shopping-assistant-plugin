@@ -67,6 +67,9 @@ odiseo_sylius_shopping_assistant:
             dialog_label: 'Shopping assistant'
             title: '%channel% assistant'
             close: 'Close'
+            expand: 'Expand'
+            collapse: 'Collapse'
+            cart: 'View cart'
             welcome:
                 title: 'What are you looking for?'
                 body: "Tell me what you need and who it's for, or ask about an order."
@@ -81,8 +84,6 @@ odiseo_sylius_shopping_assistant:
                 placeholder_busy: 'Thinking…'
             send: 'Send'
             status:
-                online: 'Online'
-                typing: 'Typing…'
                 thinking: 'Thinking'
 
         card:

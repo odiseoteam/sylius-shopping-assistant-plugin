@@ -39,6 +39,18 @@
   --sa-dur-fast: 120ms;
   --sa-dur-base: 200ms;
   --sa-dur-slow: 320ms;
+
+  // Panel moves get their own curve: it brakes later than `--sa-ease`, which reads as weight.
+  --sa-ease-panel: cubic-bezier(0.32, 0.72, 0, 1);
+  --sa-dur-panel: 560ms;
+  --sa-dur-expand: 640ms;
+
+  --sa-width-docked: 560px;
+  --sa-width-wide: min(1400px, 96vw);
+  // The conversation is this wide in BOTH states, so widening the panel never re-wraps it: the
+  // extra width goes to the margins and to the product grid. 524 is the docked width minus the
+  // 18px gutters, which is why docked looks unchanged.
+  --sa-column: 524px;
 }
 
 $agent-mobile: 767.98px;
@@ -88,123 +100,165 @@ $agent-mobile: 767.98px;
 
 // -- panel -------------------------------------------------------------------------
 
-@keyframes agent-panel-in {
-  from { opacity: 0; transform: translateY(12px) scale(0.98); }
-  to { opacity: 1; transform: none; }
-}
-
-.agent-widget__panel {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: min(520px, calc(100vw - 40px));
-  height: min(760px, calc(100vh - 40px));
-  display: flex;
-  flex-direction: column;
-  background: var(--sa-bone);
-  border: 1px solid var(--sa-line);
-  border-radius: var(--sa-radius-lg);
-  box-shadow: var(--sa-shadow-lg), 0 30px 60px -20px rgba(27, 27, 27, 0.25);
-  overflow: hidden;
-  transform-origin: bottom right;
-  animation: agent-panel-in var(--sa-dur-slow) var(--sa-ease) both;
-}
-
-.agent-widget__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 16px 14px 18px;
-  background: var(--sa-paper);
-  border-bottom: 1px solid var(--sa-line);
-}
-
-.agent-widget__identity {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-
-.agent-widget__avatar {
-  display: grid;
-  place-items: center;
-  flex: 0 0 38px;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: var(--sa-primary);
-  color: #fff;
-
-  svg { width: 20px; height: 20px; fill: currentColor; }
-}
-
-.agent-widget__title {
-  display: block;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.agent-widget__status {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 2px;
-  max-width: 100%;
-  font-size: 12px;
-  color: var(--sa-ink-60);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-
-  &::before {
-    content: '';
-    flex: 0 0 7px;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--sa-primary);
-  }
-
-  .is-busy & { color: var(--sa-primary-deep); }
-  .is-busy &::before { animation: agent-pulse 1.2s ease-in-out infinite; }
-}
-
+// Used by the activity dot while a turn runs.
 @keyframes agent-pulse {
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.4; transform: scale(0.7); }
 }
 
-.agent-widget__close {
+// Full-height rail against the right edge, not a floating card: no outer margin and square
+// corners where it meets the viewport.
+.agent-widget__panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(var(--sa-width-docked), 100vw);
+  display: flex;
+  flex-direction: column;
+  background: var(--sa-paper);
+  border-left: 1px solid var(--sa-line);
+  box-shadow: var(--sa-shadow-lg), 0 30px 60px -20px rgba(27, 27, 27, 0.25);
+  overflow: hidden;
+  transform: translateX(0);
+  transition:
+    transform var(--sa-dur-panel) var(--sa-ease-panel),
+    opacity var(--sa-dur-panel) var(--sa-ease-panel),
+    width var(--sa-dur-expand) var(--sa-ease-panel);
+
+  &[hidden] { display: none; }
+
+  // Drawer entry: the panel slides in from the edge it is docked to.
+  &.is-entering {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+
+  // The conversation gets more room too, but through the same gutter formula: it only starts
+  // growing once the panel is wider than the column, so it eases out instead of jumping.
+  &.is-wide {
+    width: var(--sa-width-wide);
+    --sa-column: 760px;
+  }
+}
+
+// Dims the shop behind the wide panel; clicking it returns to the rail.
+.agent-widget__veil {
+  position: fixed;
+  inset: 0;
+  background: rgba(27, 27, 27, 0.12);
+  opacity: 0;
+  pointer-events: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  transition: opacity var(--sa-dur-expand) var(--sa-ease-panel);
+
+  &.is-shown {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.agent-widget__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  background: var(--sa-paper);
+}
+
+// Centred between the two action clusters regardless of how wide they are.
+.agent-widget__title {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--sa-ink-60);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.agent-widget__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.agent-widget__icon {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
   border: 0;
   border-radius: 50%;
-  background: transparent;
-  color: var(--sa-ink-60);
+  background: var(--sa-paper);
+  color: var(--sa-ink);
+  box-shadow: 0 0 0 1px var(--sa-line), var(--sa-shadow-sm);
   cursor: pointer;
-  transition: background var(--sa-dur-fast), color var(--sa-dur-fast);
+  transition: background var(--sa-dur-fast), box-shadow var(--sa-dur-fast);
 
-  svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-  &:hover { background: var(--sa-bone); color: var(--sa-ink); }
+  // Line-weight glyphs read heavier than the bag at the same size, so they sit smaller.
+  svg { width: 18px; height: 18px; fill: currentColor; }
+  &:hover { background: var(--sa-bone); }
   &:focus-visible { outline: none; box-shadow: var(--sa-shadow-focus); }
 }
 
+.agent-widget__cart svg { width: 24px; height: 24px; }
+
+// One button, two glyphs: the panel's state decides which one shows.
+.agent-widget__expand-close { display: none; }
+
+.is-wide {
+  .agent-widget__expand-open { display: none; }
+  .agent-widget__expand-close { display: block; }
+}
+
+.agent-widget__badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: var(--sa-radius-pill);
+  background: var(--sa-primary);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+
+  &[hidden] { display: none; }
+}
+
+// Mobile sheet affordance; hidden on desktop, where the panel is a rail.
+.agent-widget__grip { display: none; }
+
 // -- thread ------------------------------------------------------------------------
+
+// Gutters absorb the extra width so the content box stays at `--sa-column`. In the docked panel
+// the formula resolves to the plain 18px gutter; while the panel widens it grows instead of the
+// text, which is what keeps the expand animation from re-laying out the conversation each frame.
+@mixin agent-column($gutter) {
+  padding-left: max(#{$gutter}, calc((100% - var(--sa-column)) / 2));
+  padding-right: max(#{$gutter}, calc((100% - var(--sa-column)) / 2));
+}
 
 .agent-widget__thread {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 20px 18px 12px;
+  padding: 24px 18px 16px;
+  @include agent-column(18px);
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 28px;
   scrollbar-width: thin;
   scrollbar-color: var(--sa-line) transparent;
 }
@@ -228,8 +282,8 @@ $agent-mobile: 767.98px;
 .agent-user {
   align-self: flex-end;
   max-width: 78%;
-  padding: 10px 14px;
-  border-radius: 18px 18px 6px 18px;
+  padding: 10px 16px;
+  border-radius: 20px;
   background: var(--sa-primary-deep);
   color: #fff;
   white-space: pre-wrap;
@@ -264,7 +318,7 @@ $agent-mobile: 767.98px;
   ul, ol { padding-left: 22px; }
   li { margin-bottom: 3px; }
   li::marker { color: var(--sa-primary-deep); }
-  code { padding: 1px 5px; border-radius: var(--sa-radius-xs); background: var(--sa-paper); color: inherit; font-size: 13px; }
+  code { padding: 1px 5px; border-radius: var(--sa-radius-xs); background: var(--sa-bone); color: inherit; font-size: 13px; }
   a { color: var(--sa-primary-deep); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
   a:hover { color: var(--sa-primary); }
   hr { margin: 10px 0; border: 0; border-top: 1px solid var(--sa-line); }
@@ -377,6 +431,7 @@ $agent-mobile: 767.98px;
   flex-wrap: wrap;
   gap: 8px;
   padding: 6px 18px 10px;
+  @include agent-column(18px);
 
   &:empty { display: none; }
 }
@@ -409,14 +464,17 @@ $agent-mobile: 767.98px;
   align-items: flex-end;
   gap: 8px;
   margin: 0 12px 12px;
-  padding: 6px 6px 6px 16px;
-  border: 1px solid var(--sa-line);
-  border-radius: 18px;
-  background: var(--sa-paper);
-  box-shadow: var(--sa-shadow-sm);
-  transition: border-color var(--sa-dur-fast), box-shadow var(--sa-dur-fast);
+  margin-left: max(12px, calc((100% - var(--sa-column)) / 2));
+  margin-right: max(12px, calc((100% - var(--sa-column)) / 2));
+  padding: 6px 6px 6px 18px;
+  // A filled pill on the white panel instead of an outlined box: the border only appears on
+  // focus, where it carries meaning.
+  border: 1px solid transparent;
+  border-radius: 24px;
+  background: var(--sa-bone);
+  transition: border-color var(--sa-dur-fast), box-shadow var(--sa-dur-fast), background var(--sa-dur-fast);
 
-  &:focus-within { border-color: var(--sa-primary); box-shadow: var(--sa-shadow-focus); }
+  &:focus-within { border-color: var(--sa-primary); background: var(--sa-paper); box-shadow: var(--sa-shadow-focus); }
 
   textarea {
     flex: 1;
@@ -434,6 +492,13 @@ $agent-mobile: 767.98px;
     &:focus { outline: none; }
     &::placeholder { color: var(--sa-ink-40) !important; }
     &:disabled { color: var(--sa-ink-60); }
+
+    // Roomier composer once the panel has the width to carry it.
+    .is-wide & {
+      max-height: 200px;
+      padding: 12px 0;
+      font-size: 17px;
+    }
   }
 }
 
@@ -449,6 +514,14 @@ $agent-mobile: 767.98px;
   color: #fff;
   cursor: pointer;
   transition: opacity var(--sa-dur-fast), transform var(--sa-dur-fast) var(--sa-ease), background var(--sa-dur-fast);
+
+  // Grows with the composer, or the taller textarea pushes its centre off the button's.
+  .is-wide & {
+    flex-basis: 46px;
+    width: 46px;
+    height: 46px;
+    border-radius: 16px;
+  }
 
   svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
   &:hover:not(:disabled) { background: var(--sa-primary-deep); transform: translateY(-1px); }
@@ -1110,15 +1183,34 @@ $compact-width: 148px;
 @media (max-width: $agent-mobile) {
   .agent-widget { right: 12px; bottom: 12px; }
 
+  // A bottom sheet, not a rail: rounded top corners, the shop showing above it, and it rises
+  // from the bottom edge instead of sliding in from the side.
   .agent-widget__panel {
-    position: fixed;
-    inset: 0;
+    top: 28px;
+    left: 0;
     width: auto;
-    height: auto;
-    border: 0;
-    border-radius: 0;
-    animation-name: agent-panel-in-mobile;
+    border-left: 0;
+    border-top-left-radius: var(--sa-radius-lg);
+    border-top-right-radius: var(--sa-radius-lg);
+
+    &.is-entering { transform: translateY(100%); }
+    &.is-wide { width: auto; }
   }
+
+  // No wide state on a screen the sheet already fills.
+  .agent-widget__expand,
+  .agent-widget__veil { display: none; }
+
+  .agent-widget__grip {
+    display: block;
+    width: 36px;
+    height: 4px;
+    margin: 8px auto 0;
+    border-radius: var(--sa-radius-pill);
+    background: var(--sa-line);
+  }
+
+  .agent-widget__head { padding-top: 6px; }
 
   .agent-widget__thread { padding: 16px 14px 10px; }
   .agent-widget__chips { padding: 6px 14px 8px; }
@@ -1129,18 +1221,16 @@ $compact-width: 148px;
   body.agent-chat-open { overflow: hidden; }
 }
 
-@keyframes agent-panel-in-mobile {
-  from { opacity: 0; transform: translateY(24px); }
-  to { opacity: 1; transform: none; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .agent-widget__panel,
+  .agent-widget__veil,
   .agent-reveal,
   .agent-skeleton,
   .agent-activity__indicator,
-  .agent-activity__indicator *,
-  .agent-widget__status::before { animation: none; }
+  .agent-activity__indicator * {
+    animation: none;
+    transition: none;
+  }
 }
 
 // -- showcase (dev) --------------------------------------------------------------------

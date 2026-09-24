@@ -52,8 +52,8 @@ export const FALLBACK = {
 
   'widget.input.placeholder': 'Ask a question',
   'widget.input.placeholder_busy': 'Thinking…',
-  'widget.status.online': 'Online',
-  'widget.status.typing': 'Typing…',
+  'widget.expand': 'Expand',
+  'widget.collapse': 'Collapse',
   'widget.status.thinking': 'Thinking',
 
   'tool.search_products': 'Searching the catalog…',

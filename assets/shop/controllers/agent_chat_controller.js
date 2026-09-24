@@ -2,7 +2,7 @@ import { Controller } from '@hotwired/stimulus';
 import { describeToolCall, pendingComponent } from '../agent/tool-copy.js';
 import { translator } from '../agent/i18n.js';
 import { renderMarkdown } from '../agent/markdown.js';
-import { clearTranscript, loadTranscript, rememberPanelOpen, saveTranscript, wasPanelOpen } from '../agent/transcript-store.js';
+import { clearTranscript, loadTranscript, rememberPanelOpen, rememberPanelWide, saveTranscript, wasPanelOpen, wasPanelWide } from '../agent/transcript-store.js';
 
 /**
  * Shopping assistant widget. Each message runs one turn over Server-Sent Events.
@@ -17,9 +17,9 @@ import { clearTranscript, loadTranscript, rememberPanelOpen, saveTranscript, was
  * each turn and restored on the next page load, since the shop is not a SPA.
  */
 export default class extends Controller {
-  static targets = ['panel', 'launcher', 'thread', 'welcome', 'chips', 'form', 'input', 'submit', 'status', 'indicator'];
+  static targets = ['panel', 'launcher', 'thread', 'welcome', 'chips', 'form', 'input', 'submit', 'indicator', 'expand', 'cartCount', 'veil'];
   static values = {
-    principal: String, sessionUrl: String, chatUrl: String, cartAddUrl: String, showcase: Object,
+    principal: String, sessionUrl: String, chatUrl: String, cartAddUrl: String, cartUrl: String, cartCountUrl: String, showcase: Object,
     // Strings translated by Symfony, plus the channel's locale and currency for prices.
     i18n: Object, locale: { type: String, default: 'en' }, currency: { type: String, default: 'USD' },
   };
@@ -27,11 +27,13 @@ export default class extends Controller {
   static STORAGE_KEY = 'shopping_assistant.session';
   static STICK_PX = 96;
   static INPUT_MAX_LINES = 6;
+  static SHOP_CART_EVENTS = ['sylius:shop:cart_changed', 'sylius:shop:cart_cleared'];
 
   connect() {
     this.t = translator(this.i18nValue);
     this.sessionId = null;
     this.open = false;
+    this.wide = wasPanelWide();
     this.stick = true;
     this.lastMessage = null;
     this.turn = null;
@@ -39,11 +41,23 @@ export default class extends Controller {
     this.setBusy(false);
     this.draft();
     this.readonly = false;
+    // The chat's writes carry the count; the shop's own (Sylius events) do not, so it is fetched.
+    this.onCartUpdated = (event) => this.setCartCount(event.detail?.cart?.item_count);
+    this.onShopCartChanged = () => this.refreshCartCount();
+    document.addEventListener('agent:cart-updated', this.onCartUpdated);
+    this.constructor.SHOP_CART_EVENTS.forEach((name) => document.addEventListener(name, this.onShopCartChanged));
     if ((this.showcaseValue.cards ?? []).length > 0) {
       this.mountShowcase();
       return;
     }
     this.restore();
+  }
+
+  disconnect() {
+    document.removeEventListener('agent:cart-updated', this.onCartUpdated);
+    this.constructor.SHOP_CART_EVENTS.forEach((name) => document.removeEventListener(name, this.onShopCartChanged));
+    clearTimeout(this.draftTimer);
+    clearTimeout(this.leaveTimer);
   }
 
   // Showcase page (dev): every card with a ready payload, no session or turn. Read-only:
@@ -82,13 +96,100 @@ export default class extends Controller {
 
   setOpen(open) {
     this.open = open;
-    this.panelTarget.hidden = !open;
     this.launcherTarget.setAttribute('aria-expanded', String(open));
     document.body.classList.toggle('agent-chat-open', open);
-    if (open) {
-      this.draft();
-      this.scroll(true);
+    if (!open) {
+      this.leave();
+      return;
     }
+    this.panelTarget.hidden = false;
+    this.renderWide();
+    this.enter();
+    this.draft();
+    this.scroll(true);
+  }
+
+  // Drawer entry: paint the panel off its docked edge, then let the transition bring it in on
+  // the next frame. Done here rather than with a CSS animation so it also runs on restore.
+  enter() {
+    clearTimeout(this.leaveTimer);
+    this.panelTarget.classList.add('is-entering');
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => this.panelTarget.classList.remove('is-entering'));
+    });
+  }
+
+  // Same move backwards. The panel stays wide while it slides out, so it leaves the way it came
+  // instead of shrinking and sliding at once; the classes reset once it is out of sight.
+  leave() {
+    const panel = this.panelTarget;
+    if (this.hasVeilTarget) this.veilTarget.classList.remove('is-shown');
+    panel.classList.add('is-entering');
+    clearTimeout(this.leaveTimer);
+    this.leaveTimer = setTimeout(() => {
+      panel.hidden = true;
+      panel.classList.remove('is-entering', 'is-wide');
+    }, this.durationMs('--sa-dur-panel'));
+  }
+
+  // Read from the token so the wait never drifts from the stylesheet.
+  durationMs(token) {
+    const raw = getComputedStyle(this.panelTarget).getPropertyValue(token);
+    return parseFloat(raw) || 420;
+  }
+
+  // -- wide panel ----------------------------------------------------------------
+
+  toggleWide() {
+    this.wide = !this.wide;
+    rememberPanelWide(this.wide);
+    this.renderWide();
+    // The font size changes at once and the width over the transition: measure for both.
+    this.draft();
+    clearTimeout(this.draftTimer);
+    this.draftTimer = setTimeout(() => this.draft(), this.durationMs('--sa-dur-expand'));
+  }
+
+  renderWide() {
+    const wide = this.open && this.wide === true;
+    this.panelTarget.classList.toggle('is-wide', wide);
+    if (this.hasVeilTarget) this.veilTarget.classList.toggle('is-shown', wide);
+    if (!this.hasExpandTarget) return;
+    this.expandTarget.setAttribute('aria-pressed', String(wide));
+    this.expandTarget.setAttribute('aria-label', this.t(wide ? 'widget.collapse' : 'widget.expand'));
+  }
+
+  // -- cart ----------------------------------------------------------------------
+
+  // The shop owns its cart UI, so the button only announces the intent. Anything that calls
+  // `preventDefault` (an offcanvas, a drawer) takes over; otherwise the cart page is the default.
+  openCart() {
+    const event = new CustomEvent('agent:open-cart', { cancelable: true });
+    if (document.dispatchEvent(event) && this.cartUrlValue) {
+      window.location.assign(this.cartUrlValue);
+    }
+  }
+
+  // Only the latest request may write, so two quick changes cannot land out of order.
+  async refreshCartCount() {
+    if (!this.cartCountUrlValue) return;
+    const request = (this.cartCountRequest ?? 0) + 1;
+    this.cartCountRequest = request;
+    try {
+      const response = await fetch(this.cartCountUrlValue, { headers: { Accept: 'application/json' } });
+      if (!response.ok) return;
+      const { count } = await response.json();
+      if (request === this.cartCountRequest) this.setCartCount(count);
+    } catch {
+      // The badge keeps its number; the next change or page load corrects it.
+    }
+  }
+
+  setCartCount(count) {
+    if (!this.hasCartCountTarget) return;
+    const items = Number(count) || 0;
+    this.cartCountTarget.textContent = String(items);
+    this.cartCountTarget.hidden = items <= 0;
   }
 
   // -- composer ----------------------------------------------------------------
@@ -110,8 +211,9 @@ export default class extends Controller {
       return;
     }
     input.style.height = 'auto';
-    const line = parseFloat(getComputedStyle(input).lineHeight) || 20;
-    const max = line * this.constructor.INPUT_MAX_LINES + 18;
+    const style = getComputedStyle(input);
+    const line = parseFloat(style.lineHeight) || 20;
+    const max = line * this.constructor.INPUT_MAX_LINES + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
     input.style.height = `${Math.min(input.scrollHeight, max)}px`;
     input.style.overflowY = input.scrollHeight > max ? 'auto' : 'hidden';
   }
@@ -271,6 +373,7 @@ export default class extends Controller {
   // The shop listens to this to react to cart changes (refresh the badge, open the offcanvas).
   // `source` is 'button' for the card button and 'agent' for a change made in the chat.
   cartChanged(cart, source = 'agent') {
+    this.setCartCount(cart?.item_count);
     document.dispatchEvent(new CustomEvent('agent:cart-updated', { detail: { cart, source } }));
   }
 
@@ -364,7 +467,6 @@ export default class extends Controller {
     }
     clearTimeout(this.turn.messageTimer);
     this.turn = null;
-    this.setStatus(this.t('widget.status.online'));
     if (this.sessionId) saveTranscript(this.sessionId, this.items);
     requestAnimationFrame(() => this.scroll());
   }
@@ -447,7 +549,6 @@ export default class extends Controller {
     clearTimeout(this.turn.messageTimer);
     this.turn.message.textContent = message;
     this.turn.messageAt = performance.now();
-    this.setStatus(message);
     this.scroll();
   }
 
@@ -1044,17 +1145,12 @@ export default class extends Controller {
     this.chipsTarget.replaceChildren();
   }
 
-  setStatus(text) {
-    this.statusTarget.textContent = text;
-  }
-
   setBusy(busy) {
     this.busy = busy;
     this.inputTarget.disabled = busy;
     this.inputTarget.placeholder = this.t(busy ? 'widget.input.placeholder_busy' : 'widget.input.placeholder');
     this.submitTarget.disabled = busy || this.inputTarget.value.trim() === '';
     this.panelTarget.classList.toggle('is-busy', busy);
-    if (busy) this.setStatus(this.t('widget.status.typing'));
   }
 
   // Follow the answer while the reader is at the bottom; stay put if they scrolled up.
