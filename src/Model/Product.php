@@ -83,21 +83,32 @@ final readonly class Product
     {
         return new self(
             productId: $id,
-            title: (string) ($data['title'] ?? ''),
-            price: (float) ($data['price'] ?? 0),
-            currency: (string) ($data['currency'] ?? 'ARS'),
-            originalPrice: isset($data['original_price']) ? (float) $data['original_price'] : null,
-            brand: $data['brand'] ?? null,
-            imageUrl: $data['image_url'] ?? null,
-            url: $data['url'] ?? null,
-            category: $data['category'] ?? null,
-            labels: \is_array($data['labels'] ?? null) ? array_values(array_map(strval(...), $data['labels'])) : [],
-            attributes: \is_array($data['attributes'] ?? null) ? $data['attributes'] : [],
+            title: Scalar::string($data['title'] ?? null),
+            price: Scalar::float($data['price'] ?? null),
+            currency: Scalar::string($data['currency'] ?? null, 'ARS'),
+            originalPrice: isset($data['original_price']) ? Scalar::float($data['original_price']) : null,
+            brand: Scalar::nullableString($data['brand'] ?? null),
+            imageUrl: Scalar::nullableString($data['image_url'] ?? null),
+            url: Scalar::nullableString($data['url'] ?? null),
+            category: Scalar::nullableString($data['category'] ?? null),
+            labels: array_values(Scalar::stringMap($data['labels'] ?? null)),
+            attributes: Scalar::stringMap($data['attributes'] ?? null),
             inStock: (bool) ($data['in_stock'] ?? true),
-            shortDescription: $data['short_description'] ?? null,
-            options: \is_array($data['options'] ?? null) ? $data['options'] : [],
-            optionValues: \is_array($data['option_values'] ?? null) ? $data['option_values'] : [],
-            variantOf: $data['variant_of'] ?? null,
+            shortDescription: Scalar::nullableString($data['short_description'] ?? null),
+            options: self::options($data['options'] ?? null),
+            optionValues: Scalar::stringMap($data['option_values'] ?? null),
+            variantOf: Scalar::nullableString($data['variant_of'] ?? null),
         );
+    }
+
+    /** @return array<string, list<string>> */
+    private static function options(mixed $value): array
+    {
+        $options = [];
+        foreach (\is_array($value) ? $value : [] as $name => $values) {
+            $options[(string) $name] = array_values(Scalar::stringMap($values));
+        }
+
+        return $options;
     }
 }

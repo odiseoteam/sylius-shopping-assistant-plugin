@@ -1,0 +1,34 @@
+# RegisterDefaultAdaptersPass aliases CatalogReaderInterface to Doctrine, unless the store set the
+# alias itself.
+services:
+    odiseo_sylius_shopping_assistant.catalog.text_folder:
+        class: Odiseo\SyliusShoppingAssistantPlugin\Catalog\TextFolder
+
+    odiseo_sylius_shopping_assistant.catalog.product_mapper:
+        class: Odiseo\SyliusShoppingAssistantPlugin\Catalog\ProductMapper
+        arguments:
+            - '@sylius.context.channel'
+            - '@sylius.context.locale'
+            - '@sylius.calculator.product_variant_price'
+            - '@sylius.checker.inventory.availability'
+            - '@liip_imagine.cache.manager'
+            - '@router'
+
+    odiseo_sylius_shopping_assistant.catalog.product_lookup:
+        class: Odiseo\SyliusShoppingAssistantPlugin\Catalog\ProductLookup
+        arguments:
+            - '@sylius.repository.product'
+            - '@sylius.repository.product_variant'
+            - '@odiseo_sylius_shopping_assistant.catalog.product_mapper'
+            - '@odiseo_sylius_shopping_assistant.catalog.text_folder'
+            - '@cache.app'
+            - '@doctrine.orm.entity_manager'
+
+    odiseo_sylius_shopping_assistant.catalog.reader.doctrine:
+        class: Odiseo\SyliusShoppingAssistantPlugin\Catalog\DoctrineCatalogReader
+        arguments:
+            - '@doctrine.orm.entity_manager'
+            - '@sylius.context.channel'
+            - '@odiseo_sylius_shopping_assistant.catalog.product_mapper'
+            - '@odiseo_sylius_shopping_assistant.catalog.product_lookup'
+            - '@odiseo_sylius_shopping_assistant.catalog.text_folder'

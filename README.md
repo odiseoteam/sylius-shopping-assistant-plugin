@@ -25,13 +25,13 @@ product: it can only act on ids a tool returned in the same conversation.
 ## Requirements
 
 - PHP 8.2+, Sylius 2.0
-- An Anthropic API key (the bundle wires `symfony/ai-anthropic-platform`)
+- An Anthropic API key, used through `symfony/ai-bundle` and `symfony/ai-anthropic-platform`
 - Node/Yarn with Webpack Encore for the widget assets
 
 ## Installation
 
 ```bash
-composer require odiseoteam/sylius-shopping-assistant-plugin
+composer require odiseoteam/sylius-shopping-assistant-plugin symfony/ai-bundle symfony/ai-anthropic-platform
 ```
 
 1. Register the bundles in `config/bundles.php`:
@@ -40,6 +40,8 @@ composer require odiseoteam/sylius-shopping-assistant-plugin
     Odiseo\AiConversationalAgentBundle\Bridge\Symfony\OdiseoAiConversationalAgentBundle::class => ['all' => true],
     Odiseo\SyliusShoppingAssistantPlugin\OdiseoSyliusShoppingAssistantPlugin::class => ['all' => true],
     ```
+
+    `Symfony\AI\AiBundle\AiBundle` must be registered too; Flex does it on `composer require`.
 
 2. Import the routes in `config/routes.yaml`:
 
@@ -78,6 +80,8 @@ composer require odiseoteam/sylius-shopping-assistant-plugin
         sessions:
             timezone: 'America/New_York'
         search_notes: 'Prices are in USD. Put product attributes in filters.attributes, named as on the product page.'
+        shipping:
+            pickup_methods: [store_pickup]
         grounding:
             policy_terms: [return, refund, warranty, free shipping]
             policy_cues: ['?', how, can, much]
@@ -95,15 +99,17 @@ composer require odiseoteam/sylius-shopping-assistant-plugin
     forwarded sections.
 
 4. The plugin adds four Doctrine entities as Sylius resources: conversation, message, memory
-   fact and spend entry. Run `bin/console doctrine:migrations:diff` and migrate.
+   fact and spend entry. Their migrations ship in `src/Migrations`, for MySQL and PostgreSQL:
+   `bin/console doctrine:migrations:migrate` creates the tables.
 
-    To add fields, extend the plugin's entity and set it in
-    `odiseo_sylius_shopping_assistant.resources.<name>.classes.model`. The core picks it up.
+    To add fields, extend the plugin's entity, set it in
+    `odiseo_sylius_shopping_assistant.resources.<name>.classes.model` and migrate the difference;
+    the core picks it up.
 
 5. Add the widget to the shop build. In `package.json`:
 
     ```json
-    "@odiseoteam/sylius-shopping-assistant-plugin": "file:vendor/odiseoteam/sylius-shopping-assistant-plugin/assets"
+    "@odiseoteam/sylius-shopping-assistant-plugin": "file:vendor/odiseoteam/sylius-shopping-assistant-plugin/assets/shop"
     ```
 
     In `assets/shop/controllers.json`:
@@ -117,8 +123,20 @@ composer require odiseoteam/sylius-shopping-assistant-plugin
     The widget mounts on the `sylius_shop.base.offcanvas` hook. To match your shop, redefine
     the `--sa-*` custom properties (colors, radii, motion) on `:root` after the import.
 
-6. Set `ANTHROPIC_API_KEY`. Every container that serves `/agent/*` must share the shop's PHP
-   sessions, because the cart lives there.
+6. Connect Claude. Configure the Anthropic platform, e.g. in `config/packages/ai.yaml`:
+
+    ```yaml
+    ai:
+        platform:
+            anthropic:
+                api_key: '%env(ANTHROPIC_API_KEY)%'
+    ```
+
+    Then set `ANTHROPIC_API_KEY` in `.env.local` or the server environment. Without the
+    platform the assistant has no model to talk to.
+
+    Every container that serves `/agent/*` must share the shop's PHP sessions, because the
+    cart lives there.
 
 ## Policies
 
@@ -146,13 +164,29 @@ In `dev`, `GET /agent/showcase` renders every card with real products and no mod
   `conversations.retention_days` (180 by default) and memory not updated in
   `memory.retention_days`. Run it daily; `--dry-run` only counts.
 
+## Replacing a part
+
+Services are registered as `odiseo_sylius_shopping_assistant.*`. To replace a part, alias its
+interface to your own service: `Catalog\CatalogReaderInterface`, `Policy\PolicyReaderInterface`,
+`Cart\CartOperatorInterface`, `Order\OrderReaderInterface`, `Order\TrackingUrlResolverInterface`,
+`Shipping\FulfillmentReaderInterface`, `Shipping\PostalCodeHintInterface` or
+`Context\ShopperContextInterface`.
+
 ## Development
 
+The plugin is developed against `sylius/test-application`, like other Sylius plugins. With
+Docker and the bundle checked out next to the plugin (`../ai-conversational-agent-bundle`):
+
 ```bash
-make install   # composer install
-make check     # php-cs-fixer, phpstan, phpunit
+make init            # install, build the test application's assets, start the stack
+make database-reset  # test application database with migrations
+make load-fixtures
+make static          # ecs, phpstan, deptrac, composer-dependency-analyser
+make phpunit         # unit, integration and functional suites
+make vitest          # the widget's JavaScript
+make behat           # admin and shop scenarios; @javascript ones need Chrome
 ```
 
-The unit tests run on in-memory doubles. An integration suite on a Sylius test application is
-planned.
+The model is never called in tests: the test application scripts its answers
+(`tests/TestApplication/src/Provider/ScriptedModelProvider.php`).
 

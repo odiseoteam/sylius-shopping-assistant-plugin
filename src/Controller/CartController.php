@@ -4,16 +4,17 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusShoppingAssistantPlugin\Controller;
 
+use Odiseo\AiConversationalAgentBundle\Bridge\Symfony\Session\SessionResolver;
 use Odiseo\AiConversationalAgentBundle\Execution\HostToolInvoker;
 use Odiseo\AiConversationalAgentBundle\Fencing\Sanitizer;
 use Odiseo\AiConversationalAgentBundle\Gate\ProvenanceGate;
-use Odiseo\AiConversationalAgentBundle\Session\SessionResolver;
 use Odiseo\AiConversationalAgentBundle\Streaming\EventType;
 use Odiseo\AiConversationalAgentBundle\Streaming\ToolOutcome;
 use Odiseo\SyliusShoppingAssistantPlugin\Capability\CartCapability;
 use Odiseo\SyliusShoppingAssistantPlugin\Capability\Provenance;
-use Odiseo\SyliusShoppingAssistantPlugin\Port\CartOperator;
-use Odiseo\SyliusShoppingAssistantPlugin\Port\Unavailable;
+use Odiseo\SyliusShoppingAssistantPlugin\Cart\CartOperatorInterface;
+use Odiseo\SyliusShoppingAssistantPlugin\Exception\Unavailable;
+use Odiseo\SyliusShoppingAssistantPlugin\Model\Scalar;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -39,7 +40,7 @@ final class CartController
     public function __construct(
         private readonly SessionResolver $sessions,
         private readonly HostToolInvoker $invoker,
-        private readonly CartOperator $cart,
+        private readonly CartOperatorInterface $cart,
         private readonly LoggerInterface $logger,
         private readonly RateLimiterFactoryInterface $limiter,
         private readonly TranslatorInterface $translator,
@@ -55,8 +56,8 @@ final class CartController
         }
 
         $body = $request->toArray();
-        $productId = trim((string) ($body['product_id'] ?? ''));
-        $quantity = max(1, (int) ($body['quantity'] ?? 1));
+        $productId = trim(Scalar::string($body['product_id'] ?? null));
+        $quantity = max(1, Scalar::int($body['quantity'] ?? null, 1));
         if ('' === $productId) {
             return $this->refuse('missing_product', 400);
         }
@@ -74,7 +75,7 @@ final class CartController
                 CartCapability::ADD,
                 ['product_id' => $productId, 'quantity' => $quantity],
                 $record,
-                $this->sessions->context($record, \is_array($body['page'] ?? null) ? $body['page'] : []),
+                $this->sessions->context($record, Scalar::keyed($body['page'] ?? null)),
                 $note,
             );
         } catch (Unavailable $unavailable) {
@@ -98,7 +99,7 @@ final class CartController
     /** Same pair as the bundle's routes: a code for the widget, text as fallback. */
     private function refuse(string $code, int $status): JsonResponse
     {
-        return new JsonResponse(['code' => $code, 'message' => $this->trans('error.http.'.$code)], $status);
+        return new JsonResponse(['code' => $code, 'message' => $this->trans('error.http.' . $code)], $status);
     }
 
     /** @return array<string, mixed>|null */
@@ -106,7 +107,7 @@ final class CartController
     {
         foreach ($outcome->events as $event) {
             if (EventType::StateUpdate === $event->type && 'cart' === ($event->data['key'] ?? null)) {
-                return \is_array($event->data['value'] ?? null) ? $event->data['value'] : null;
+                return \is_array($event->data['value'] ?? null) ? Scalar::keyed($event->data['value']) : null;
             }
         }
 
@@ -115,6 +116,6 @@ final class CartController
 
     private function trans(string $key): string
     {
-        return $this->translator->trans('odiseo_sylius_shopping_assistant.shop.'.$key);
+        return $this->translator->trans('odiseo_sylius_shopping_assistant.shop.' . $key);
     }
 }

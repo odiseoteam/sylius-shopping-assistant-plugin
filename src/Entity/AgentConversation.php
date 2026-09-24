@@ -19,7 +19,9 @@ use Sylius\Component\Customer\Model\CustomerInterface;
 class AgentConversation extends Conversation implements AgentConversationInterface
 {
     protected ?ChannelInterface $channel = null;
+
     protected ?CustomerInterface $customer = null;
+
     protected ?OrderInterface $order = null;
 
     public function getChannel(): ?ChannelInterface

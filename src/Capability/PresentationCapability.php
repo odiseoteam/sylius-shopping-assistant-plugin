@@ -14,6 +14,7 @@ use Odiseo\AiConversationalAgentBundle\Presentation\PayloadGuard;
 use Odiseo\AiConversationalAgentBundle\Presentation\PresentationComponent;
 use Odiseo\AiConversationalAgentBundle\Streaming\ToolOutcome;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\Product;
+use Odiseo\SyliusShoppingAssistantPlugin\Model\Scalar;
 
 /**
  * Product cards: a selection, a comparison, a step-by-step plan and a guide. The model picks
@@ -22,8 +23,11 @@ use Odiseo\SyliusShoppingAssistantPlugin\Model\Product;
 final class PresentationCapability implements Capability
 {
     public const PRODUCTS = 'present_products';
+
     public const COMPARISON = 'present_comparison';
+
     public const PLAN = 'present_plan';
+
     public const GUIDE = 'present_guide';
 
     public function name(): string
@@ -214,7 +218,7 @@ final class PresentationCapability implements Capability
     private function enrichProducts(array $payload, EnrichmentContext $context): array
     {
         $picks = [];
-        foreach ($payload['picks'] as $pick) {
+        foreach (Scalar::rows($payload['picks']) as $pick) {
             $product = ProductCard::resolve($context, $pick['product_id'] ?? null);
             if (null !== $product) {
                 $picks[] = ProductCard::card($product) + ['reason' => PayloadGuard::optionalText($pick['reason'] ?? null, 140)];
@@ -278,7 +282,7 @@ final class PresentationCapability implements Capability
     private function enrichComparison(array $payload, EnrichmentContext $context): array
     {
         $entries = [];
-        foreach ($payload['entries'] as $entry) {
+        foreach (Scalar::rows($payload['entries']) as $entry) {
             $product = ProductCard::resolve($context, $entry['product_id'] ?? null);
             if (null !== $product) {
                 $entries[] = ProductCard::card($product) + [
@@ -294,14 +298,14 @@ final class PresentationCapability implements Capability
         }
 
         // The host computes the price difference to the cheapest, not the model.
-        $prices = array_map(static fn (array $e): float => (float) $e['price'], $entries);
+        $prices = array_map(static fn (array $e): float => Scalar::float($e['price'] ?? null), $entries);
         $cheapest = [] === $prices ? 0.0 : min($prices);
         foreach ($entries as &$entry) {
-            $entry['price_delta'] = round((float) $entry['price'] - $cheapest, 2);
+            $entry['price_delta'] = round(Scalar::float($entry['price'] ?? null) - $cheapest, 2);
         }
         unset($entry);
 
-        $recommended = $payload['recommended_product_id'];
+        $recommended = Scalar::nullableString($payload['recommended_product_id']);
         $ids = array_column($entries, 'product_id');
         if (null !== $recommended && !\in_array($recommended, $ids, true)) {
             $context->note(\sprintf('recommended_product_id %s is not among the entries shown; it was dropped.', $recommended));
@@ -334,10 +338,10 @@ final class PresentationCapability implements Capability
                 ];
             }
         }
-        $prices = array_map(static fn (array $e): float => (float) $e['price'], $entries);
+        $prices = array_map(static fn (array $e): float => Scalar::float($e['price'] ?? null), $entries);
         $cheapest = [] === $prices ? 0.0 : min($prices);
         foreach ($entries as &$entry) {
-            $entry['price_delta'] = round((float) $entry['price'] - $cheapest, 2);
+            $entry['price_delta'] = round(Scalar::float($entry['price'] ?? null) - $cheapest, 2);
         }
         unset($entry);
         $dimensions = PayloadGuard::textList($input['dimensions'] ?? null, 6, 60);
@@ -380,17 +384,17 @@ final class PresentationCapability implements Capability
     private function enrichPlan(array $payload, EnrichmentContext $context): array
     {
         $steps = [];
-        foreach ($payload['steps'] as $step) {
+        foreach (Scalar::rows($payload['steps']) as $step) {
             $products = [];
-            foreach ($step['product_ids'] as $id) {
+            foreach (\is_array($step['product_ids'] ?? null) ? $step['product_ids'] : [] as $id) {
                 $product = ProductCard::resolve($context, $id);
                 if (null !== $product) {
                     $products[] = ProductCard::card($product);
                 }
             }
             $steps[] = array_filter([
-                'label' => $step['label'],
-                'detail' => $step['detail'],
+                'label' => $step['label'] ?? null,
+                'detail' => $step['detail'] ?? null,
                 'products' => $products,
             ], static fn (mixed $v): bool => null !== $v);
         }
@@ -467,7 +471,7 @@ final class PresentationCapability implements Capability
     private function enrichGuide(array $payload, EnrichmentContext $context): array
     {
         $related = [];
-        foreach ($payload['related_product_ids'] as $id) {
+        foreach (\is_array($payload['related_product_ids']) ? $payload['related_product_ids'] : [] as $id) {
             $product = ProductCard::resolve($context, $id);
             if (null !== $product) {
                 $related[] = ProductCard::card($product);
@@ -519,7 +523,7 @@ final class PresentationCapability implements Capability
     /** @return list<array<string, mixed>> */
     private static function partialRows(mixed $value): array
     {
-        return \is_array($value) ? array_values(array_filter($value, 'is_array')) : [];
+        return Scalar::rows($value);
     }
 
     /** The session's product for an id, with no note when missing. */

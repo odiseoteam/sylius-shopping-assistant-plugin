@@ -13,10 +13,10 @@ use Odiseo\AiConversationalAgentBundle\Grounding\GroundingRule;
 use Odiseo\AiConversationalAgentBundle\Grounding\Matcher;
 use Odiseo\AiConversationalAgentBundle\Session\TurnState;
 use Odiseo\AiConversationalAgentBundle\Streaming\ToolOutcome;
+use Odiseo\SyliusShoppingAssistantPlugin\Catalog\CatalogReaderInterface;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\Product;
+use Odiseo\SyliusShoppingAssistantPlugin\Model\Scalar;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\SearchFilters;
-use Odiseo\SyliusShoppingAssistantPlugin\Port\CatalogReader;
-use Odiseo\SyliusShoppingAssistantPlugin\ShoppingAssistantConfig;
 
 /**
  * Catalog search and details. Everything returned enters the session's provenance, variants
@@ -25,10 +25,11 @@ use Odiseo\SyliusShoppingAssistantPlugin\ShoppingAssistantConfig;
 final class CatalogCapability implements Capability
 {
     public const SEARCH = 'search_products';
+
     public const DETAILS = 'get_product_details';
 
     public function __construct(
-        private readonly CatalogReader $catalog,
+        private readonly CatalogReaderInterface $catalog,
         private readonly ShoppingAssistantConfig $config,
     ) {
     }
@@ -102,7 +103,7 @@ final class CatalogCapability implements Capability
             );
         }
         if ('' !== $this->config->domainSearchNotes) {
-            $fragments[] = new PromptFragment(PromptSection::Tools, '- '.$this->config->domainSearchNotes, priority: 11);
+            $fragments[] = new PromptFragment(PromptSection::Tools, '- ' . $this->config->domainSearchNotes, priority: 11);
         }
 
         return [
@@ -147,7 +148,7 @@ final class CatalogCapability implements Capability
                 },
                 static fn (array $input): string => \sprintf(
                     'Catalog record for %s, fetched by the host (the same data a %s call returns):',
-                    (string) $input['product_id'],
+                    Scalar::string($input['product_id'] ?? null),
                     self::DETAILS,
                 ),
             ),
@@ -172,7 +173,7 @@ final class CatalogCapability implements Capability
     private function search(array $input, ToolContext $context): ToolOutcome
     {
         $query = $context->sanitize($input['query'] ?? '', 300);
-        $filters = SearchFilters::fromToolInput(\is_array($input['filters'] ?? null) ? $input['filters'] : []);
+        $filters = SearchFilters::fromToolInput(Scalar::keyed($input['filters'] ?? null));
         $ceiling = min($this->config->maxSearchResults, $context->limits->maxResultsPerCall);
         $limit = $context->clampLimit($input['limit'] ?? null, $ceiling, $ceiling);
 
@@ -189,7 +190,7 @@ final class CatalogCapability implements Capability
     /** @param array<string, mixed> $input */
     private function details(array $input, ToolContext $context): ToolOutcome
     {
-        $productId = trim((string) ($input['product_id'] ?? ''));
+        $productId = trim(Scalar::string($input['product_id'] ?? null));
         $details = $this->catalog->details($productId);
         if (null === $details) {
             return ToolOutcome::error(\sprintf('No product with id %s.', $productId));

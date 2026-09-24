@@ -28,7 +28,7 @@ final class LexicalPolicyRanker
 
         $scored = [];
         foreach ($documents as $document) {
-            $haystack = mb_strtolower($document->title.' '.$document->body);
+            $haystack = mb_strtolower($document->title . ' ' . $document->body);
             $title = mb_strtolower($document->title);
 
             $score = 0;
@@ -72,12 +72,13 @@ final class LexicalPolicyRanker
             $pos = mb_strpos($lowered, $term);
             if (false !== $pos) {
                 $start = max(0, $pos - 200);
+
                 break;
             }
         }
 
         $passage = mb_substr($body, $start, self::PASSAGE_CHARS);
 
-        return ($start > 0 ? '…' : '').$passage.(mb_strlen($body) > $start + self::PASSAGE_CHARS ? '…' : '');
+        return ($start > 0 ? '…' : '') . $passage . (mb_strlen($body) > $start + self::PASSAGE_CHARS ? '…' : '');
     }
 }

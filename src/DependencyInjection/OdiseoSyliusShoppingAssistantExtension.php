@@ -5,11 +5,7 @@ declare(strict_types=1);
 namespace Odiseo\SyliusShoppingAssistantPlugin\DependencyInjection;
 
 use Odiseo\SyliusShoppingAssistantPlugin\Grid\Filter\ConversationStageFilter;
-use Odiseo\SyliusShoppingAssistantPlugin\ShoppingAssistantConfig;
-use Odiseo\SyliusShoppingAssistantPlugin\Statistics\ConversationStatisticsProvider;
-use Odiseo\SyliusShoppingAssistantPlugin\Sylius\GuestConversationClaimer;
-use Odiseo\SyliusShoppingAssistantPlugin\Sylius\SyliusOrderAttributor;
-use Odiseo\SyliusShoppingAssistantPlugin\Twig\ConversationActivityRuntime;
+use Sylius\Bundle\CoreBundle\DependencyInjection\PrependDoctrineMigrationsTrait;
 use Sylius\Bundle\ResourceBundle\SyliusResourceBundle;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -19,57 +15,39 @@ use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
 
 final class OdiseoSyliusShoppingAssistantExtension extends Extension implements PrependExtensionInterface
 {
+    use PrependDoctrineMigrationsTrait;
+
     public function load(array $configs, ContainerBuilder $container): void
     {
-        /** @var array{console_host: string, policies_dir: string, search_notes: string, showcase: array{fixture: string, template: string}, grounding: array{policy_terms: list<string>, policy_cues: list<string>, order_terms: list<string>, order_cues: list<string>, product_id_patterns: list<string>}, limits: array{max_quantity_per_item: int, max_cart_lines: int, max_search_results: int}, resources: array<string, array{classes: array{model: class-string}}>} $config */
+        /** @var array{console_host: string, policies_dir: string, search_notes: string, shipping: array{pickup_methods: list<string>}, showcase: array{fixture: string, template: string}, grounding: array{policy_terms: list<string>, policy_cues: list<string>, order_terms: list<string>, order_cues: list<string>, product_id_patterns: list<string>}, limits: array{max_quantity_per_item: int, max_cart_lines: int, max_search_results: int}, resources: array<string, array{classes: array{model: class-string}}>} $config */
         $config = $this->processConfiguration(new Configuration(), $configs);
 
         $container->setParameter('odiseo_sylius_shopping_assistant.console_host', $config['console_host']);
         $container->setParameter('odiseo_sylius_shopping_assistant.policies_dir', $config['policies_dir']);
         $container->setParameter('odiseo_sylius_shopping_assistant.showcase_fixture', $config['showcase']['fixture']);
         $container->setParameter('odiseo_sylius_shopping_assistant.showcase_template', $config['showcase']['template']);
+        $container->setParameter('odiseo_sylius_shopping_assistant.search_notes', $config['search_notes']);
+        $container->setParameter('odiseo_sylius_shopping_assistant.shipping.pickup_methods', $config['shipping']['pickup_methods']);
+        foreach ($config['grounding'] as $key => $value) {
+            $container->setParameter('odiseo_sylius_shopping_assistant.grounding.' . $key, $value);
+        }
+        foreach ($config['limits'] as $key => $value) {
+            $container->setParameter('odiseo_sylius_shopping_assistant.limits.' . $key, $value);
+        }
 
-        // Pass the environment so the loader honors `when@test` in services.yaml.
-        /** @var string $env */
-        $env = $container->getParameter('kernel.environment');
-        $loader = new YamlFileLoader($container, new FileLocator(\dirname(__DIR__, 2).'/config'), $env);
+        $loader = new YamlFileLoader($container, new FileLocator(\dirname(__DIR__, 2) . '/config'));
         $loader->load('services.yaml');
-
-        $container->getDefinition(ShoppingAssistantConfig::class)->setArguments([
-            '$domainSearchNotes' => $config['search_notes'],
-            '$policyIntentTerms' => $config['grounding']['policy_terms'],
-            '$policyIntentCues' => $config['grounding']['policy_cues'],
-            '$orderIntentTerms' => $config['grounding']['order_terms'],
-            '$orderIntentCues' => $config['grounding']['order_cues'],
-            '$productIdPatterns' => $config['grounding']['product_id_patterns'],
-            '$maxQuantityPerItem' => $config['limits']['max_quantity_per_item'],
-            '$maxCartLines' => $config['limits']['max_cart_lines'],
-            '$maxSearchResults' => $config['limits']['max_search_results'],
-        ]);
-
-        // These services query the configured entity classes, not this package's.
-        $container->getDefinition(SyliusOrderAttributor::class)
-            ->setArgument('$conversationClass', $config['resources']['conversation']['classes']['model']);
-        $container->getDefinition(GuestConversationClaimer::class)
-            ->setArgument('$conversationClass', $config['resources']['conversation']['classes']['model'])
-            ->setArgument('$memoryFactClass', $config['resources']['memory_fact']['classes']['model'])
-            ->setArgument('$orderClass', '%sylius.model.order.class%');
-        $container->getDefinition(ConversationStatisticsProvider::class)
-            ->setArgument('$conversationClass', $config['resources']['conversation']['classes']['model'])
-            ->setArgument('$orderClass', '%sylius.model.order.class%')
-            ->setArgument('$spendEntryClass', $config['resources']['spend_entry']['classes']['model']);
-        $container->getDefinition(ConversationActivityRuntime::class)
-            ->setArgument('$conversationClass', $config['resources']['conversation']['classes']['model'])
-            ->setArgument('$messageClass', $config['resources']['message']['classes']['model'])
-            ->setArgument('$spendEntryClass', $config['resources']['spend_entry']['classes']['model']);
     }
 
     /**
      * Defaults for other bundles: the core's skills and memory prompt, framework's rate limiters,
-     * a monolog channel and the widget hook. The store's config is merged on top and wins.
+     * a monolog channel, the widget hook and the migrations. The store's config is merged on top
+     * and wins.
      */
     public function prepend(ContainerBuilder $container): void
     {
+        $this->prependDoctrineMigrations($container);
+
         $root = \dirname(__DIR__, 2);
 
         // Process the plugin's own config to forward the store's settings to the core.
@@ -78,8 +56,8 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
 
         /** @var array<string, array<string, mixed>|string> $core */
         $core = [
-            'skills_dir' => $root.'/skills',
-            'memory' => ['extraction_prompt_file' => $root.'/src/Prompt/memory_extraction.md'],
+            'skills_dir' => $root . '/skills',
+            'memory' => ['extraction_prompt_file' => $root . '/src/Prompt/memory_extraction.md'],
             'identity' => ['app_events_label' => 'What happened in the store'],
         ];
         foreach (Configuration::CORE_SECTIONS as $section) {
@@ -88,8 +66,9 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
                 $core[$section] = array_replace($own, $config[$section]);
             }
         }
-        /** @var array<string, mixed> $coreLimits */
-        $coreLimits = array_diff_key($config['limits'], array_flip(Configuration::OWN_LIMITS));
+        /** @var array<string, mixed> $limits */
+        $limits = $config['limits'];
+        $coreLimits = array_diff_key($limits, array_flip(Configuration::OWN_LIMITS));
         if ([] !== $coreLimits) {
             $core['limits'] = $coreLimits;
         }
@@ -97,7 +76,9 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
             $core['evals_dir'] = $config['evals_dir'];
         }
         // The core's store classes are the resource models, which the store can override.
-        $core['orm'] = ['classes' => array_map(static fn (array $resource): string => $resource['classes']['model'], $config['resources'])];
+        /** @var array<string, array{classes: array{model: string}}> $resources */
+        $resources = $config['resources'];
+        $core['orm'] = ['classes' => array_map(static fn (array $resource): string => $resource['classes']['model'], $resources)];
         $container->prependExtensionConfig('odiseo_ai_conversational_agent', $core);
 
         // Resources go through sylius_resource, which loads before the grid, so the grid sees the
@@ -106,7 +87,7 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
         $resources = $config['resources'];
         $sylius = [];
         foreach ($resources as $name => $resource) {
-            $sylius['odiseo_sylius_shopping_assistant.'.$name] = array_filter([
+            $sylius['odiseo_sylius_shopping_assistant.' . $name] = array_filter([
                 'driver' => SyliusResourceBundle::DRIVER_DOCTRINE_ORM,
                 'options' => $resource['options'] ?? null,
                 'classes' => $resource['classes'],
@@ -142,5 +123,22 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
                 'level' => 'info',
             ]],
         ]);
+    }
+
+    protected function getMigrationsNamespace(): string
+    {
+        return 'Odiseo\SyliusShoppingAssistantPlugin\Migrations';
+    }
+
+    protected function getMigrationsDirectory(): string
+    {
+        return '@OdiseoSyliusShoppingAssistantPlugin/src/Migrations';
+    }
+
+    protected function getNamespacesOfMigrationsExecutedBefore(): array
+    {
+        return [
+            'Sylius\Bundle\CoreBundle\Migrations',
+        ];
     }
 }

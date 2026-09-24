@@ -1,0 +1,41 @@
+services:
+    odiseo_sylius_shopping_assistant.controller.cart:
+        class: Odiseo\SyliusShoppingAssistantPlugin\Controller\CartController
+        public: true
+        arguments:
+            - '@Odiseo\AiConversationalAgentBundle\Bridge\Symfony\Session\SessionResolver'
+            - '@Odiseo\AiConversationalAgentBundle\Execution\HostToolInvoker'
+            - '@odiseo_sylius_shopping_assistant.cart.operator'
+            - '@logger'
+            - '@limiter.agent_cart_action'
+            - '@translator'
+        tags: [controller.service_arguments]
+
+    odiseo_sylius_shopping_assistant.showcase.builder:
+        class: Odiseo\SyliusShoppingAssistantPlugin\Showcase\ShowcaseBuilder
+        arguments:
+            - '@Odiseo\AiConversationalAgentBundle\Capability\CapabilityRegistry'
+            - '@Odiseo\SyliusShoppingAssistantPlugin\Catalog\CatalogReaderInterface'
+            - '@odiseo_sylius_shopping_assistant.cart.operator'
+            - '@Odiseo\AiConversationalAgentBundle\Fencing\Fence'
+            - '@Odiseo\AiConversationalAgentBundle\Capability\Limits'
+            - '%odiseo_ai_conversational_agent.timezone%'
+            - '%odiseo_sylius_shopping_assistant.showcase_fixture%'
+
+    odiseo_sylius_shopping_assistant.controller.showcase:
+        class: Odiseo\SyliusShoppingAssistantPlugin\Controller\ShowcaseController
+        public: true
+        arguments:
+            - '@odiseo_sylius_shopping_assistant.showcase.builder'
+            - '@twig'
+            - '%odiseo_sylius_shopping_assistant.showcase_template%'
+        tags: [controller.service_arguments]
+
+    odiseo_sylius_shopping_assistant.controller.admin.statistics:
+        class: Odiseo\SyliusShoppingAssistantPlugin\Controller\Admin\StatisticsController
+        public: true
+        arguments:
+            - '@odiseo_sylius_shopping_assistant.statistics.provider'
+            - '@sylius.repository.channel'
+            - '@twig'
+        tags: [controller.service_arguments]

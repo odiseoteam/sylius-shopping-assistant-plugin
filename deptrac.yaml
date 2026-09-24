@@ -1,0 +1,58 @@
+# The agent's tools work against ports: they never reach Sylius, Doctrine or an adapter directly,
+# so a store can swap the catalog, cart, orders, shipping or policies without touching them.
+deptrac:
+    paths:
+        - ./src
+
+    layers:
+        - name: Agent
+          collectors:
+              - type: directory
+                value: src/(Capability|Prompt)/.*
+
+        - name: Ports
+          collectors:
+              - type: classNameRegex
+                value: '#^Odiseo\\SyliusShoppingAssistantPlugin\\(Catalog|Cart|Order|Shipping|Policy|Context)\\[A-Za-z]+Interface$#'
+
+        - name: Model
+          collectors:
+              - type: directory
+                value: src/(Model|Exception)/.*
+
+        - name: Adapters
+          collectors:
+              - type: bool
+                must:
+                    - type: directory
+                      value: src/(Catalog|Cart|Order|Shipping|Policy|Context|Conversation)/.*
+                must_not:
+                    - type: classNameRegex
+                      value: '#Interface$#'
+
+        - name: Core
+          collectors:
+              - type: classNameRegex
+                value: '#^Odiseo\\AiConversationalAgentBundle\\#'
+
+        - name: Framework
+          collectors:
+              - type: classNameRegex
+                value: '#^(Sylius|Doctrine|Symfony)\\#'
+
+    ruleset:
+        Agent:
+            - Ports
+            - Model
+            - Core
+        Ports:
+            - Model
+            - Core
+            - Framework
+        Model:
+            - Framework
+        Adapters:
+            - Ports
+            - Model
+            - Core
+            - Framework

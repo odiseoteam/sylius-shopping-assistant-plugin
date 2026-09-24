@@ -1,0 +1,8 @@
+imports:
+    - { resource: "@OdiseoSyliusShoppingAssistantPlugin/config/config.yaml" }
+
+# Every option: bin/console config:dump-reference odiseo_sylius_shopping_assistant
+odiseo_sylius_shopping_assistant:
+    identity:
+        brand_name: 'My Store'
+        assistant_name: 'the My Store assistant'

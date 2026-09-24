@@ -27,6 +27,7 @@ use Symfony\Component\Config\Definition\ConfigurationInterface;
 final class Configuration implements ConfigurationInterface
 {
     public const CORE_SECTIONS = ['identity', 'models', 'budgets', 'memory', 'latency', 'fence', 'sessions', 'conversations'];
+
     public const OWN_LIMITS = ['max_quantity_per_item', 'max_cart_lines', 'max_search_results'];
 
     /**
@@ -55,6 +56,10 @@ final class Configuration implements ConfigurationInterface
         $children->scalarNode('search_notes')
             ->info('One line added to the prompt about how this catalog is searched (attributes, currency).')
             ->defaultValue('');
+        $children->arrayNode('shipping')->addDefaultsIfNotSet()->children()
+            ->arrayNode('pickup_methods')
+                ->info('Codes of the shipping methods that are a store pickup; every other method is a delivery.')
+                ->scalarPrototype();
 
         $showcase = $children->arrayNode('showcase')->addDefaultsIfNotSet()->children();
         $showcase->scalarNode('fixture')

@@ -7,7 +7,6 @@ namespace Odiseo\SyliusShoppingAssistantPlugin\PropertyInfo;
 use Symfony\Component\PropertyInfo\Extractor\ConstructorArgumentTypeExtractorInterface;
 use Symfony\Component\PropertyInfo\PropertyDescriptionExtractorInterface;
 use Symfony\Component\PropertyInfo\PropertyTypeExtractorInterface;
-use Symfony\Component\TypeInfo\Type;
 
 /**
  * Stands in for Symfony's PhpStanExtractor and answers "unknown" to everything.
@@ -29,24 +28,22 @@ final class InertDocblockExtractor implements PropertyDescriptionExtractorInterf
         return null;
     }
 
-    /** @return null */
     public function getTypes(string $class, string $property, array $context = []): ?array
     {
         return null;
     }
 
-    public function getType(string $class, string $property, array $context = []): ?Type
+    public function getType(string $class, string $property, array $context = []): null
     {
         return null;
     }
 
-    /** @return null */
     public function getTypesFromConstructor(string $class, string $property): ?array
     {
         return null;
     }
 
-    public function getTypeFromConstructor(string $class, string $property): ?Type
+    public function getTypeFromConstructor(string $class, string $property): null
     {
         return null;
     }

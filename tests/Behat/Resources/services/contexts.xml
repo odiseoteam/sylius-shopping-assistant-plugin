@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<container xmlns="http://symfony.com/schema/dic/services" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://symfony.com/schema/dic/services http://symfony.com/schema/dic/services/services-1.0.xsd">
+    <services>
+        <defaults public="true" />
+
+        <!-- Setup contexts -->
+        <service id="odiseo_sylius_shopping_assistant.behat.context.setup.conversation" class="Tests\Odiseo\SyliusShoppingAssistantPlugin\Behat\Context\Setup\ConversationContext">
+            <argument type="service" id="sylius.behat.shared_storage" />
+            <argument type="service" id="odiseo_sylius_shopping_assistant.factory.conversation" />
+            <argument type="service" id="odiseo_sylius_shopping_assistant.factory.message" />
+            <argument type="service" id="sylius.factory.order" />
+            <argument type="service" id="sylius.factory.order_item" />
+            <argument type="service" id="sylius.modifier.order_item_quantity" />
+            <argument type="service" id="sylius.modifier.order" />
+            <argument type="service" id="doctrine.orm.entity_manager" />
+            <tag name="fob.context_service" />
+        </service>
+
+        <!-- UI Admin contexts -->
+        <service id="odiseo_sylius_shopping_assistant.behat.context.ui.admin.managing_conversations" class="Tests\Odiseo\SyliusShoppingAssistantPlugin\Behat\Context\Ui\Admin\ManagingConversationsContext">
+            <argument type="service" id="sylius.behat.shared_storage" />
+            <argument type="service" id="odiseo_sylius_shopping_assistant.behat.page.admin.conversation.index" />
+            <argument type="service" id="odiseo_sylius_shopping_assistant.behat.page.admin.conversation.show" />
+            <tag name="fob.context_service" />
+        </service>
+
+        <!-- UI Shop contexts -->
+        <service id="odiseo_sylius_shopping_assistant.behat.context.ui.shop.chatting_with_the_assistant" class="Tests\Odiseo\SyliusShoppingAssistantPlugin\Behat\Context\Ui\Shop\ChattingWithTheAssistantContext">
+            <argument type="service" id="behat.mink.default_session" />
+            <argument type="service" id="sylius.behat.page.shop.home" />
+            <argument type="service" id="router" />
+            <tag name="fob.context_service" />
+        </service>
+    </services>
+</container>

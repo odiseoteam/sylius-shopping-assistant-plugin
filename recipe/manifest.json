@@ -1,0 +1,12 @@
+{
+    "bundles": {
+        "Odiseo\\AiConversationalAgentBundle\\Bridge\\Symfony\\OdiseoAiConversationalAgentBundle": ["all"],
+        "Odiseo\\SyliusShoppingAssistantPlugin\\OdiseoSyliusShoppingAssistantPlugin": ["all"]
+    },
+    "copy-from-recipe": {
+        "config/": "%CONFIG_DIR%/"
+    },
+    "env": {
+        "ANTHROPIC_API_KEY": ""
+    }
+}

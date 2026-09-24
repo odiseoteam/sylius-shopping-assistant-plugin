@@ -1,0 +1,25 @@
+services:
+    odiseo_sylius_shopping_assistant.cart.operator:
+        class: Odiseo\SyliusShoppingAssistantPlugin\Cart\CartOperator
+        arguments:
+            - '@sylius.context.cart'
+            - '@sylius_shop.storage.cart_session'
+            - '@sylius.repository.product'
+            - '@sylius.repository.product_variant'
+            - '@sylius.factory.order_item'
+            - '@sylius.modifier.order_item_quantity'
+            - '@sylius.modifier.order'
+            - '@sylius.order_processing.order_processor'
+            - '@sylius.checker.inventory.availability'
+            - '@doctrine.orm.entity_manager'
+            - '@odiseo_sylius_shopping_assistant.catalog.product_mapper'
+            - '@router'
+            - 'sylius_shop_checkout_start'
+
+    Odiseo\SyliusShoppingAssistantPlugin\Cart\CartOperatorInterface: '@odiseo_sylius_shopping_assistant.cart.operator'
+
+    # Saves the session cart before a streamed turn.
+    odiseo_sylius_shopping_assistant.cart.turn_hook:
+        class: Odiseo\SyliusShoppingAssistantPlugin\Cart\CartTurnHook
+        arguments:
+            - '@odiseo_sylius_shopping_assistant.cart.operator'

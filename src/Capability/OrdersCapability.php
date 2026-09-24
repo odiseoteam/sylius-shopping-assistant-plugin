@@ -21,11 +21,11 @@ use Odiseo\AiConversationalAgentBundle\Presentation\PresentationRefused;
 use Odiseo\AiConversationalAgentBundle\Session\SeenRecord;
 use Odiseo\AiConversationalAgentBundle\Session\TurnState;
 use Odiseo\AiConversationalAgentBundle\Streaming\ToolOutcome;
+use Odiseo\SyliusShoppingAssistantPlugin\Exception\SignInRequired;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\Order;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\Product;
-use Odiseo\SyliusShoppingAssistantPlugin\Port\OrderReader;
-use Odiseo\SyliusShoppingAssistantPlugin\Port\SignInRequired;
-use Odiseo\SyliusShoppingAssistantPlugin\ShoppingAssistantConfig;
+use Odiseo\SyliusShoppingAssistantPlugin\Model\Scalar;
+use Odiseo\SyliusShoppingAssistantPlugin\Order\OrderReaderInterface;
 
 /**
  * The customer's order history. Ordered items count as provenance, so "buy it again" needs no
@@ -34,13 +34,15 @@ use Odiseo\SyliusShoppingAssistantPlugin\ShoppingAssistantConfig;
 final class OrdersCapability implements Capability, DomainErrorMapper
 {
     public const LIST = 'get_orders';
+
     public const STATUS = 'get_order_status';
+
     public const PRESENT = 'present_order_status';
 
     private const MAX_ORDERS = 20;
 
     public function __construct(
-        private readonly OrderReader $orders,
+        private readonly OrderReaderInterface $orders,
         private readonly ShoppingAssistantConfig $config,
     ) {
     }
@@ -154,7 +156,7 @@ final class OrdersCapability implements Capability, DomainErrorMapper
     /** @param array<string, mixed> $input */
     private function status(array $input, ToolContext $context): ToolOutcome
     {
-        $orderId = trim((string) ($input['order_id'] ?? ''));
+        $orderId = trim(Scalar::string($input['order_id'] ?? null));
         $order = $this->orders->find($orderId);
         if (null === $order) {
             return ToolOutcome::error(\sprintf('No order with id %s.', $orderId));
@@ -202,9 +204,10 @@ final class OrdersCapability implements Capability, DomainErrorMapper
      */
     private function enrichStatus(array $payload, EnrichmentContext $context): array
     {
-        $record = $context->tools->state->seen($payload['order_id']);
+        $orderId = Scalar::string($payload['order_id'] ?? null);
+        $record = $context->tools->state->seen($orderId);
         if (null === $record || Provenance::KIND_ORDER !== $record->kind) {
-            throw new PresentationRefused(\sprintf('order %s was not returned by get_orders or get_order_status in this session; read it first, then call %s again.', $payload['order_id'], self::PRESENT), ProvenanceGate::NAME);
+            throw new PresentationRefused(\sprintf('order %s was not returned by get_orders or get_order_status in this session; read it first, then call %s again.', $orderId, self::PRESENT), ProvenanceGate::NAME);
         }
 
         return array_filter([

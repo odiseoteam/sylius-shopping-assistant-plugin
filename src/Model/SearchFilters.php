@@ -26,7 +26,7 @@ final readonly class SearchFilters
             }
         }
 
-        $sort = (string) ($input['sort'] ?? 'relevance');
+        $sort = Scalar::string($input['sort'] ?? null, 'relevance');
 
         return new self(
             category: isset($input['category']) && \is_scalar($input['category']) ? trim((string) $input['category']) : null,

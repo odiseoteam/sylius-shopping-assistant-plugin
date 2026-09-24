@@ -1,0 +1,17 @@
+default:
+    suites:
+        ui_chatting_with_the_assistant:
+            contexts:
+                - sylius.behat.context.hook.doctrine_orm
+
+                - sylius.behat.context.transform.lexical
+                - sylius.behat.context.transform.product
+                - sylius.behat.context.transform.shared_storage
+
+                - sylius.behat.context.setup.channel
+                - sylius.behat.context.setup.product
+                - odiseo_sylius_shopping_assistant.behat.context.setup.conversation
+
+                - odiseo_sylius_shopping_assistant.behat.context.ui.shop.chatting_with_the_assistant
+            filters:
+                tags: "@chatting_with_the_assistant&&@ui"

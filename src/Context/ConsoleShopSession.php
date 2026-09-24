@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Odiseo\SyliusShoppingAssistantPlugin\Context;
+
+use Odiseo\AiConversationalAgentBundle\Host\ConsoleEnvironment;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+
+/**
+ * Sylius keeps the cart and customer in the PHP session, so the console pushes a request with an
+ * in-memory session. The console guest keeps its cart for the whole run.
+ */
+final class ConsoleShopSession implements ConsoleEnvironment
+{
+    public function __construct(
+        private readonly RequestStack $requestStack,
+        private readonly string $shopHost,
+    ) {
+    }
+
+    public function prepare(): void
+    {
+        $request = Request::create('https://' . $this->shopHost . '/');
+        $request->setSession(new Session(new MockArraySessionStorage()));
+        $this->requestStack->push($request);
+    }
+}

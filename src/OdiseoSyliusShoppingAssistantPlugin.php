@@ -28,7 +28,7 @@ final class OdiseoSyliusShoppingAssistantPlugin extends Bundle
         // The agent's mapped superclasses; the resource bundle turns the configured model classes
         // into entities (config/doctrine/*.orm.xml).
         $container->addCompilerPass(DoctrineOrmMappingsPass::createXmlMappingDriver([
-            $this->getPath().'/config/doctrine' => 'Odiseo\\SyliusShoppingAssistantPlugin\\Entity',
+            $this->getPath() . '/config/doctrine' => 'Odiseo\\SyliusShoppingAssistantPlugin\\Entity',
         ]));
 
         $container->addCompilerPass(new RegisterDefaultAdaptersPass());

@@ -1,0 +1,208 @@
+{
+    "_comment": "Dev showcase for GET /agent/showcase: renders every card over real catalog data with no model call. Product ids are Sylius product codes from the `default` fixture suite — regenerate this file if the catalog is reloaded with different products. Checkout lines take their thumbnail from the catalog. The `orders` entry is seeded straight into the turn's provenance, so present_order_status has something it is allowed to show.",
+
+    "products": [
+        "Apollo_T_Shirt",
+        "Aurora_Surge_T_Shirt",
+        "Celestial_Harmony_T_Shirt",
+        "Comet_Pulse_T_Shirt",
+        "Bold_Beach_Cap",
+        "Sun_Path_Jeans"
+    ],
+
+    "orders": [
+        {
+            "order_id": "000000042",
+            "status": "shipped",
+            "placed_at": "2026-09-09T14:20:00+00:00",
+            "total": 118.45,
+            "currency": "USD",
+            "payment_state": "paid",
+            "shipping_state": "shipped",
+            "shipping_method": "UPS",
+            "estimated_delivery": "2026-09-19",
+            "items": [
+                {
+                    "product_id": "Apollo_T_Shirt",
+                    "title": "Apollo T-Shirt",
+                    "quantity": 2,
+                    "unit_price": 39.23,
+                    "option_values": ["M"]
+                },
+                {
+                    "product_id": "Bold_Beach_Cap",
+                    "title": "Bold Beach Cap",
+                    "quantity": 1,
+                    "unit_price": 39.99
+                }
+            ]
+        }
+    ],
+
+    "cards": [
+        {
+            "label": "Products — carousel",
+            "tool": "present_products",
+            "input": {
+                "title": "Tees that hold their shape",
+                "layout": "carousel",
+                "picks": [
+                    { "product_id": "Apollo_T_Shirt", "reason": "Heavier cotton, so the collar keeps its shape after washing" },
+                    { "product_id": "Aurora_Surge_T_Shirt", "reason": "Same cut in a brighter print" },
+                    { "product_id": "Celestial_Harmony_T_Shirt", "reason": "The quieter option if the print matters less" },
+                    { "product_id": "Comet_Pulse_T_Shirt", "reason": "Lightest of the four for warm days" },
+                    { "product_id": "Bold_Beach_Cap" }
+                ]
+            }
+        },
+        {
+            "label": "Comparison",
+            "tool": "present_comparison",
+            "input": {
+                "title": "Apollo vs Aurora Surge",
+                "dimensions": ["print", "weight", "price"],
+                "entries": [
+                    {
+                        "product_id": "Apollo_T_Shirt",
+                        "pros": ["Heavier cotton", "Print stays flat after washing"],
+                        "cons": ["Only three sizes left"],
+                        "best_for": "Everyday wear that gets washed often"
+                    },
+                    {
+                        "product_id": "Aurora_Surge_T_Shirt",
+                        "pros": ["Brighter print", "Full size run"],
+                        "cons": ["Lighter fabric"],
+                        "best_for": "Warm weather and photos"
+                    }
+                ],
+                "recommended_product_id": "Apollo_T_Shirt"
+            }
+        },
+        {
+            "label": "Plan",
+            "tool": "present_plan",
+            "input": {
+                "title": "A week of outfits from three pieces",
+                "intro": "Assuming warm days and cool evenings, and that you already own white sneakers.",
+                "steps": [
+                    {
+                        "label": "Start with the tees",
+                        "detail": "Two prints cover five days without repeating.",
+                        "product_ids": ["Apollo_T_Shirt", "Aurora_Surge_T_Shirt"]
+                    },
+                    {
+                        "label": "Add one pair of jeans",
+                        "detail": "A mid wash goes with both prints.",
+                        "product_ids": ["Sun_Path_Jeans"]
+                    },
+                    {
+                        "label": "Finish with a cap",
+                        "detail": "For the two afternoons outdoors.",
+                        "product_ids": ["Bold_Beach_Cap"]
+                    }
+                ]
+            }
+        },
+        {
+            "label": "Guide",
+            "tool": "present_guide",
+            "input": {
+                "title": "Getting the size right the first time",
+                "sections": [
+                    {
+                        "heading": "Measure a shirt you already like",
+                        "body": "Lay it flat and measure armpit to armpit, then double it. That number is the chest measurement to match on the size chart — it is more reliable than your usual size, which moves between brands."
+                    },
+                    {
+                        "heading": "Between two sizes",
+                        "body": "Go up if you want the tee to drape, down if you want it close. The heavier cottons shrink about a centimetre in length on a warm wash."
+                    }
+                ],
+                "related_product_ids": ["Apollo_T_Shirt", "Celestial_Harmony_T_Shirt"],
+                "sources": ["/size-guide"]
+            }
+        },
+        {
+            "label": "Order status",
+            "tool": "present_order_status",
+            "input": {
+                "order_id": "000000042",
+                "summary": "Order 000000042 shipped on 12 September and is with UPS, due Friday the 19th.",
+                "next_step": "Track it with the UPS number in your confirmation email."
+            }
+        },
+        {
+            "label": "Checkout — review",
+            "component": "checkout",
+            "payload": {
+                "intent": "review",
+                "cart": {
+                    "items": [
+                        {
+                            "product_id": "Apollo_T_Shirt",
+                            "title": "Apollo T-Shirt",
+                            "unit_price": 39.23,
+                            "quantity": 2,
+                            "line_total": 78.46,
+                            "option_values": ["M"]
+                        },
+                        {
+                            "product_id": "Bold_Beach_Cap",
+                            "title": "Bold Beach Cap",
+                            "unit_price": 39.99,
+                            "quantity": 1,
+                            "line_total": 39.99
+                        }
+                    ],
+                    "item_count": 3,
+                    "currency": "USD",
+                    "items_total": 118.45,
+                    "promotion_total": 0,
+                    "shipping_total": 0,
+                    "total": 118.45
+                },
+                "note": "Two tees and a cap; nothing else from the conversation is missing."
+            }
+        },
+        {
+            "label": "Checkout",
+            "component": "checkout",
+            "payload": {
+                "intent": "checkout",
+                "cart": {
+                    "items": [
+                        {
+                            "product_id": "Apollo_T_Shirt",
+                            "title": "Apollo T-Shirt",
+                            "unit_price": 39.23,
+                            "quantity": 2,
+                            "line_total": 78.46,
+                            "option_values": ["M"]
+                        },
+                        {
+                            "product_id": "Bold_Beach_Cap",
+                            "title": "Bold Beach Cap",
+                            "unit_price": 39.99,
+                            "quantity": 1,
+                            "line_total": 39.99
+                        }
+                    ],
+                    "item_count": 3,
+                    "currency": "USD",
+                    "items_total": 118.45,
+                    "promotion_total": 0,
+                    "shipping_total": 0,
+                    "total": 118.45
+                },
+                "note": "Shipping and taxes are calculated at checkout.",
+                "fulfillment_method": "delivery"
+            }
+        }
+    ],
+
+    "suggestions": [
+        "What do you have in navy?",
+        "How do returns work?",
+        "Where is my order?"
+    ]
+}

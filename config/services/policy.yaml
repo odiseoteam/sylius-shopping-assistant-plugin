@@ -1,0 +1,11 @@
+# RegisterDefaultAdaptersPass aliases PolicyReaderInterface to the CMS when Sylius' CMS plugin is
+# installed and to Markdown otherwise, unless the store set the alias itself.
+services:
+    odiseo_sylius_shopping_assistant.policy.ranker:
+        class: Odiseo\SyliusShoppingAssistantPlugin\Policy\LexicalPolicyRanker
+
+    odiseo_sylius_shopping_assistant.policy.reader.markdown:
+        class: Odiseo\SyliusShoppingAssistantPlugin\Policy\MarkdownPolicyReader
+        arguments:
+            - '%odiseo_sylius_shopping_assistant.policies_dir%'
+            - '@odiseo_sylius_shopping_assistant.policy.ranker'

@@ -1,0 +1,55 @@
+# The tools the agent calls. The core collects them by tag.
+services:
+    odiseo_sylius_shopping_assistant.config:
+        class: Odiseo\SyliusShoppingAssistantPlugin\Capability\ShoppingAssistantConfig
+        arguments:
+            - '%odiseo_sylius_shopping_assistant.search_notes%'
+            - '%odiseo_sylius_shopping_assistant.grounding.policy_terms%'
+            - '%odiseo_sylius_shopping_assistant.grounding.policy_cues%'
+            - '%odiseo_sylius_shopping_assistant.grounding.order_terms%'
+            - '%odiseo_sylius_shopping_assistant.grounding.order_cues%'
+            - '%odiseo_sylius_shopping_assistant.grounding.product_id_patterns%'
+            - '%odiseo_sylius_shopping_assistant.limits.max_quantity_per_item%'
+            - '%odiseo_sylius_shopping_assistant.limits.max_cart_lines%'
+            - '%odiseo_sylius_shopping_assistant.limits.max_search_results%'
+
+    Odiseo\SyliusShoppingAssistantPlugin\Capability\ShoppingAssistantConfig: '@odiseo_sylius_shopping_assistant.config'
+
+    odiseo_sylius_shopping_assistant.capability.catalog:
+        class: Odiseo\SyliusShoppingAssistantPlugin\Capability\CatalogCapability
+        arguments:
+            - '@Odiseo\SyliusShoppingAssistantPlugin\Catalog\CatalogReaderInterface'
+            - '@odiseo_sylius_shopping_assistant.config'
+        tags: [odiseo_ai_conversational_agent.capability]
+
+    odiseo_sylius_shopping_assistant.capability.cart:
+        class: Odiseo\SyliusShoppingAssistantPlugin\Capability\CartCapability
+        arguments:
+            - '@Odiseo\SyliusShoppingAssistantPlugin\Cart\CartOperatorInterface'
+            - '@odiseo_sylius_shopping_assistant.config'
+            - '@Odiseo\SyliusShoppingAssistantPlugin\Order\OrderAttributorInterface'
+        tags: [odiseo_ai_conversational_agent.capability]
+
+    odiseo_sylius_shopping_assistant.capability.orders:
+        class: Odiseo\SyliusShoppingAssistantPlugin\Capability\OrdersCapability
+        arguments:
+            - '@Odiseo\SyliusShoppingAssistantPlugin\Order\OrderReaderInterface'
+            - '@odiseo_sylius_shopping_assistant.config'
+        tags: [odiseo_ai_conversational_agent.capability]
+
+    odiseo_sylius_shopping_assistant.capability.policy:
+        class: Odiseo\SyliusShoppingAssistantPlugin\Capability\PolicyCapability
+        arguments:
+            - '@Odiseo\SyliusShoppingAssistantPlugin\Policy\PolicyReaderInterface'
+            - '@odiseo_sylius_shopping_assistant.config'
+        tags: [odiseo_ai_conversational_agent.capability]
+
+    odiseo_sylius_shopping_assistant.capability.fulfillment:
+        class: Odiseo\SyliusShoppingAssistantPlugin\Capability\FulfillmentCapability
+        arguments:
+            - '@Odiseo\SyliusShoppingAssistantPlugin\Shipping\FulfillmentReaderInterface'
+        tags: [odiseo_ai_conversational_agent.capability]
+
+    odiseo_sylius_shopping_assistant.capability.presentation:
+        class: Odiseo\SyliusShoppingAssistantPlugin\Capability\PresentationCapability
+        tags: [odiseo_ai_conversational_agent.capability]

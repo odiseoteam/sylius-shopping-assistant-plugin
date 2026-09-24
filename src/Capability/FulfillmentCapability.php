@@ -9,7 +9,7 @@ use Odiseo\AiConversationalAgentBundle\Capability\ToolContext;
 use Odiseo\AiConversationalAgentBundle\Capability\ToolSpec;
 use Odiseo\AiConversationalAgentBundle\Streaming\ToolOutcome;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\FulfillmentOption;
-use Odiseo\SyliusShoppingAssistantPlugin\Port\FulfillmentReader;
+use Odiseo\SyliusShoppingAssistantPlugin\Shipping\FulfillmentReaderInterface;
 
 /**
  * Pickup and shipping. Cost depends on the postal code, an optional argument; without it,
@@ -19,7 +19,7 @@ final class FulfillmentCapability implements Capability
 {
     public const OPTIONS = 'get_fulfillment_options';
 
-    public function __construct(private readonly FulfillmentReader $fulfillment)
+    public function __construct(private readonly FulfillmentReaderInterface $fulfillment)
     {
     }
 

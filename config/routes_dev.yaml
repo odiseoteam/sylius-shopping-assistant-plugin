@@ -1,5 +1,5 @@
 # Dev only: the store imports it under `when@dev`.
 odiseo_sylius_shopping_assistant_showcase:
     path: /agent/showcase
-    controller: Odiseo\SyliusShoppingAssistantPlugin\Controller\ShowcaseController::show
+    controller: odiseo_sylius_shopping_assistant.controller.showcase::show
     methods: [GET]

@@ -7,9 +7,9 @@ namespace Odiseo\SyliusShoppingAssistantPlugin\Prompt;
 use Odiseo\AiConversationalAgentBundle\Agent\ContextProvider;
 use Odiseo\AiConversationalAgentBundle\Session\SessionContext;
 use Odiseo\AiConversationalAgentBundle\Session\TurnState;
+use Odiseo\SyliusShoppingAssistantPlugin\Cart\CartOperatorInterface;
+use Odiseo\SyliusShoppingAssistantPlugin\Context\ShopperContextInterface;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\CartLine;
-use Odiseo\SyliusShoppingAssistantPlugin\Port\CartOperator;
-use Odiseo\SyliusShoppingAssistantPlugin\Port\ShopperContext;
 
 /**
  * What the shop tells the model on each request: who the customer is, what is in the cart,
@@ -19,8 +19,8 @@ use Odiseo\SyliusShoppingAssistantPlugin\Port\ShopperContext;
 final class ShopContextProvider implements ContextProvider
 {
     public function __construct(
-        private readonly ShopperContext $shopper,
-        private readonly CartOperator $cart,
+        private readonly ShopperContextInterface $shopper,
+        private readonly CartOperatorInterface $cart,
     ) {
     }
 

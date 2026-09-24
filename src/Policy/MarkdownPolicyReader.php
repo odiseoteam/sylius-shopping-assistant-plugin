@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusShoppingAssistantPlugin\Policy;
 
-use Odiseo\SyliusShoppingAssistantPlugin\Port\PolicyReader;
-
 /**
  * Default reader: one Markdown file per policy, with optional `id`, `title` and `url` front
  * matter (falling back to the file name, the first heading and none). A missing or empty
  * directory is an empty corpus, not an error: the model says the store has no such policy.
  */
-final class MarkdownPolicyReader implements PolicyReader
+final class MarkdownPolicyReader implements PolicyReaderInterface
 {
     public function __construct(
         private readonly string $directory,
@@ -27,7 +25,7 @@ final class MarkdownPolicyReader implements PolicyReader
     /** @return iterable<PolicyDocument> */
     private function documents(): iterable
     {
-        $files = is_dir($this->directory) ? glob(rtrim($this->directory, '/').'/*.md') : false;
+        $files = is_dir($this->directory) ? glob(rtrim($this->directory, '/') . '/*.md') : false;
         foreach (false === $files ? [] : $files as $file) {
             $raw = file_get_contents($file);
             if (false === $raw) {
@@ -38,7 +36,7 @@ final class MarkdownPolicyReader implements PolicyReader
             $title = $meta['title'] ?? $this->firstHeading($body) ?? $slug;
 
             yield new PolicyDocument(
-                id: 'policy:'.($meta['id'] ?? $slug),
+                id: 'policy:' . ($meta['id'] ?? $slug),
                 title: $title,
                 body: $this->plain($body),
                 url: $meta['url'] ?? null,

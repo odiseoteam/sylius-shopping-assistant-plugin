@@ -14,9 +14,7 @@ use Sylius\Component\Grid\Filtering\TypeAwareFilterInterface;
 
 /**
  * Stage is not a column: filters with ConversationStage's condition on the joined order.
- *
- * Registered through TypeAwareFilterInterface/FormTypeAwareFilterInterface instead of #[AsFilter]:
- * that attribute ships with a newer sylius/grid-bundle than the ~2.0.0 this plugin supports.
+ * Tagged in services.yaml, since #[AsFilter] needs a newer sylius/grid-bundle.
  */
 final class ConversationStageFilter implements FilterInterface, TypeAwareFilterInterface, FormTypeAwareFilterInterface
 {

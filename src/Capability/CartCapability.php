@@ -18,11 +18,11 @@ use Odiseo\AiConversationalAgentBundle\Presentation\PayloadGuard;
 use Odiseo\AiConversationalAgentBundle\Presentation\PresentationComponent;
 use Odiseo\AiConversationalAgentBundle\Streaming\AgentEvent;
 use Odiseo\AiConversationalAgentBundle\Streaming\ToolOutcome;
+use Odiseo\SyliusShoppingAssistantPlugin\Cart\CartOperatorInterface;
+use Odiseo\SyliusShoppingAssistantPlugin\Exception\Unavailable;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\Cart;
-use Odiseo\SyliusShoppingAssistantPlugin\Port\CartOperator;
-use Odiseo\SyliusShoppingAssistantPlugin\Port\OrderAttributor;
-use Odiseo\SyliusShoppingAssistantPlugin\Port\Unavailable;
-use Odiseo\SyliusShoppingAssistantPlugin\ShoppingAssistantConfig;
+use Odiseo\SyliusShoppingAssistantPlugin\Model\Scalar;
+use Odiseo\SyliusShoppingAssistantPlugin\Order\OrderAttributorInterface;
 
 /**
  * Cart writes, each behind its gates: only ids a tool returned this session (or lines already
@@ -34,17 +34,21 @@ use Odiseo\SyliusShoppingAssistantPlugin\ShoppingAssistantConfig;
 final class CartCapability implements Capability, DomainErrorMapper
 {
     public const GET = 'get_cart';
+
     public const ADD = 'add_to_cart';
+
     public const UPDATE = 'update_cart_item';
+
     public const REMOVE = 'remove_from_cart';
+
     public const CHECKOUT = 'checkout';
 
     public const OPTIONS_GATE = 'options';
 
     public function __construct(
-        private readonly CartOperator $cart,
+        private readonly CartOperatorInterface $cart,
         private readonly ShoppingAssistantConfig $config,
-        private readonly OrderAttributor $attributor,
+        private readonly OrderAttributorInterface $attributor,
     ) {
     }
 
@@ -173,8 +177,8 @@ final class CartCapability implements Capability, DomainErrorMapper
 
     public function execute(string $tool, array $input, ToolContext $context): ToolOutcome
     {
-        $productId = trim((string) ($input['product_id'] ?? ''));
-        $quantity = max(1, (int) ($input['quantity'] ?? 1));
+        $productId = trim(Scalar::string($input['product_id'] ?? null));
+        $quantity = max(1, Scalar::int($input['quantity'] ?? null, 1));
 
         return match ($tool) {
             self::GET => new ToolOutcome($context->fenced($this->cart->cart()->toArray())),

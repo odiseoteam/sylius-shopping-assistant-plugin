@@ -1,0 +1,21 @@
+# RegisterDefaultAdaptersPass aliases PostalCodeHintInterface unless the store set it.
+services:
+    odiseo_sylius_shopping_assistant.shipping.postal_code_hint.cart:
+        class: Odiseo\SyliusShoppingAssistantPlugin\Shipping\CartPostalCodeHint
+        arguments:
+            - '@sylius.context.cart'
+
+    odiseo_sylius_shopping_assistant.shipping.fulfillment_reader:
+        class: Odiseo\SyliusShoppingAssistantPlugin\Shipping\FulfillmentReader
+        arguments:
+            - '@sylius.repository.shipping_method'
+            - '@sylius.resolver.shipping_methods'
+            - '@sylius.calculator.shipping'
+            - '@sylius.repository.country'
+            - '@sylius.context.channel'
+            - '@sylius.context.locale'
+            - '@sylius.context.cart'
+            - '@Odiseo\SyliusShoppingAssistantPlugin\Shipping\PostalCodeHintInterface'
+            - '%odiseo_sylius_shopping_assistant.shipping.pickup_methods%'
+
+    Odiseo\SyliusShoppingAssistantPlugin\Shipping\FulfillmentReaderInterface: '@odiseo_sylius_shopping_assistant.shipping.fulfillment_reader'

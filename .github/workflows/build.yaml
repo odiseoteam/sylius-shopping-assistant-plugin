@@ -1,0 +1,145 @@
+name: Build
+
+on:
+    push:
+        branches-ignore:
+            - 'dependabot/**'
+        paths-ignore:
+            - "*.md"
+    pull_request:
+        paths-ignore:
+            - "*.md"
+    release:
+        types: [created]
+    schedule:
+        -
+            cron: "0 1 * * 6" # Run at 1am every Saturday
+    workflow_dispatch: ~
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    tests:
+        runs-on: ubuntu-latest
+
+        name: "Sylius ${{ matrix.sylius }}, PHP ${{ matrix.php }}, Symfony ${{ matrix.symfony }}, ${{ matrix.database }}"
+
+        strategy:
+            fail-fast: false
+            matrix:
+                php: ["8.3"]
+                # The bundle requires Symfony ^7.3, so every Sylius version runs on 7.4.
+                symfony: ["^7.4"]
+                sylius: ["~2.0.0", "~2.1.0", "~2.2.0"]
+                database: ["mysql:8.4"]
+                node: ["22.x"]
+
+                include:
+                    # Cover the lowest supported PHP version (composer requires ^8.2).
+                    - php: "8.2"
+                      symfony: "^7.4"
+                      sylius: "~2.2.0"
+                      database: "mysql:8.4"
+                      node: "22.x"
+                    # Cover the newest PHP version.
+                    - php: "8.4"
+                      symfony: "^7.4"
+                      sylius: "~2.2.0"
+                      database: "mysql:8.4"
+                      node: "22.x"
+                    # The test application is built by running the migrations, so this job proves
+                    # the PostgreSQL ones still apply.
+                    - php: "8.3"
+                      symfony: "^7.4"
+                      sylius: "~2.2.0"
+                      database: "postgres:16"
+                      node: "22.x"
+
+        env:
+            APP_ENV: test
+            # The bundle is a private VCS repository until it is published.
+            COMPOSER_AUTH: ${{ secrets.COMPOSER_AUTH }}
+
+        steps:
+            -
+                uses: actions/checkout@v4
+
+            -
+                # Until the bundle is on Packagist it comes from its private repository. Locally,
+                # composer.json links the checkout next to the plugin instead.
+                name: Add the bundle repository
+                run: composer config repositories.ai-conversational-agent-bundle vcs https://github.com/odiseoteam/ai-conversational-agent-bundle
+
+            -
+                name: Build Sylius Test Application
+                uses: SyliusLabs/BuildTestAppAction@v4
+                with:
+                    e2e_js: "yes"
+                    cache_key: "${{ runner.os }}-php-${{ matrix.php }}-composer-${{ hashFiles('**/composer.json') }}"
+                    cache_restore_key: "${{ runner.os }}-php-${{ matrix.php }}-composer-"
+                    database: "${{ matrix.database }}"
+                    node_version: "${{ matrix.node }}"
+                    php_version: "${{ matrix.php }}"
+                    sylius_version: "${{ matrix.sylius }}"
+                    symfony_version: "${{ matrix.symfony }}"
+
+            -
+                name: Run unit tests
+                run: vendor/bin/phpunit --colors=always --testsuite=unit
+
+            -
+                name: Run JavaScript unit tests
+                run: yarn install && yarn test
+
+            -
+                name: Validate composer.json
+                run: composer validate --ansi --strict
+
+            -
+                name: Validate container
+                run: vendor/bin/console lint:container
+
+            -
+                # The test application's own tables drift (messenger indexes); only the plugin's
+                # tables have to match what its migrations built.
+                name: Validate the mapping against the migrated schema
+                run: |
+                    vendor/bin/console doctrine:schema:validate --skip-sync
+                    ! vendor/bin/console doctrine:schema:update --dump-sql | grep -i odiseo_agent
+
+            -
+                name: Run PHPStan
+                run: vendor/bin/phpstan analyse -c phpstan.neon
+
+            -
+                name: Run ECS
+                run: vendor/bin/ecs check src tests
+
+            -
+                name: Run Deptrac
+                run: vendor/bin/deptrac analyse --config-file=deptrac.yaml --no-progress
+
+            -
+                name: Check for unused Composer dependencies
+                run: vendor/bin/composer-dependency-analyser
+
+            -
+                name: Run Non-unit PHPUnit tests
+                run: vendor/bin/phpunit --colors=always --testsuite=non-unit
+
+            -
+                name: Run Behat
+                run: vendor/bin/behat --colors --strict -vvv --no-interaction -f progress || vendor/bin/behat --colors --strict -vvv --no-interaction -f progress --rerun
+
+            -
+                name: Upload Behat logs
+                uses: actions/upload-artifact@v4
+                if: failure()
+                with:
+                    name: "Behat logs - Sylius ${{ matrix.sylius }} - ${{ matrix.database }} - ${{ github.run_id }}"
+                    path: etc/build/
+                    if-no-files-found: ignore
+                    compression-level: 6
+                    overwrite: true

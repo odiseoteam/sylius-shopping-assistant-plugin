@@ -14,8 +14,7 @@ use Odiseo\AiConversationalAgentBundle\Grounding\Matcher;
 use Odiseo\AiConversationalAgentBundle\Session\TurnState;
 use Odiseo\AiConversationalAgentBundle\Streaming\ToolOutcome;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\Policy;
-use Odiseo\SyliusShoppingAssistantPlugin\Port\PolicyReader;
-use Odiseo\SyliusShoppingAssistantPlugin\ShoppingAssistantConfig;
+use Odiseo\SyliusShoppingAssistantPlugin\Policy\PolicyReaderInterface;
 
 /**
  * Store policies and guides. A question about returns, shipping or warranty forces a read
@@ -28,7 +27,7 @@ final class PolicyCapability implements Capability
     private const MAX_RESULTS = 3;
 
     public function __construct(
-        private readonly PolicyReader $policies,
+        private readonly PolicyReaderInterface $policies,
         private readonly ShoppingAssistantConfig $config,
     ) {
     }

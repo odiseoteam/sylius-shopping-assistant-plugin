@@ -14,8 +14,9 @@ use Odiseo\AiConversationalAgentBundle\Session\SessionContext;
 use Odiseo\AiConversationalAgentBundle\Session\TurnState;
 use Odiseo\AiConversationalAgentBundle\Streaming\EventType;
 use Odiseo\SyliusShoppingAssistantPlugin\Capability\Provenance;
-use Odiseo\SyliusShoppingAssistantPlugin\Port\CartOperator;
-use Odiseo\SyliusShoppingAssistantPlugin\Port\CatalogReader;
+use Odiseo\SyliusShoppingAssistantPlugin\Cart\CartOperatorInterface;
+use Odiseo\SyliusShoppingAssistantPlugin\Catalog\CatalogReaderInterface;
+use Odiseo\SyliusShoppingAssistantPlugin\Model\Scalar;
 
 /**
  * Builds the showcase cards the way a real turn does: fixture products are read from the
@@ -27,8 +28,8 @@ final class ShowcaseBuilder
 {
     public function __construct(
         private readonly CapabilityRegistry $capabilities,
-        private readonly CatalogReader $catalog,
-        private readonly CartOperator $cart,
+        private readonly CatalogReaderInterface $catalog,
+        private readonly CartOperatorInterface $cart,
         private readonly Fence $fence,
         private readonly Limits $limits,
         private readonly ?string $timezone,
@@ -55,20 +56,22 @@ final class ShowcaseBuilder
 
         $cards = [];
         foreach ($fixture['cards'] as $card) {
-            $label = (string) $card['label'];
+            $label = Scalar::string($card['label'] ?? null);
             if (isset($card['payload'])) {
                 /** @var array<string, mixed> $payload */
                 $payload = $card['payload'];
                 if ('checkout' === $card['component']) {
+                    $cart = Scalar::keyed($payload['cart'] ?? null);
+                    $cart['items'] = array_map($this->withThumbnail(...), Scalar::rows($cart['items'] ?? null));
+                    $payload['cart'] = $cart;
                     $payload['checkout_url'] = $this->cart->checkoutUrl();
-                    $payload['cart']['items'] = array_map($this->withThumbnail(...), $payload['cart']['items'] ?? []);
                 }
-                $cards[] = ['label' => $label, 'component' => (string) $card['component'], 'payload' => $payload];
+                $cards[] = ['label' => $label, 'component' => Scalar::string($card['component'] ?? null), 'payload' => $payload];
 
                 continue;
             }
 
-            $tool = (string) $card['tool'];
+            $tool = Scalar::string($card['tool'] ?? null);
             $component = $components[$tool] ?? throw new \RuntimeException(\sprintf('%s is not a presentation tool', $tool));
             /** @var array<string, mixed> $input */
             $input = $card['input'];
@@ -103,7 +106,7 @@ final class ShowcaseBuilder
         if (isset($line['image_url'])) {
             return $line;
         }
-        $details = $this->catalog->details((string) $line['product_id']);
+        $details = $this->catalog->details(Scalar::string($line['product_id'] ?? null));
 
         return null === $details?->product->imageUrl ? $line : $line + ['image_url' => $details->product->imageUrl];
     }
@@ -120,7 +123,7 @@ final class ShowcaseBuilder
             Provenance::remember($state, $details->product, ...$details->variants);
         }
         foreach ($orders as $order) {
-            $state->remember(new SeenRecord((string) $order['order_id'], Provenance::KIND_ORDER, $order));
+            $state->remember(new SeenRecord(Scalar::string($order['order_id'] ?? null), Provenance::KIND_ORDER, $order));
         }
     }
 }

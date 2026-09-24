@@ -17,7 +17,9 @@ use Odiseo\SyliusShoppingAssistantPlugin\Model\Product;
 final class Provenance
 {
     public const KIND_PRODUCT = 'product';
+
     public const KIND_ORDER = 'order';
+
     public const RESOLVE_HINT = 'call get_product_details with this exact id (text search does not match product ids), or find it via search_products or order history';
 
     public static function remember(TurnState $state, Product ...$products): void
