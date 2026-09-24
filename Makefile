@@ -73,7 +73,7 @@ vitest:
 	@ENV=$(ENV) DOCKER_USER=$(DOCKER_USER) $(DOCKER_COMPOSE) run --rm -i nodejs "yarn install && yarn test"
 
 behat:
-	@ENV=$(ENV) DOCKER_USER=root $(DOCKER_COMPOSE) run --rm php vendor/bin/behat
+	@ENV=test DOCKER_USER=root $(DOCKER_COMPOSE) run --rm php vendor/bin/behat
 
 static: ecs phpstan deptrac composer-unused
 
