@@ -19,25 +19,25 @@ final class MarkdownPolicyReaderTest extends TestCase
 
     public function testFrontmatterNamesThePolicyAndMarkdownIsFlattened(): void
     {
-        $hits = $this->reader->search('quiero devolver un producto', 3);
+        $hits = $this->reader->search('I want to return a product', 3);
 
         self::assertCount(1, $hits);
-        self::assertSame('policy:devoluciones', $hits[0]->policyId);
-        self::assertSame('Cambios y devoluciones', $hits[0]->title);
-        self::assertSame('/pages/devoluciones', $hits[0]->url);
-        self::assertStringContainsString('30 días', $hits[0]->content);
+        self::assertSame('policy:returns', $hits[0]->policyId);
+        self::assertSame('Returns and exchanges', $hits[0]->title);
+        self::assertSame('/pages/returns', $hits[0]->url);
+        self::assertStringContainsString('30 days', $hits[0]->content);
         self::assertStringNotContainsString('**', $hits[0]->content);
-        self::assertStringNotContainsString('](/ayuda)', $hits[0]->content);
-        self::assertStringContainsString('hasta 10 días hábiles', $hits[0]->content);
+        self::assertStringNotContainsString('](/help)', $hits[0]->content);
+        self::assertStringContainsString('up to 10 business days', $hits[0]->content);
     }
 
     public function testAFileWithoutFrontmatterTakesItsNameAndFirstHeading(): void
     {
-        $hits = $this->reader->search('cuánto tarda el envío', 3);
+        $hits = $this->reader->search('how long does shipping take', 3);
 
         self::assertNotEmpty($hits);
-        self::assertSame('policy:envios', $hits[0]->policyId);
-        self::assertSame('Envíos', $hits[0]->title);
+        self::assertSame('policy:shipping', $hits[0]->policyId);
+        self::assertSame('Shipping', $hits[0]->title);
         self::assertNull($hits[0]->url);
     }
 
@@ -45,6 +45,6 @@ final class MarkdownPolicyReaderTest extends TestCase
     {
         $reader = new MarkdownPolicyReader(__DIR__ . '/Resources/no-such-dir', new LexicalPolicyRanker());
 
-        self::assertSame([], $reader->search('devoluciones', 3));
+        self::assertSame([], $reader->search('returns', 3));
     }
 }

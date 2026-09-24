@@ -54,39 +54,39 @@ final class DirectAddTest extends TestCase
     {
         $this->seed(CatalogCapability::DETAILS, ['product_id' => '6VAL24']);
 
-        $response = $this->controller->add($this->request('6VAL24_ORO', 2));
+        $response = $this->controller->add($this->request('6VAL24_GOLD', 2));
 
         self::assertSame(200, $response->getStatusCode());
         $body = json_decode((string) $response->getContent(), true);
         self::assertTrue($body['ok']);
         self::assertSame(2, $body['cart']['item_count']);
-        self::assertSame(['6VAL24_ORO' => 2], $this->builder->store->cartLines);
+        self::assertSame(['6VAL24_GOLD' => 2], $this->builder->store->cartLines);
 
         $events = $this->pendingAppEvents();
         self::assertCount(1, $events);
-        self::assertStringContainsString('(6VAL24_ORO), quantity 2', $events[0]);
-        self::assertStringContainsString('Set de bochas navideñas', $events[0]);
+        self::assertStringContainsString('(6VAL24_GOLD), quantity 2', $events[0]);
+        self::assertStringContainsString('Christmas bauble set', $events[0]);
     }
 
     public function testAnAddAttributesTheCartToTheConversation(): void
     {
         $this->seed(CatalogCapability::DETAILS, ['product_id' => '6VAL24']);
 
-        $this->controller->add($this->request('6VAL24_ORO', 2));
+        $this->controller->add($this->request('6VAL24_GOLD', 2));
 
         self::assertSame([$this->sessionId], $this->builder->store->attributed);
     }
 
     public function testARefusedAddAttributesNothing(): void
     {
-        $this->controller->add($this->request('TREN01'));
+        $this->controller->add($this->request('TRAIN01'));
 
         self::assertSame([], $this->builder->store->attributed);
     }
 
     public function testAnIdTheSessionNeverSawIsRefusedWithAShortReason(): void
     {
-        $response = $this->controller->add($this->request('TREN01'));
+        $response = $this->controller->add($this->request('TRAIN01'));
 
         self::assertSame(400, $response->getStatusCode());
         self::assertSame('not_in_conversation', $this->error($response));
@@ -96,7 +96,7 @@ final class DirectAddTest extends TestCase
 
     public function testAFamilyWithOptionsIsSentBackToTheAssistant(): void
     {
-        $this->seed(CatalogCapability::SEARCH, ['query' => 'bochas']);
+        $this->seed(CatalogCapability::SEARCH, ['query' => 'bauble']);
 
         $response = $this->controller->add($this->request('6VAL24'));
 
@@ -109,7 +109,7 @@ final class DirectAddTest extends TestCase
     {
         $this->seed(CatalogCapability::DETAILS, ['product_id' => '6VAL24']);
 
-        $response = $this->controller->add($this->request('6VAL24_PLATA'));
+        $response = $this->controller->add($this->request('6VAL24_SILVER'));
 
         self::assertSame(400, $response->getStatusCode());
         self::assertSame('out_of_stock', $this->error($response));

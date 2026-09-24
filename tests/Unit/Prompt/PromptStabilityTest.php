@@ -28,8 +28,8 @@ final class PromptStabilityTest extends TestCase
         $builder = new ShoppingAssistantBuilder();
         $prompt = $builder->prompt->build();
 
-        self::assertStringContainsString('You are el asistente de Acme Toys for Acme Toys', $prompt);
-        self::assertStringContainsString('grouped by these categories: Juguetería, Navidad.', $prompt, 'the catalog categories reach the Tools section');
+        self::assertStringContainsString('You are the Acme Toys assistant for Acme Toys', $prompt);
+        self::assertStringContainsString('grouped by these categories: Toys, Christmas.', $prompt, 'the catalog categories reach the Tools section');
         self::assertStringContainsString($builder->shopConfig->domainSearchNotes, $prompt, 'the store search notes reach the Tools section');
         self::assertStringContainsString('checkout stages a summary the customer confirms in the store', $prompt);
         self::assertStringContainsString('search_policies or get_fulfillment_options result', $prompt);
@@ -67,7 +67,7 @@ final class PromptStabilityTest extends TestCase
         self::assertSame([], $config->policyIntentTerms);
         self::assertSame([], $config->orderIntentTerms);
         self::assertSame([], $config->productIdPatterns);
-        self::assertStringContainsString('grouped by these categories: Juguetería, Navidad.', $prompt);
+        self::assertStringContainsString('grouped by these categories: Toys, Christmas.', $prompt);
         self::assertStringNotContainsString('pesos argentinos', $prompt);
     }
 }

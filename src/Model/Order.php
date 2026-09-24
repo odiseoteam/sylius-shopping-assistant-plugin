@@ -12,7 +12,7 @@ final readonly class Order
         public string $status,
         public \DateTimeImmutable $placedAt,
         public float $total,
-        public string $currency = 'ARS',
+        public string $currency,
         public array $lines = [],
         public ?string $paymentState = null,
         public ?string $shippingState = null,

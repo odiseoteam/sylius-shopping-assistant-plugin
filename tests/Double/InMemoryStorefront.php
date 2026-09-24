@@ -41,11 +41,11 @@ final class InMemoryStorefront implements CatalogReaderInterface, CartOperatorIn
 
     public function __construct()
     {
-        $this->products['TREN01'] = new Product('TREN01', 'Tren de madera', 12500.0, category: 'Juguetería', imageUrl: '/img/tren.jpg', url: '/products/tren');
-        $this->products['6VAL24'] = new Product('6VAL24', 'Set de bochas navideñas', 8000.0, category: 'Navidad', options: ['Color' => ['Oro', 'Plata']]);
-        $this->products['6VAL24_ORO'] = new Product('6VAL24_ORO', 'Set de bochas navideñas — Oro', 8000.0, optionValues: ['Color' => 'Oro'], variantOf: '6VAL24');
-        $this->products['6VAL24_PLATA'] = new Product('6VAL24_PLATA', 'Set de bochas navideñas — Plata', 8500.0, inStock: false, optionValues: ['Color' => 'Plata'], variantOf: '6VAL24');
-        $this->stock = ['TREN01' => 10, '6VAL24_ORO' => 3, '6VAL24_PLATA' => 0];
+        $this->products['TRAIN01'] = new Product('TRAIN01', 'Wooden train', 12500.0, 'ARS', category: 'Toys', imageUrl: '/img/train.jpg', url: '/products/train');
+        $this->products['6VAL24'] = new Product('6VAL24', 'Christmas bauble set', 8000.0, 'ARS', category: 'Christmas', options: ['Color' => ['Gold', 'Silver']]);
+        $this->products['6VAL24_GOLD'] = new Product('6VAL24_GOLD', 'Christmas bauble set — Gold', 8000.0, 'ARS', optionValues: ['Color' => 'Gold'], variantOf: '6VAL24');
+        $this->products['6VAL24_SILVER'] = new Product('6VAL24_SILVER', 'Christmas bauble set — Silver', 8500.0, 'ARS', inStock: false, optionValues: ['Color' => 'Silver'], variantOf: '6VAL24');
+        $this->stock = ['TRAIN01' => 10, '6VAL24_GOLD' => 3, '6VAL24_SILVER' => 0];
     }
 
     public function search(string $query, SearchFilters $filters, int $limit): array
@@ -71,12 +71,12 @@ final class InMemoryStorefront implements CatalogReaderInterface, CartOperatorIn
         }
         $variants = array_values(array_filter($this->products, static fn (Product $p): bool => $p->variantOf === $productId));
 
-        return new ProductDetails($product, 'Descripción larga.', ['Material' => 'madera'], $variants);
+        return new ProductDetails($product, 'Long description.', ['Material' => 'wood'], $variants);
     }
 
     public function rootCategories(): array
     {
-        return ['Juguetería', 'Navidad'];
+        return ['Toys', 'Christmas'];
     }
 
     public function cart(): Cart
@@ -100,7 +100,7 @@ final class InMemoryStorefront implements CatalogReaderInterface, CartOperatorIn
     {
         $wanted = $quantity + ($this->cartLines[$productId] ?? 0);
         if (($this->stock[$productId] ?? 0) < $wanted) {
-            throw new Unavailable(\sprintf('%s is not available in quantity %d; in stock: 6VAL24_ORO', $productId, $wanted));
+            throw new Unavailable(\sprintf('%s is not available in quantity %d; in stock: 6VAL24_GOLD', $productId, $wanted));
         }
         $this->cartLines[$productId] = $wanted;
 
@@ -134,7 +134,7 @@ final class InMemoryStorefront implements CatalogReaderInterface, CartOperatorIn
             throw new SignInRequired('guest');
         }
 
-        return [new Order('000001', 'fulfilled', new \DateTimeImmutable('2026-08-01'), 12500.0, 'ARS', [new OrderLine('TREN01', 'Tren de madera', 1, 12500.0)])];
+        return [new Order('000001', 'fulfilled', new \DateTimeImmutable('2026-08-01'), 12500.0, 'ARS', [new OrderLine('TRAIN01', 'Wooden train', 1, 12500.0)])];
     }
 
     public function find(string $orderId): ?Order
@@ -150,7 +150,7 @@ final class InMemoryStorefront implements CatalogReaderInterface, CartOperatorIn
 
     public function options(?string $postalCode): array
     {
-        return [new FulfillmentOption('retiro-local', 'pickup', 'Retiro por local', 0.0)];
+        return [new FulfillmentOption('store-pickup', 'pickup', 'Store pickup', 0.0, 'ARS')];
     }
 
     public function principalId(): string

@@ -11,7 +11,7 @@ final readonly class FulfillmentOption
         public string $method,
         public string $label,
         public ?float $fee,
-        public string $currency = 'ARS',
+        public string $currency,
         public ?string $eta = null,
         public ?string $note = null,
     ) {

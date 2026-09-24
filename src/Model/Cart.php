@@ -8,8 +8,8 @@ final readonly class Cart
 {
     /** @param list<CartLine> $lines */
     public function __construct(
-        public array $lines = [],
-        public string $currency = 'ARS',
+        public array $lines,
+        public string $currency,
         public float $itemsTotal = 0.0,
         public float $shippingTotal = 0.0,
         public float $promotionTotal = 0.0,

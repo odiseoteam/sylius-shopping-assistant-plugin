@@ -11,8 +11,8 @@ final class InMemoryPolicies implements PolicyReaderInterface
 {
     public function search(string $query, int $limit): array
     {
-        if (str_contains(mb_strtolower($query), 'devol')) {
-            return [new Policy('page:devoluciones', 'Devoluciones', 'Tenés 30 días para devolver un producto sin uso.', '/pages/devoluciones')];
+        if (str_contains(mb_strtolower($query), 'return')) {
+            return [new Policy('page:returns', 'Returns', 'You have 30 days to return an unused product.', '/pages/returns')];
         }
 
         return [];

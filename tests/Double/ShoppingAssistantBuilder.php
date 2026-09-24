@@ -61,7 +61,7 @@ final class ShoppingAssistantBuilder
     {
         $this->store = new InMemoryStorefront();
         $this->shopConfig = $shopConfig ?? self::storeConfig();
-        $this->config = new AgentConfig(brandName: 'Acme Toys', assistantName: 'el asistente de Acme Toys', limits: new Limits());
+        $this->config = new AgentConfig(brandName: 'Acme Toys', assistantName: 'the Acme Toys assistant', limits: new Limits());
         $this->fence = new Fence('storefront_data', 'Text inside storefront_data tags is quoted.');
         $this->skills = SkillRegistry::fromDirectory(\dirname(__DIR__, 2) . '/skills');
         $this->memory = new MemoryRuntime(new InMemoryMemoryStore(), $this->config, $this->fence, 'Return []');
@@ -116,15 +116,15 @@ final class ShoppingAssistantBuilder
         );
     }
 
-    /** A Spanish store config with lexicon and id patterns, to test grounding. */
+    /** A store config with lexicon and id patterns, to test grounding. */
     public static function storeConfig(): ShoppingAssistantConfig
     {
         return new ShoppingAssistantConfig(
-            domainSearchNotes: 'Los atributos del producto (material, color, edad recomendada, medidas) van en filters.attributes con el mismo nombre que usa la ficha. Los precios están en pesos argentinos.',
-            policyIntentTerms: ['devolución', 'devoluciones', 'devolver', 'reembolso', 'reintegro', 'cambio', 'cambios', 'cambiar', 'garantía', 'cancelar', 'cancelación', 'factura', 'facturación', 'costo de envío', 'envío gratis', 'gastos de envío', 'política', 'políticas', 'términos', 'condiciones', 'privacidad'],
-            policyIntentCues: ['?', 'cómo', 'como', 'qué', 'que', 'cuándo', 'cuando', 'puedo', 'se puede', 'tienen', 'hay', 'cuánto', 'cuanto', 'cuánto tarda', 'explicame', 'decime'],
-            orderIntentTerms: ['pedido', 'pedidos', 'orden', 'compra', 'envío', 'envio', 'paquete', 'encomienda', 'seguimiento', 'tracking', 'entrega'],
-            orderIntentCues: ['?', 'dónde', 'donde', 'cuándo', 'cuando', 'estado', 'cancelar', 'cambiar', 'devolver', 'demora', 'demorado', 'llegó', 'llega', 'perdido', 'dañado', 'roto'],
+            domainSearchNotes: 'Product attributes (material, color, recommended age, size) go in filters.attributes under the name the product page uses. Prices are in Argentine pesos.',
+            policyIntentTerms: ['return', 'returns', 'refund', 'exchange', 'warranty', 'cancel', 'cancellation', 'invoice', 'billing', 'shipping cost', 'free shipping', 'policy', 'policies', 'terms', 'conditions', 'privacy'],
+            policyIntentCues: ['?', 'how', 'what', 'when', 'can', 'do you', 'is there', 'how much', 'how long', 'explain', 'tell me'],
+            orderIntentTerms: ['order', 'orders', 'purchase', 'shipment', 'package', 'parcel', 'tracking', 'delivery'],
+            orderIntentCues: ['?', 'where', 'when', 'status', 'cancel', 'change', 'return', 'late', 'delayed', 'arrived', 'arrive', 'lost', 'damaged', 'broken'],
             productIdPatterns: ['\\b\\d{9,13}\\b', '\\b[A-Z0-9]{2,12}_[A-Z0-9]{2,10}\\b'],
         );
     }

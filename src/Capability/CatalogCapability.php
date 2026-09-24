@@ -53,12 +53,12 @@ final class CatalogCapability implements Capability
                             'type' => 'object',
                             'description' => 'Constraints the customer stated; leave guesses in the query.',
                             'properties' => [
-                                'category' => ['type' => 'string', 'description' => 'Catalog category (rubro) name.'],
+                                'category' => ['type' => 'string', 'description' => 'Catalog category name.'],
                                 'min_price' => ['type' => 'number', 'description' => 'Lowest acceptable price.'],
                                 'max_price' => ['type' => 'number', 'description' => 'Price ceiling the customer stated.'],
                                 'attributes' => [
                                     'type' => 'object',
-                                    'description' => 'Attribute filters as key/value pairs, e.g. {"material": "madera"}.',
+                                    'description' => 'Attribute filters as key/value pairs, e.g. {"material": "wood"}.',
                                     'additionalProperties' => ['type' => 'string'],
                                 ],
                                 'sort' => [

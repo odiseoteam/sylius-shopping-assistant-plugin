@@ -18,33 +18,33 @@ final class AgentSmokeTest extends TestCase
 {
     public function testAPlainTurnStreamsATextDelta(): void
     {
-        $builder = new ShoppingAssistantBuilder(new FakeProvider([FakeProvider::text('Hola, ¿qué estás buscando?')]));
-        $events = $this->turn($builder, 'hola');
+        $builder = new ShoppingAssistantBuilder(new FakeProvider([FakeProvider::text('Hi, what are you looking for?')]));
+        $events = $this->turn($builder, 'hi');
 
         $text = implode('', array_map(static fn (AgentEvent $e): string => $e->data['text'], $this->ofType($events, EventType::TextDelta)));
-        self::assertSame('Hola, ¿qué estás buscando?', $text);
+        self::assertSame('Hi, what are you looking for?', $text);
         self::assertSame(EventType::TurnComplete, $events[array_key_last($events)]->type);
     }
 
     public function testASearchThenACardRendersFromTheSessionsOwnResults(): void
     {
         $builder = new ShoppingAssistantBuilder(new FakeProvider([
-            FakeProvider::toolCall('search_products', ['query' => 'tren', 'status' => 'Buscando trenes'], 'tu-1'),
-            FakeProvider::toolCall('present_products', ['picks' => [['product_id' => 'TREN01', 'reason' => 'de madera']]], 'tu-2'),
-            FakeProvider::text('Ahí lo tenés.'),
+            FakeProvider::toolCall('search_products', ['query' => 'train', 'status' => 'Searching trains'], 'tu-1'),
+            FakeProvider::toolCall('present_products', ['picks' => [['product_id' => 'TRAIN01', 'reason' => 'wooden']]], 'tu-2'),
+            FakeProvider::text('There it is.'),
         ]));
         $state = new TurnState();
-        $events = $this->turn($builder, 'busco un tren', $state);
+        $events = $this->turn($builder, 'I am looking for a train', $state);
 
         $calls = $this->ofType($events, EventType::ToolCall);
         self::assertSame('search_products', $calls[0]->data['tool']);
-        self::assertSame('Buscando trenes', $calls[0]->data['label']);
+        self::assertSame('Searching trains', $calls[0]->data['label']);
 
         $ui = $this->ofType($events, EventType::Ui);
         self::assertCount(1, $ui);
         self::assertSame('products', $ui[0]->data['component']);
-        self::assertSame('Tren de madera', $ui[0]->data['payload']['picks'][0]['title']);
-        self::assertTrue($state->hasSeen('TREN01'));
+        self::assertSame('Wooden train', $ui[0]->data['payload']['picks'][0]['title']);
+        self::assertTrue($state->hasSeen('TRAIN01'));
     }
 
     /** @return list<AgentEvent> */
