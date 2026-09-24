@@ -59,18 +59,15 @@ jobs:
 
         env:
             APP_ENV: test
-            # The bundle is a private VCS repository until it is published.
-            COMPOSER_AUTH: ${{ secrets.COMPOSER_AUTH }}
 
         steps:
             -
                 uses: actions/checkout@v4
 
             -
-                # Until the bundle is on Packagist it comes from its private repository. Locally,
-                # composer.json links the checkout next to the plugin instead.
-                name: Add the bundle repository
-                run: composer config repositories.ai-conversational-agent-bundle vcs https://github.com/odiseoteam/ai-conversational-agent-bundle
+                # The path repository links the local checkout of the bundle; CI takes it from Packagist.
+                name: Remove the local bundle repository
+                run: composer config --unset repositories.ai-conversational-agent-bundle
 
             -
                 name: Build Sylius Test Application

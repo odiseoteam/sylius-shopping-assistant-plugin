@@ -49,8 +49,8 @@
         "symfony/webpack-encore-bundle": "^2.2"
     },
     "suggest": {},
-    "repositories": [
-        {
+    "repositories": {
+        "ai-conversational-agent-bundle": {
             "type": "path",
             "url": "../ai-conversational-agent-bundle",
             "options": {
@@ -60,7 +60,7 @@
                 }
             }
         }
-    ],
+    },
     "autoload": {
         "psr-4": {
             "Odiseo\\SyliusShoppingAssistantPlugin\\": "src/"
