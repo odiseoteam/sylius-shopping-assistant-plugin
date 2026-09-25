@@ -113,6 +113,7 @@ export default class extends Controller {
   // the next frame. Done here rather than with a CSS animation so it also runs on restore.
   enter() {
     clearTimeout(this.leaveTimer);
+    this.panelTarget.classList.remove('is-leaving');
     this.panelTarget.classList.add('is-entering');
     requestAnimationFrame(() => {
       requestAnimationFrame(() => this.panelTarget.classList.remove('is-entering'));
@@ -124,12 +125,12 @@ export default class extends Controller {
   leave() {
     const panel = this.panelTarget;
     if (this.hasVeilTarget) this.veilTarget.classList.remove('is-shown');
-    panel.classList.add('is-entering');
+    panel.classList.add('is-leaving', 'is-entering');
     clearTimeout(this.leaveTimer);
     this.leaveTimer = setTimeout(() => {
       panel.hidden = true;
-      panel.classList.remove('is-entering', 'is-wide');
-    }, this.durationMs('--sa-dur-panel'));
+      panel.classList.remove('is-entering', 'is-leaving', 'is-wide');
+    }, this.durationMs('--sa-dur-panel-out'));
   }
 
   // Read from the token so the wait never drifts from the stylesheet.
@@ -162,12 +163,17 @@ export default class extends Controller {
   // -- cart ----------------------------------------------------------------------
 
   // The shop owns its cart UI, so the button only announces the intent. Anything that calls
-  // `preventDefault` (an offcanvas, a drawer) takes over; otherwise the cart page is the default.
+  // `preventDefault` takes over; otherwise Sylius' cart offcanvas opens, or the cart page.
   openCart() {
     const event = new CustomEvent('agent:open-cart', { cancelable: true });
-    if (document.dispatchEvent(event) && this.cartUrlValue) {
-      window.location.assign(this.cartUrlValue);
+    if (!document.dispatchEvent(event)) return;
+
+    const offcanvas = document.getElementById('offcanvasCart');
+    if (offcanvas && window.bootstrap?.Offcanvas) {
+      window.bootstrap.Offcanvas.getOrCreateInstance(offcanvas).show();
+      return;
     }
+    if (this.cartUrlValue) window.location.assign(this.cartUrlValue);
   }
 
   // Only the latest request may write, so two quick changes cannot land out of order.

@@ -66,6 +66,7 @@ beforeEach(() => {
 afterEach(() => {
   application?.stop();
   document.body.innerHTML = '';
+  delete window.bootstrap;
 });
 
 describe('agent chat widget', () => {
@@ -110,5 +111,31 @@ describe('agent chat widget', () => {
 
     await vi.waitFor(() => expect(globalThis.fetch).toHaveBeenCalledWith('/agent/session', expect.anything()));
     await vi.waitFor(() => expect(JSON.parse(localStorage.getItem(STORAGE_KEY)).principal).toBe('customer-5'));
+  });
+
+  it("opens Sylius' cart offcanvas over the chat", async () => {
+    const show = vi.fn();
+    window.bootstrap = { Offcanvas: { getOrCreateInstance: vi.fn(() => ({ show })) } };
+    await mount('guest');
+    document.body.insertAdjacentHTML('beforeend', '<div id="offcanvasCart"></div>');
+
+    application.controllers[0].openCart();
+
+    expect(window.bootstrap.Offcanvas.getOrCreateInstance).toHaveBeenCalledWith(document.getElementById('offcanvasCart'));
+    expect(show).toHaveBeenCalled();
+  });
+
+  it('leaves the cart to a shop that handles the event', async () => {
+    const show = vi.fn();
+    window.bootstrap = { Offcanvas: { getOrCreateInstance: vi.fn(() => ({ show })) } };
+    await mount('guest');
+    document.body.insertAdjacentHTML('beforeend', '<div id="offcanvasCart"></div>');
+    const handle = (event) => event.preventDefault();
+    document.addEventListener('agent:open-cart', handle);
+
+    application.controllers[0].openCart();
+
+    expect(show).not.toHaveBeenCalled();
+    document.removeEventListener('agent:open-cart', handle);
   });
 });

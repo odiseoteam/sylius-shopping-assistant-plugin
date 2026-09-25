@@ -42,7 +42,8 @@
 
   // Panel moves get their own curve: it brakes later than `--sa-ease`, which reads as weight.
   --sa-ease-panel: cubic-bezier(0.32, 0.72, 0, 1);
-  --sa-dur-panel: 560ms;
+  --sa-dur-panel: 340ms;
+  --sa-dur-panel-out: 220ms;
   --sa-dur-expand: 640ms;
 
   --sa-width-docked: 560px;
@@ -123,16 +124,15 @@ $agent-mobile: 767.98px;
   transform: translateX(0);
   transition:
     transform var(--sa-dur-panel) var(--sa-ease-panel),
-    opacity var(--sa-dur-panel) var(--sa-ease-panel),
     width var(--sa-dur-expand) var(--sa-ease-panel);
 
   &[hidden] { display: none; }
 
   // Drawer entry: the panel slides in from the edge it is docked to.
-  &.is-entering {
-    transform: translateX(100%);
-    opacity: 0;
-  }
+  &.is-entering { transform: translateX(100%); }
+
+  // Closing is quicker than opening.
+  &.is-leaving { transition-duration: var(--sa-dur-panel-out), var(--sa-dur-expand); }
 
   // The conversation gets more room too, but through the same gutter formula: it only starts
   // growing once the panel is wider than the column, so it eases out instead of jumping.
