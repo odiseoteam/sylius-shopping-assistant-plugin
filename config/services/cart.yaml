@@ -23,3 +23,14 @@ services:
         class: Odiseo\SyliusShoppingAssistantPlugin\Cart\CartTurnHook
         arguments:
             - '@odiseo_sylius_shopping_assistant.cart.operator'
+
+    # The widget's cart badge: its first number on render, and later ones after the shop changes the cart.
+    odiseo_sylius_shopping_assistant.twig.extension.shop_cart:
+        class: Odiseo\SyliusShoppingAssistantPlugin\Twig\ShopCartExtension
+        tags: [twig.extension]
+
+    odiseo_sylius_shopping_assistant.twig.runtime.shop_cart:
+        class: Odiseo\SyliusShoppingAssistantPlugin\Twig\ShopCartRuntime
+        arguments:
+            - '@sylius.context.cart'
+        tags: [twig.runtime]

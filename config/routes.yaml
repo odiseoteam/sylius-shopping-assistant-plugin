@@ -13,5 +13,5 @@ odiseo_sylius_shopping_assistant_cart_add:
 # The badge's count after a cart change made outside the chat.
 odiseo_sylius_shopping_assistant_cart_count:
     path: /agent/cart/count
-    controller: Odiseo\SyliusShoppingAssistantPlugin\Controller\CartCountController
+    controller: odiseo_sylius_shopping_assistant.controller.cart_count
     methods: [GET]
