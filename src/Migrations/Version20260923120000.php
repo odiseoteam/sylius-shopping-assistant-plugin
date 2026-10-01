@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Odiseo\SyliusShoppingAssistantPlugin\Migrations;
 
 use Doctrine\DBAL\Schema\Schema;
+use Doctrine\DBAL\Types\Type;
 use Sylius\Bundle\CoreBundle\Doctrine\Migrations\AbstractMigration;
 
 /**
@@ -12,6 +13,8 @@ use Sylius\Bundle\CoreBundle\Doctrine\Migrations\AbstractMigration;
  *
  * MySQL and MariaDB. Version20260923120001 is the same migration for PostgreSQL; each skips on the platform the other
  * handles.
+ *
+ * The DC2Type column comments are written only on DBAL 3; DBAL 4 no longer reads them.
  */
 final class Version20260923120000 extends AbstractMigration
 {
@@ -22,10 +25,10 @@ final class Version20260923120000 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql('CREATE TABLE odiseo_agent_spend_entry (id INT AUTO_INCREMENT NOT NULL, session_id VARCHAR(64) NOT NULL, client_key VARCHAR(64) DEFAULT NULL, spent_on DATE NOT NULL COMMENT \'(DC2Type:date_immutable)\', usd NUMERIC(12, 6) NOT NULL, model VARCHAR(64) DEFAULT NULL, input_tokens INT NOT NULL, output_tokens INT NOT NULL, cache_creation_tokens INT NOT NULL, cache_read_tokens INT NOT NULL, created_at DATETIME NOT NULL COMMENT \'(DC2Type:datetime_immutable)\', INDEX idx_agent_spend_session (session_id), INDEX idx_agent_spend_day (spent_on), INDEX idx_agent_spend_client (client_key, spent_on), PRIMARY KEY(id)) DEFAULT CHARACTER SET UTF8 COLLATE `UTF8_unicode_ci` ENGINE = InnoDB');
-        $this->addSql('CREATE TABLE odiseo_agent_message (id INT AUTO_INCREMENT NOT NULL, conversation_id INT NOT NULL, position INT NOT NULL, role VARCHAR(16) NOT NULL, text LONGTEXT DEFAULT NULL, payload JSON NOT NULL, created_at DATETIME NOT NULL COMMENT \'(DC2Type:datetime_immutable)\', UNIQUE INDEX uniq_odiseo_agent_message_position (conversation_id, position), INDEX IDX_B9E774F69AC0396 (conversation_id), PRIMARY KEY(id)) DEFAULT CHARACTER SET UTF8 COLLATE `UTF8_unicode_ci` ENGINE = InnoDB');
-        $this->addSql('CREATE TABLE odiseo_agent_conversation (id INT AUTO_INCREMENT NOT NULL, channel_id INT DEFAULT NULL, customer_id INT DEFAULT NULL, order_id INT DEFAULT NULL, session_id VARCHAR(64) NOT NULL, principal_id VARCHAR(255) NOT NULL, version INT DEFAULT 1 NOT NULL, state JSON NOT NULL, pending_app_events JSON NOT NULL, created_at DATETIME NOT NULL COMMENT \'(DC2Type:datetime_immutable)\', updated_at DATETIME NOT NULL COMMENT \'(DC2Type:datetime_immutable)\', expires_at DATETIME NOT NULL COMMENT \'(DC2Type:datetime_immutable)\', INDEX idx_odiseo_agent_conversation_channel (channel_id), INDEX idx_odiseo_agent_conversation_order (order_id), INDEX idx_agent_conversation_principal (principal_id, expires_at, updated_at), INDEX idx_agent_conversation_expires (expires_at), UNIQUE INDEX uniq_agent_conversation_session (session_id), INDEX IDX_C4BD8CC99395C3F3 (customer_id), PRIMARY KEY(id)) DEFAULT CHARACTER SET UTF8 COLLATE `UTF8_unicode_ci` ENGINE = InnoDB');
-        $this->addSql('CREATE TABLE odiseo_agent_memory_fact (id INT AUTO_INCREMENT NOT NULL, subject VARCHAR(255) NOT NULL, fact_key VARCHAR(255) NOT NULL, fact_value LONGTEXT NOT NULL, category VARCHAR(32) NOT NULL, source_session VARCHAR(64) DEFAULT NULL, updated_at DATETIME NOT NULL COMMENT \'(DC2Type:datetime_immutable)\', INDEX idx_agent_memory_fact_updated (subject, updated_at), UNIQUE INDEX uniq_agent_memory_fact_subject_key (subject, fact_key), PRIMARY KEY(id)) DEFAULT CHARACTER SET UTF8 COLLATE `UTF8_unicode_ci` ENGINE = InnoDB');
+        $this->addSql('CREATE TABLE odiseo_agent_spend_entry (id INT AUTO_INCREMENT NOT NULL, session_id VARCHAR(64) NOT NULL, client_key VARCHAR(64) DEFAULT NULL, spent_on DATE NOT NULL' . $this->typeComment('date_immutable') . ', usd NUMERIC(12, 6) NOT NULL, model VARCHAR(64) DEFAULT NULL, input_tokens INT NOT NULL, output_tokens INT NOT NULL, cache_creation_tokens INT NOT NULL, cache_read_tokens INT NOT NULL, created_at DATETIME NOT NULL' . $this->typeComment('datetime_immutable') . ', INDEX idx_agent_spend_session (session_id), INDEX idx_agent_spend_day (spent_on), INDEX idx_agent_spend_client (client_key, spent_on), PRIMARY KEY(id)) DEFAULT CHARACTER SET UTF8 COLLATE `UTF8_unicode_ci` ENGINE = InnoDB');
+        $this->addSql('CREATE TABLE odiseo_agent_message (id INT AUTO_INCREMENT NOT NULL, conversation_id INT NOT NULL, position INT NOT NULL, role VARCHAR(16) NOT NULL, text LONGTEXT DEFAULT NULL, payload JSON NOT NULL, created_at DATETIME NOT NULL' . $this->typeComment('datetime_immutable') . ', UNIQUE INDEX uniq_odiseo_agent_message_position (conversation_id, position), INDEX IDX_B9E774F69AC0396 (conversation_id), PRIMARY KEY(id)) DEFAULT CHARACTER SET UTF8 COLLATE `UTF8_unicode_ci` ENGINE = InnoDB');
+        $this->addSql('CREATE TABLE odiseo_agent_conversation (id INT AUTO_INCREMENT NOT NULL, channel_id INT DEFAULT NULL, customer_id INT DEFAULT NULL, order_id INT DEFAULT NULL, session_id VARCHAR(64) NOT NULL, principal_id VARCHAR(255) NOT NULL, version INT DEFAULT 1 NOT NULL, state JSON NOT NULL, pending_app_events JSON NOT NULL, created_at DATETIME NOT NULL' . $this->typeComment('datetime_immutable') . ', updated_at DATETIME NOT NULL' . $this->typeComment('datetime_immutable') . ', expires_at DATETIME NOT NULL' . $this->typeComment('datetime_immutable') . ', INDEX idx_odiseo_agent_conversation_channel (channel_id), INDEX idx_odiseo_agent_conversation_order (order_id), INDEX idx_agent_conversation_principal (principal_id, expires_at, updated_at), INDEX idx_agent_conversation_expires (expires_at), UNIQUE INDEX uniq_agent_conversation_session (session_id), INDEX IDX_C4BD8CC99395C3F3 (customer_id), PRIMARY KEY(id)) DEFAULT CHARACTER SET UTF8 COLLATE `UTF8_unicode_ci` ENGINE = InnoDB');
+        $this->addSql('CREATE TABLE odiseo_agent_memory_fact (id INT AUTO_INCREMENT NOT NULL, subject VARCHAR(255) NOT NULL, fact_key VARCHAR(255) NOT NULL, fact_value LONGTEXT NOT NULL, category VARCHAR(32) NOT NULL, source_session VARCHAR(64) DEFAULT NULL, updated_at DATETIME NOT NULL' . $this->typeComment('datetime_immutable') . ', INDEX idx_agent_memory_fact_updated (subject, updated_at), UNIQUE INDEX uniq_agent_memory_fact_subject_key (subject, fact_key), PRIMARY KEY(id)) DEFAULT CHARACTER SET UTF8 COLLATE `UTF8_unicode_ci` ENGINE = InnoDB');
         $this->addSql('ALTER TABLE odiseo_agent_message ADD CONSTRAINT FK_B9E774F69AC0396 FOREIGN KEY (conversation_id) REFERENCES odiseo_agent_conversation (id) ON DELETE CASCADE');
         $this->addSql('ALTER TABLE odiseo_agent_conversation ADD CONSTRAINT FK_C4BD8CC972F5A1AA FOREIGN KEY (channel_id) REFERENCES sylius_channel (id) ON DELETE SET NULL');
         $this->addSql('ALTER TABLE odiseo_agent_conversation ADD CONSTRAINT FK_C4BD8CC99395C3F3 FOREIGN KEY (customer_id) REFERENCES sylius_customer (id) ON DELETE SET NULL');
@@ -42,5 +45,10 @@ final class Version20260923120000 extends AbstractMigration
         $this->addSql('DROP TABLE odiseo_agent_conversation');
         $this->addSql('DROP TABLE odiseo_agent_memory_fact');
         $this->addSql('DROP TABLE odiseo_agent_spend_entry');
+    }
+
+    private function typeComment(string $type): string
+    {
+        return method_exists(Type::class, 'requiresSQLCommentHint') ? sprintf(" COMMENT '(DC2Type:%s)'", $type) : '';
     }
 }
