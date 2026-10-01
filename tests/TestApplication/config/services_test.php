@@ -8,12 +8,20 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 use Tests\Odiseo\SyliusShoppingAssistantPlugin\Provider\ScriptedModelProvider;
 
 return function (ContainerConfigurator $container) {
-    // The test application never calls a real model: tests script the turns they expect.
+    // Tests script the turns they expect; outside them, TEST_APP_MODEL_PROVIDER picks the model.
     $services = $container->services();
     $services->set(ScriptedModelProvider::class)->public();
-    $services->alias(ModelProvider::class, ScriptedModelProvider::class);
 
-    if (!str_starts_with($container->env(), 'test')) {
+    $isTest = str_starts_with($container->env(), 'test');
+    $provider = $isTest ? 'scripted' : ($_SERVER['TEST_APP_MODEL_PROVIDER'] ?? 'scripted');
+    // anthropic keeps the bundle's alias to its Anthropic adapter.
+    if ('scripted' === $provider) {
+        $services->alias(ModelProvider::class, ScriptedModelProvider::class);
+    } elseif ('anthropic' !== $provider) {
+        throw new \InvalidArgumentException(sprintf('Unknown TEST_APP_MODEL_PROVIDER "%s": use scripted or anthropic.', $provider));
+    }
+
+    if (!$isTest) {
         return;
     }
 

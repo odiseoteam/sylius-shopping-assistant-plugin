@@ -18,7 +18,16 @@ make load-fixtures   # Sylius fixtures
 ```
 
 The model is never called in tests: the test application scripts its answers
-(`tests/TestApplication/src/Provider/ScriptedModelProvider.php`).
+(`tests/TestApplication/src/Provider/ScriptedModelProvider.php`). To chat with a real model in the
+browser, set in `tests/TestApplication/.env.local` and clear the cache:
+
+```bash
+TEST_APP_MODEL_PROVIDER=anthropic
+ANTHROPIC_API_KEY=...
+# Optional: a cheaper model; Haiku needs the thinking effort off.
+SHOPPING_ASSISTANT_TURN_MODEL=claude-haiku-4-5
+SHOPPING_ASSISTANT_TURN_THINKING_EFFORT=off
+```
 
 ## Running the checks
 

@@ -20,6 +20,15 @@ odiseo_sylius_shopping_assistant:
         order_terms: [order, orders, tracking, package]
         order_cues: ['?', where, when, status]
         product_id_patterns: ['\b[a-z][a-z0-9]*(?:_[a-z0-9]+){1,6}\b']
+    models:
+        turn: '%env(SHOPPING_ASSISTANT_TURN_MODEL)%'
+        thinking_effort: '%env(SHOPPING_ASSISTANT_TURN_THINKING_EFFORT)%'
+
+# Used only when TEST_APP_MODEL_PROVIDER is anthropic.
+ai:
+    platform:
+        anthropic:
+            api_key: '%env(ANTHROPIC_API_KEY)%'
 
 when@test:
     # Each test scripts every model call it expects; memory extraction would add one per turn.
