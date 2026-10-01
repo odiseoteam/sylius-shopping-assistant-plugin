@@ -1,4 +1,8 @@
 sylius_grid:
+    # Declared here rather than on the filter's service tag: grid-bundle 1.13 ignores the tag's `template`.
+    templates:
+        filter:
+            odiseo_sylius_shopping_assistant_conversation_stage: '@SyliusAdmin/shared/grid/filter/select.html.twig'
     grids:
         odiseo_sylius_shopping_assistant_admin_conversation:
             driver:

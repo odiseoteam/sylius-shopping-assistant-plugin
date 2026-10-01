@@ -4,14 +4,9 @@ services:
         tags:
             - { name: kernel.event_listener, event: sylius.menu.admin.main, method: addAdminMenuItems }
 
-    # Tagged by hand: autoconfiguration only covers #[AsFilter], which older grid bundles lack.
     odiseo_sylius_shopping_assistant.grid.filter.conversation_stage:
         class: Odiseo\SyliusShoppingAssistantPlugin\Grid\Filter\ConversationStageFilter
-        tags:
-            - name: sylius.grid_filter
-              type: odiseo_sylius_shopping_assistant_conversation_stage
-              form_type: Sylius\Bundle\GridBundle\Form\Type\Filter\SelectFilterType
-              template: '@SyliusAdmin/shared/grid/filter/select.html.twig'
+        tags: [sylius.grid_filter]
 
     odiseo_sylius_shopping_assistant.statistics.provider:
         class: Odiseo\SyliusShoppingAssistantPlugin\Statistics\ConversationStatisticsProvider
