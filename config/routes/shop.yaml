@@ -5,13 +5,13 @@ odiseo_ai_conversational_agent:
     prefix: /agent
 
 # A shop action outside a turn: the card's "Add" button.
-odiseo_sylius_shopping_assistant_cart_add:
+odiseo_shopping_assistant_cart_add:
     path: /agent/cart/add
-    controller: odiseo_sylius_shopping_assistant.controller.cart::add
+    controller: odiseo_shopping_assistant.controller.cart::add
     methods: [POST]
 
 # The badge's count after a cart change made outside the chat.
-odiseo_sylius_shopping_assistant_cart_count:
+odiseo_shopping_assistant_cart_count:
     path: /agent/cart/count
-    controller: odiseo_sylius_shopping_assistant.controller.cart_count
+    controller: odiseo_shopping_assistant.controller.cart_count
     methods: [GET]

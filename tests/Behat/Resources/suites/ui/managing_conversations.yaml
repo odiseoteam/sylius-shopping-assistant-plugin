@@ -11,8 +11,8 @@ default:
                 - sylius.behat.context.setup.channel
                 - sylius.behat.context.setup.product
                 - sylius.behat.context.setup.admin_security
-                - odiseo_sylius_shopping_assistant.behat.context.setup.conversation
+                - odiseo_shopping_assistant.behat.context.setup.conversation
 
-                - odiseo_sylius_shopping_assistant.behat.context.ui.admin.managing_conversations
+                - odiseo_shopping_assistant.behat.context.ui.admin.managing_conversations
             filters:
                 tags: "@managing_conversations&&@ui"

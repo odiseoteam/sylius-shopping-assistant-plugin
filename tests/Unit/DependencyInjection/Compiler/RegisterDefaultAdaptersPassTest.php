@@ -20,10 +20,10 @@ use Symfony\Component\DependencyInjection\Definition;
 final class RegisterDefaultAdaptersPassTest extends TestCase
 {
     private const ADAPTERS = [
-        'odiseo_sylius_shopping_assistant.catalog.reader.doctrine' => DoctrineCatalogReader::class,
-        'odiseo_sylius_shopping_assistant.policy.reader.markdown' => MarkdownPolicyReader::class,
-        'odiseo_sylius_shopping_assistant.shipping.postal_code_hint.cart' => CartPostalCodeHint::class,
-        'odiseo_sylius_shopping_assistant.order.tracking_url_resolver.shipment' => ShipmentTrackingUrlResolver::class,
+        'odiseo_shopping_assistant.catalog.reader.doctrine' => DoctrineCatalogReader::class,
+        'odiseo_shopping_assistant.policy.reader.markdown' => MarkdownPolicyReader::class,
+        'odiseo_shopping_assistant.shipping.postal_code_hint.cart' => CartPostalCodeHint::class,
+        'odiseo_shopping_assistant.order.tracking_url_resolver.shipment' => ShipmentTrackingUrlResolver::class,
     ];
 
     public function testEachPortGetsItsSyliusAdapter(): void
@@ -32,20 +32,20 @@ final class RegisterDefaultAdaptersPassTest extends TestCase
 
         (new RegisterDefaultAdaptersPass())->process($container);
 
-        self::assertSame('odiseo_sylius_shopping_assistant.catalog.reader.doctrine', (string) $container->getAlias(CatalogReaderInterface::class));
-        self::assertSame('odiseo_sylius_shopping_assistant.policy.reader.markdown', (string) $container->getAlias(PolicyReaderInterface::class));
-        self::assertSame('odiseo_sylius_shopping_assistant.shipping.postal_code_hint.cart', (string) $container->getAlias(PostalCodeHintInterface::class));
-        self::assertSame('odiseo_sylius_shopping_assistant.order.tracking_url_resolver.shipment', (string) $container->getAlias(TrackingUrlResolverInterface::class));
+        self::assertSame('odiseo_shopping_assistant.catalog.reader.doctrine', (string) $container->getAlias(CatalogReaderInterface::class));
+        self::assertSame('odiseo_shopping_assistant.policy.reader.markdown', (string) $container->getAlias(PolicyReaderInterface::class));
+        self::assertSame('odiseo_shopping_assistant.shipping.postal_code_hint.cart', (string) $container->getAlias(PostalCodeHintInterface::class));
+        self::assertSame('odiseo_shopping_assistant.order.tracking_url_resolver.shipment', (string) $container->getAlias(TrackingUrlResolverInterface::class));
     }
 
     public function testAnAliasSetByTheStoreIsKept(): void
     {
         $container = $this->container([]);
-        $container->setAlias(CatalogReaderInterface::class, 'odiseo_sylius_shopping_assistant.catalog.reader.doctrine');
+        $container->setAlias(CatalogReaderInterface::class, 'odiseo_shopping_assistant.catalog.reader.doctrine');
 
         (new RegisterDefaultAdaptersPass())->process($container);
 
-        self::assertSame('odiseo_sylius_shopping_assistant.catalog.reader.doctrine', (string) $container->getAlias(CatalogReaderInterface::class));
+        self::assertSame('odiseo_shopping_assistant.catalog.reader.doctrine', (string) $container->getAlias(CatalogReaderInterface::class));
     }
 
     /** @param array<string, string> $bundles */

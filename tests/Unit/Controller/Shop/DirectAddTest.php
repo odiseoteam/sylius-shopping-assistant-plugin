@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Tests\Odiseo\SyliusShoppingAssistantPlugin\Unit\Controller;
+namespace Tests\Odiseo\SyliusShoppingAssistantPlugin\Unit\Controller\Shop;
 
 use Odiseo\AiConversationalAgentBundle\Bridge\Symfony\Session\SessionResolver;
 use Odiseo\AiConversationalAgentBundle\Execution\HostToolInvoker;
 use Odiseo\AiConversationalAgentBundle\Session\InMemorySessionStore;
 use Odiseo\SyliusShoppingAssistantPlugin\Capability\CatalogCapability;
-use Odiseo\SyliusShoppingAssistantPlugin\Controller\CartController;
+use Odiseo\SyliusShoppingAssistantPlugin\Controller\Shop\CartController;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\HttpFoundation\Request;
@@ -16,6 +16,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\RateLimiter\Storage\InMemoryStorage;
 use Symfony\Component\Translation\IdentityTranslator;
+use Tests\Odiseo\SyliusShoppingAssistantPlugin\Double\Dig;
 use Tests\Odiseo\SyliusShoppingAssistantPlugin\Double\ShoppingAssistantBuilder;
 
 /** The "Add" button: same gates as the model, cart written, note for the next turn. */
@@ -58,8 +59,8 @@ final class DirectAddTest extends TestCase
 
         self::assertSame(200, $response->getStatusCode());
         $body = json_decode((string) $response->getContent(), true);
-        self::assertTrue($body['ok']);
-        self::assertSame(2, $body['cart']['item_count']);
+        self::assertTrue(Dig::value($body, 'ok'));
+        self::assertSame(2, Dig::value($body, 'cart', 'item_count'));
         self::assertSame(['6VAL24_GOLD' => 2], $this->builder->store->cartLines);
 
         $events = $this->pendingAppEvents();
@@ -140,7 +141,7 @@ final class DirectAddTest extends TestCase
     /** The rejected response's code; the translated `message` isn't tested here. */
     private function error(Response $response): string
     {
-        return (string) json_decode((string) $response->getContent(), true)['code'];
+        return Dig::string(json_decode((string) $response->getContent(), true), 'code');
     }
 
     private function request(string $productId, int $quantity = 1): Request

@@ -7,8 +7,8 @@ namespace Tests\Odiseo\SyliusShoppingAssistantPlugin\Double;
 use Odiseo\SyliusShoppingAssistantPlugin\Cart\CartOperatorInterface;
 use Odiseo\SyliusShoppingAssistantPlugin\Catalog\CatalogReaderInterface;
 use Odiseo\SyliusShoppingAssistantPlugin\Context\ShopperContextInterface;
-use Odiseo\SyliusShoppingAssistantPlugin\Exception\SignInRequired;
-use Odiseo\SyliusShoppingAssistantPlugin\Exception\Unavailable;
+use Odiseo\SyliusShoppingAssistantPlugin\Exception\SignInRequiredException;
+use Odiseo\SyliusShoppingAssistantPlugin\Exception\UnavailableException;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\Cart;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\CartLine;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\FulfillmentOption;
@@ -100,7 +100,7 @@ final class InMemoryStorefront implements CatalogReaderInterface, CartOperatorIn
     {
         $wanted = $quantity + ($this->cartLines[$productId] ?? 0);
         if (($this->stock[$productId] ?? 0) < $wanted) {
-            throw new Unavailable(\sprintf('%s is not available in quantity %d; in stock: 6VAL24_GOLD', $productId, $wanted));
+            throw new UnavailableException(\sprintf('%s is not available in quantity %d; in stock: 6VAL24_GOLD', $productId, $wanted));
         }
         $this->cartLines[$productId] = $wanted;
 
@@ -131,7 +131,7 @@ final class InMemoryStorefront implements CatalogReaderInterface, CartOperatorIn
     public function recent(int $limit): array
     {
         if ($this->guest) {
-            throw new SignInRequired('guest');
+            throw new SignInRequiredException('guest');
         }
 
         return [new Order('000001', 'fulfilled', new \DateTimeImmutable('2026-08-01'), 12500.0, 'ARS', [new OrderLine('TRAIN01', 'Wooden train', 1, 12500.0)])];

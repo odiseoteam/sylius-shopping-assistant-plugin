@@ -2,11 +2,11 @@
 # is linked to the channel and customer, the cart is saved before each turn, the console pushes a
 # session and every request carries the shop context.
 services:
-    Odiseo\AiConversationalAgentBundle\Host\PrincipalResolver: '@odiseo_sylius_shopping_assistant.context.shopper'
-    Odiseo\AiConversationalAgentBundle\Bridge\Doctrine\ConversationInitializer: '@odiseo_sylius_shopping_assistant.conversation.initializer'
-    Odiseo\AiConversationalAgentBundle\Host\TurnHook: '@odiseo_sylius_shopping_assistant.cart.turn_hook'
-    Odiseo\AiConversationalAgentBundle\Host\ConsoleEnvironment: '@odiseo_sylius_shopping_assistant.context.console_shop_session'
-    Odiseo\AiConversationalAgentBundle\Agent\ContextProvider: '@odiseo_sylius_shopping_assistant.prompt.shop_context_provider'
+    Odiseo\AiConversationalAgentBundle\Host\PrincipalResolver: '@odiseo_shopping_assistant.context.shopper'
+    Odiseo\AiConversationalAgentBundle\Bridge\Doctrine\ConversationInitializer: '@odiseo_shopping_assistant.conversation.initializer'
+    Odiseo\AiConversationalAgentBundle\Host\TurnHook: '@odiseo_shopping_assistant.cart.turn_hook'
+    Odiseo\AiConversationalAgentBundle\Host\ConsoleEnvironment: '@odiseo_shopping_assistant.context.console_shop_session'
+    Odiseo\AiConversationalAgentBundle\Agent\ContextProvider: '@odiseo_shopping_assistant.prompt.shop_context_provider'
 
     odiseo_ai_conversational_agent.execution.wording:
         class: Odiseo\AiConversationalAgentBundle\Execution\ExecutorWording

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Odiseo\SyliusShoppingAssistantPlugin\Integration;
 
 use Odiseo\AiConversationalAgentBundle\Provider\Fake\FakeProvider;
+use Sylius\Component\Core\Model\CustomerInterface;
 use Sylius\Component\Core\Model\ShopUserInterface;
 use Sylius\Component\Core\OrderCheckoutStates;
 
@@ -23,8 +24,10 @@ final class OrdersTest extends IntegrationTestCase
         $events = $this->chat($this->startSession(), 'Where are my orders?');
 
         self::assertSame([], self::ofType($events, 'error'));
-        $result = $this->toolResult($this->lastModelRequest()?->messages ?? []);
-        foreach ($user->getCustomer()?->getOrders() ?? [] as $order) {
+        $result = $this->toolResult($this->lastModelRequest()->messages ?? []);
+        $customer = $user->getCustomer();
+        self::assertInstanceOf(CustomerInterface::class, $customer);
+        foreach ($customer->getOrders() as $order) {
             if (OrderCheckoutStates::STATE_COMPLETED === $order->getCheckoutState()) {
                 self::assertStringContainsString((string) $order->getNumber(), $result);
             }
@@ -40,7 +43,7 @@ final class OrdersTest extends IntegrationTestCase
 
         $this->chat($this->startSession(), 'Where is my order?');
 
-        self::assertStringContainsStringIgnoringCase('sign in', $this->toolResult($this->lastModelRequest()?->messages ?? []));
+        self::assertStringContainsStringIgnoringCase('sign in', $this->toolResult($this->lastModelRequest()->messages ?? []));
     }
 
     private function userWithOrders(): ShopUserInterface

@@ -1,7 +1,7 @@
-odiseo_sylius_shopping_assistant_admin_conversation:
+odiseo_shopping_assistant_admin_conversation:
     resource: admin/conversation.yaml
 
-odiseo_sylius_shopping_assistant_admin_statistics:
+odiseo_shopping_assistant_admin_statistics:
     path: /shopping-assistant/statistics
     methods: [GET]
-    controller: odiseo_sylius_shopping_assistant.controller.admin.statistics
+    controller: odiseo_shopping_assistant.controller.admin.statistics

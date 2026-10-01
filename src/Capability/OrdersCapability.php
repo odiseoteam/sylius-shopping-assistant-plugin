@@ -17,11 +17,11 @@ use Odiseo\AiConversationalAgentBundle\Grounding\Matcher;
 use Odiseo\AiConversationalAgentBundle\Presentation\EnrichmentContext;
 use Odiseo\AiConversationalAgentBundle\Presentation\PayloadGuard;
 use Odiseo\AiConversationalAgentBundle\Presentation\PresentationComponent;
-use Odiseo\AiConversationalAgentBundle\Presentation\PresentationRefused;
+use Odiseo\AiConversationalAgentBundle\Presentation\PresentationRefusedException;
 use Odiseo\AiConversationalAgentBundle\Session\SeenRecord;
 use Odiseo\AiConversationalAgentBundle\Session\TurnState;
 use Odiseo\AiConversationalAgentBundle\Streaming\ToolOutcome;
-use Odiseo\SyliusShoppingAssistantPlugin\Exception\SignInRequired;
+use Odiseo\SyliusShoppingAssistantPlugin\Exception\SignInRequiredException;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\Order;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\Product;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\Scalar;
@@ -124,7 +124,7 @@ final class OrdersCapability implements Capability, DomainErrorMapper
 
     public function mapError(\Throwable $error, ExecutorWording $wording): ?ToolOutcome
     {
-        if ($error instanceof SignInRequired) {
+        if ($error instanceof SignInRequiredException) {
             return ToolOutcome::error('Order history needs a signed-in customer and this session is a guest. Ask the customer to sign in to their account and try again; do not guess at any order.');
         }
 
@@ -207,7 +207,7 @@ final class OrdersCapability implements Capability, DomainErrorMapper
         $orderId = Scalar::string($payload['order_id'] ?? null);
         $record = $context->tools->state->seen($orderId);
         if (null === $record || Provenance::KIND_ORDER !== $record->kind) {
-            throw new PresentationRefused(\sprintf('order %s was not returned by get_orders or get_order_status in this session; read it first, then call %s again.', $orderId, self::PRESENT), ProvenanceGate::NAME);
+            throw new PresentationRefusedException(\sprintf('order %s was not returned by get_orders or get_order_status in this session; read it first, then call %s again.', $orderId, self::PRESENT), ProvenanceGate::NAME);
         }
 
         return array_filter([

@@ -32,7 +32,7 @@ jobs:
                 php: ["8.3"]
                 # The bundle requires Symfony ^7.3, so every Sylius version runs on 7.4.
                 symfony: ["^7.4"]
-                sylius: ["~2.0.0", "~2.1.0", "~2.2.0"]
+                sylius: ["~2.0.0", "~2.1.0", "~2.2.0", "~2.3.0"]
                 database: ["mysql:8.4"]
                 node: ["22.x"]
 
@@ -123,8 +123,8 @@ jobs:
                 run: vendor/bin/composer-dependency-analyser
 
             -
-                name: Run Non-unit PHPUnit tests
-                run: vendor/bin/phpunit --colors=always --testsuite=non-unit
+                name: Run integration and functional PHPUnit tests
+                run: vendor/bin/phpunit --colors=always --testsuite=integration,functional
 
             -
                 name: Run Behat

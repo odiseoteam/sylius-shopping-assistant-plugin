@@ -6,6 +6,6 @@
 {% set value %}{% for currency, sale in sales %}{{ money.format(sale.revenue, currency) }}{{ not loop.last ? ' · ' }}{% else %}-{% endfor %}{% endset %}
 {% set orders = 0 %}{% for sale in sales %}{% set orders = orders + sale.orders %}{% endfor %}
 
-{{ stat.card('tabler:coins', 'odiseo_sylius_shopping_assistant.ui.stat_revenue', value,
-    'odiseo_sylius_shopping_assistant.ui.stat_orders'|trans({ '%count%': orders }),
+{{ stat.card('tabler:coins', 'odiseo_shopping_assistant.ui.stat_revenue', value,
+    'odiseo_shopping_assistant.ui.stat_orders'|trans({ '%count%': orders }),
     stat.grid_url(hookable_metadata.context, 'ordered')) }}

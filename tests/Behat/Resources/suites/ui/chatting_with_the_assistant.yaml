@@ -10,8 +10,8 @@ default:
 
                 - sylius.behat.context.setup.channel
                 - sylius.behat.context.setup.product
-                - odiseo_sylius_shopping_assistant.behat.context.setup.conversation
+                - odiseo_shopping_assistant.behat.context.setup.conversation
 
-                - odiseo_sylius_shopping_assistant.behat.context.ui.shop.chatting_with_the_assistant
+                - odiseo_shopping_assistant.behat.context.ui.shop.chatting_with_the_assistant
             filters:
                 tags: "@chatting_with_the_assistant&&@ui"

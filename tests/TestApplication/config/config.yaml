@@ -36,7 +36,7 @@ when@test:
 
     framework:
         rate_limiter:
-            agent_session_start: { policy: no_limit }
-            agent_chat_turn: { policy: no_limit }
-            agent_chat_turn_per_session: { policy: no_limit }
-            agent_cart_action: { policy: no_limit }
+            odiseo_agent_session_start: { policy: no_limit }
+            odiseo_agent_chat_turn: { policy: no_limit }
+            odiseo_agent_chat_turn_per_session: { policy: no_limit }
+            odiseo_shopping_assistant_cart_action: { policy: no_limit }

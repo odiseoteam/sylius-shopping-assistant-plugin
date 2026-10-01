@@ -11,6 +11,7 @@ use Odiseo\AiConversationalAgentBundle\Session\TurnState;
 use Odiseo\AiConversationalAgentBundle\Streaming\AgentEvent;
 use Odiseo\AiConversationalAgentBundle\Streaming\EventType;
 use PHPUnit\Framework\TestCase;
+use Tests\Odiseo\SyliusShoppingAssistantPlugin\Double\Dig;
 use Tests\Odiseo\SyliusShoppingAssistantPlugin\Double\ShoppingAssistantBuilder;
 
 /** The full loop on a scripted provider: a text turn and a turn with a search and a card. */
@@ -21,9 +22,9 @@ final class AgentSmokeTest extends TestCase
         $builder = new ShoppingAssistantBuilder(new FakeProvider([FakeProvider::text('Hi, what are you looking for?')]));
         $events = $this->turn($builder, 'hi');
 
-        $text = implode('', array_map(static fn (AgentEvent $e): string => $e->data['text'], $this->ofType($events, EventType::TextDelta)));
+        $text = implode('', array_map(static fn (AgentEvent $e): string => Dig::string($e->data, 'text'), $this->ofType($events, EventType::TextDelta)));
         self::assertSame('Hi, what are you looking for?', $text);
-        self::assertSame(EventType::TurnComplete, $events[array_key_last($events)]->type);
+        self::assertSame(EventType::TurnComplete, array_pop($events)?->type);
     }
 
     public function testASearchThenACardRendersFromTheSessionsOwnResults(): void
@@ -43,7 +44,7 @@ final class AgentSmokeTest extends TestCase
         $ui = $this->ofType($events, EventType::Ui);
         self::assertCount(1, $ui);
         self::assertSame('products', $ui[0]->data['component']);
-        self::assertSame('Wooden train', $ui[0]->data['payload']['picks'][0]['title']);
+        self::assertSame('Wooden train', Dig::value($ui[0]->data, 'payload', 'picks', 0, 'title'));
         self::assertTrue($state->hasSeen('TRAIN01'));
     }
 

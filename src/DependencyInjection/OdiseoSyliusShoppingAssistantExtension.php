@@ -21,17 +21,17 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
         /** @var array{console_host: string, policies_dir: string, search_notes: string, shipping: array{pickup_methods: list<string>}, showcase: array{fixture: string, template: string}, grounding: array{policy_terms: list<string>, policy_cues: list<string>, order_terms: list<string>, order_cues: list<string>, product_id_patterns: list<string>}, limits: array{max_quantity_per_item: int, max_cart_lines: int, max_search_results: int}, resources: array<string, array{classes: array{model: class-string}}>} $config */
         $config = $this->processConfiguration(new Configuration(), $configs);
 
-        $container->setParameter('odiseo_sylius_shopping_assistant.console_host', $config['console_host']);
-        $container->setParameter('odiseo_sylius_shopping_assistant.policies_dir', $config['policies_dir']);
-        $container->setParameter('odiseo_sylius_shopping_assistant.showcase_fixture', $config['showcase']['fixture']);
-        $container->setParameter('odiseo_sylius_shopping_assistant.showcase_template', $config['showcase']['template']);
-        $container->setParameter('odiseo_sylius_shopping_assistant.search_notes', $config['search_notes']);
-        $container->setParameter('odiseo_sylius_shopping_assistant.shipping.pickup_methods', $config['shipping']['pickup_methods']);
+        $container->setParameter('odiseo_shopping_assistant.console_host', $config['console_host']);
+        $container->setParameter('odiseo_shopping_assistant.policies_dir', $config['policies_dir']);
+        $container->setParameter('odiseo_shopping_assistant.showcase_fixture', $config['showcase']['fixture']);
+        $container->setParameter('odiseo_shopping_assistant.showcase_template', $config['showcase']['template']);
+        $container->setParameter('odiseo_shopping_assistant.search_notes', $config['search_notes']);
+        $container->setParameter('odiseo_shopping_assistant.shipping.pickup_methods', $config['shipping']['pickup_methods']);
         foreach ($config['grounding'] as $key => $value) {
-            $container->setParameter('odiseo_sylius_shopping_assistant.grounding.' . $key, $value);
+            $container->setParameter('odiseo_shopping_assistant.grounding.' . $key, $value);
         }
         foreach ($config['limits'] as $key => $value) {
-            $container->setParameter('odiseo_sylius_shopping_assistant.limits.' . $key, $value);
+            $container->setParameter('odiseo_shopping_assistant.limits.' . $key, $value);
         }
 
         $loader = new YamlFileLoader($container, new FileLocator(\dirname(__DIR__, 2) . '/config'));
@@ -40,7 +40,7 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
 
     /**
      * Defaults for other bundles: the core's skills and memory prompt, framework's rate limiters,
-     * a monolog channel, the widget hook and the migrations. The store's config is merged on top
+     * a monolog channel and the migrations. The store's config is merged on top
      * and wins.
      */
     public function prepend(ContainerBuilder $container): void
@@ -86,7 +86,7 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
         $resources = $config['resources'];
         $sylius = [];
         foreach ($resources as $name => $resource) {
-            $sylius['odiseo_sylius_shopping_assistant.' . $name] = array_filter([
+            $sylius['odiseo_shopping_assistant.' . $name] = array_filter([
                 'driver' => SyliusResourceBundle::DRIVER_DOCTRINE_ORM,
                 'options' => $resource['options'] ?? null,
                 'classes' => $resource['classes'],
@@ -96,26 +96,13 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
 
         // The core brings the session and chat limiters; this one is for the shop action.
         $container->prependExtensionConfig('framework', ['rate_limiter' => [
-            'agent_cart_action' => ['policy' => 'sliding_window', 'interval' => '1 hour', 'limit' => 120],
+            'odiseo_shopping_assistant_cart_action' => ['policy' => 'sliding_window', 'interval' => '1 hour', 'limit' => 120],
         ]]);
 
-        // The widget mounts in the shop's offcanvas; the store can disable it or swap the template.
-        $container->prependExtensionConfig('sylius_twig_hooks', ['hooks' => [
-            'sylius_shop.base.offcanvas' => ['agent_chat' => [
-                'template' => '@OdiseoSyliusShoppingAssistantPlugin/widget.html.twig',
-                'priority' => -100,
-            ]],
-        ]]);
-
-        $container->prependExtensionConfig('monolog', [
-            'channels' => ['shopping_assistant'],
-            'handlers' => ['shopping_assistant' => [
-                'type' => 'stream',
-                'channels' => ['shopping_assistant'],
-                'path' => '%kernel.logs_dir%/shopping_assistant.log',
-                'level' => 'info',
-            ]],
-        ]);
+        // The channel only: where it goes is the store's call.
+        if ($container->hasExtension('monolog')) {
+            $container->prependExtensionConfig('monolog', ['channels' => ['shopping_assistant']]);
+        }
     }
 
     protected function getMigrationsNamespace(): string
@@ -128,6 +115,7 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
         return '@OdiseoSyliusShoppingAssistantPlugin/src/Migrations';
     }
 
+    /** @return list<string> */
     protected function getNamespacesOfMigrationsExecutedBefore(): array
     {
         return [

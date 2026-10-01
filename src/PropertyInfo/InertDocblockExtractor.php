@@ -18,21 +18,25 @@ use Symfony\Component\PropertyInfo\PropertyTypeExtractorInterface;
  */
 final class InertDocblockExtractor implements PropertyDescriptionExtractorInterface, PropertyTypeExtractorInterface, ConstructorArgumentTypeExtractorInterface
 {
+    /** @param array<string, mixed> $context */
     public function getShortDescription(string $class, string $property, array $context = []): ?string
     {
         return null;
     }
 
+    /** @param array<string, mixed> $context */
     public function getLongDescription(string $class, string $property, array $context = []): ?string
     {
         return null;
     }
 
+    /** @param array<string, mixed> $context */
     public function getTypes(string $class, string $property, array $context = []): ?array
     {
         return null;
     }
 
+    /** @param array<string, mixed> $context */
     public function getType(string $class, string $property, array $context = []): null
     {
         return null;

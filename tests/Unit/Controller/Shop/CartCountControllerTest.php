@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Tests\Odiseo\SyliusShoppingAssistantPlugin\Unit\Controller;
+namespace Tests\Odiseo\SyliusShoppingAssistantPlugin\Unit\Controller\Shop;
 
-use Odiseo\SyliusShoppingAssistantPlugin\Controller\CartCountController;
+use Odiseo\SyliusShoppingAssistantPlugin\Controller\Shop\CartCountController;
 use Odiseo\SyliusShoppingAssistantPlugin\Twig\ShopCartRuntime;
 use PHPUnit\Framework\TestCase;
 use Sylius\Component\Order\Context\CartContextInterface;

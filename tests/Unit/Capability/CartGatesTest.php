@@ -13,6 +13,7 @@ use Odiseo\SyliusShoppingAssistantPlugin\Capability\OrdersCapability;
 use Odiseo\SyliusShoppingAssistantPlugin\Capability\PresentationCapability;
 use Odiseo\SyliusShoppingAssistantPlugin\Capability\ShoppingAssistantConfig;
 use PHPUnit\Framework\TestCase;
+use Tests\Odiseo\SyliusShoppingAssistantPlugin\Double\Dig;
 use Tests\Odiseo\SyliusShoppingAssistantPlugin\Double\ShoppingAssistantBuilder;
 
 /** Cart gates, in the order they stop a write: provenance, options, caps. */
@@ -118,9 +119,9 @@ final class CartGatesTest extends TestCase
         ], $context);
 
         self::assertFalse($outcome->refused());
-        $payload = $outcome->events[0]->data['payload'];
-        self::assertCount(1, $payload['picks']);
-        self::assertSame(12500.0, $payload['picks'][0]['price'], 'the price is the canonical one from the session');
+        $payload = Dig::array($outcome->events[0]->data, 'payload');
+        self::assertCount(1, Dig::array($payload, 'picks'));
+        self::assertSame(12500.0, Dig::value($payload, 'picks', 0, 'price'), 'the price is the canonical one from the session');
         self::assertStringContainsString('MADEUP was left off the card', $outcome->resultText);
 
         $empty = $builder->executor->execute(PresentationCapability::PRODUCTS, ['picks' => [['product_id' => 'NADA']]], $context);

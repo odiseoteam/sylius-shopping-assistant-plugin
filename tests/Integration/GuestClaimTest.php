@@ -8,6 +8,7 @@ use Odiseo\AiConversationalAgentBundle\Provider\Fake\FakeProvider;
 use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentConversationInterface;
 use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentMemoryFactInterface;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\ConversationStage;
+use Odiseo\SyliusShoppingAssistantPlugin\Model\Scalar;
 use Sylius\Component\Core\Model\ChannelInterface;
 use Sylius\Component\Core\Model\CustomerInterface;
 use Sylius\Component\Core\Model\OrderInterface;
@@ -30,7 +31,7 @@ final class GuestClaimTest extends IntegrationTestCase
         self::assertStringStartsWith('guest-', $guest);
 
         $customer = $this->customer();
-        $customerPrincipal = 'customer-' . $customer->getId();
+        $customerPrincipal = 'customer-' . Scalar::string($customer->getId());
         $this->fact($guest, 'size', 'M', '-1 hour');
         $this->fact($guest, 'color', 'navy', '-1 hour');
         $this->fact($customerPrincipal, 'size', 'L', '-2 hours');
@@ -95,7 +96,7 @@ final class GuestClaimTest extends IntegrationTestCase
         self::assertInstanceOf(OrderInterface::class, $order);
 
         /** @var FactoryInterface<AgentConversationInterface> $factory */
-        $factory = static::getContainer()->get('odiseo_sylius_shopping_assistant.factory.conversation');
+        $factory = static::getContainer()->get('odiseo_shopping_assistant.factory.conversation');
         $conversation = $factory->createNew();
         $conversation->setSessionId(bin2hex(random_bytes(16)));
         $conversation->setPrincipalId($guest);
@@ -139,7 +140,7 @@ final class GuestClaimTest extends IntegrationTestCase
         $this->entityManager()->persist($cart);
         $this->entityManager()->flush();
 
-        return (int) $cart->getId();
+        return Scalar::int($cart->getId());
     }
 
     private function customer(): CustomerInterface
@@ -153,7 +154,7 @@ final class GuestClaimTest extends IntegrationTestCase
     private function fact(string $subject, string $key, string $value, string $age): void
     {
         /** @var FactoryInterface<AgentMemoryFactInterface> $factory */
-        $factory = static::getContainer()->get('odiseo_sylius_shopping_assistant.factory.memory_fact');
+        $factory = static::getContainer()->get('odiseo_shopping_assistant.factory.memory_fact');
         $fact = $factory->createNew();
         $fact->setSubject($subject);
         $fact->setFactKey($key);

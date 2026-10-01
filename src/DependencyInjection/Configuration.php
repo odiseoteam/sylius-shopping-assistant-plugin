@@ -65,7 +65,7 @@ final class Configuration implements ConfigurationInterface
         $showcase->scalarNode('fixture')
             ->info('JSON with product ids of this catalog for the dev showcase page; empty disables it.')
             ->defaultValue('');
-        $showcase->scalarNode('template')->defaultValue('@OdiseoSyliusShoppingAssistantPlugin/showcase.html.twig');
+        $showcase->scalarNode('template')->defaultValue('@OdiseoSyliusShoppingAssistantPlugin/shop/showcase.html.twig');
 
         $grounding = $children->arrayNode('grounding')
             ->info('Lexicon in the customer\'s language: a message that names a term and a cue must go through the matching tool.')

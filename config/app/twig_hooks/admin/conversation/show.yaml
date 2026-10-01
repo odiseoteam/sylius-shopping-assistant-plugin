@@ -1,11 +1,11 @@
 sylius_twig_hooks:
     hooks:
-        'odiseo_sylius_shopping_assistant.admin.conversation.show.content':
+        'odiseo_shopping_assistant.admin.conversation.show.content':
             sections:
                 template: '@OdiseoSyliusShoppingAssistantPlugin/admin/conversation/show/content/sections.html.twig'
                 priority: 0
 
-        'odiseo_sylius_shopping_assistant.admin.conversation.show.content.header':
+        'odiseo_shopping_assistant.admin.conversation.show.content.header':
             breadcrumbs:
                 template: '@SyliusAdmin/shared/crud/show/content/header/breadcrumbs.html.twig'
                 configuration:
@@ -13,20 +13,20 @@ sylius_twig_hooks:
                     rendered_field: id
                 priority: 0
 
-        'odiseo_sylius_shopping_assistant.admin.conversation.show.content.header.title_block':
+        'odiseo_shopping_assistant.admin.conversation.show.content.header.title_block':
             title:
                 template: '@OdiseoSyliusShoppingAssistantPlugin/admin/conversation/show/content/header/title_block/title.html.twig'
                 priority: 100
 
-        'odiseo_sylius_shopping_assistant.admin.conversation.show.content.sections#left':
+        'odiseo_shopping_assistant.admin.conversation.show.content.sections#left':
             transcript:
-                component: 'odiseo_sylius_shopping_assistant:admin:conversation:transcript'
+                component: 'odiseo_shopping_assistant:admin:conversation:transcript'
                 props:
                     conversation: '@=_context.resource'
                     template: '@OdiseoSyliusShoppingAssistantPlugin/admin/conversation/show/content/sections/transcript.html.twig'
                 priority: 0
 
-        'odiseo_sylius_shopping_assistant.admin.conversation.show.content.sections#right':
+        'odiseo_shopping_assistant.admin.conversation.show.content.sections#right':
             general:
                 template: '@OdiseoSyliusShoppingAssistantPlugin/admin/conversation/show/content/sections/general.html.twig'
                 priority: 300
@@ -37,13 +37,13 @@ sylius_twig_hooks:
                 template: '@OdiseoSyliusShoppingAssistantPlugin/admin/conversation/show/content/sections/order.html.twig'
                 priority: 100
             memory:
-                component: 'odiseo_sylius_shopping_assistant:admin:conversation:memory_facts'
+                component: 'odiseo_shopping_assistant:admin:conversation:memory_facts'
                 props:
                     conversation: '@=_context.resource'
                     template: '@OdiseoSyliusShoppingAssistantPlugin/admin/conversation/show/content/sections/memory.html.twig'
                 priority: 0
 
-        'odiseo_sylius_shopping_assistant.admin.conversation.show.content.sections.general':
+        'odiseo_shopping_assistant.admin.conversation.show.content.sections.general':
             channel:
                 template: '@OdiseoSyliusShoppingAssistantPlugin/admin/conversation/show/content/sections/general/channel.html.twig'
                 priority: 300
@@ -58,7 +58,7 @@ sylius_twig_hooks:
                 priority: 0
 
         # Sylius's templates read `resource.customer`, which the conversation also has.
-        'odiseo_sylius_shopping_assistant.admin.conversation.show.content.sections.customer':
+        'odiseo_shopping_assistant.admin.conversation.show.content.sections.customer':
             full_name:
                 template: '@SyliusAdmin/order/show/content/sections/customer/full_name.html.twig'
                 priority: 300

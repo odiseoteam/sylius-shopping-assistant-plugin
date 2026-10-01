@@ -1,5 +1,5 @@
-# Every service is registered under an `odiseo_sylius_shopping_assistant.*` id with explicit arguments;
+# Every service is registered under an `odiseo_shopping_assistant.*` id with explicit arguments;
 # the interfaces a store autowires or replaces are aliases. The extension sets the
-# `odiseo_sylius_shopping_assistant.*` parameters from the config.
+# `odiseo_shopping_assistant.*` parameters from the config.
 imports:
     - { resource: "services/*.yaml" }

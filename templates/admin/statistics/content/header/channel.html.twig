@@ -1,18 +1,18 @@
 {# Shown only with more than one channel, like the Sylius dashboard's selector. #}
 {% set channel = hookable_metadata.context.channel|default(null) %}
 {% set channels = hookable_metadata.context.channels %}
-{% set route = 'odiseo_sylius_shopping_assistant_admin_statistics' %}
+{% set route = 'odiseo_shopping_assistant_admin_statistics' %}
 {% set period_query = hookable_metadata.context.period.toQuery %}
 
 {% if channels|length > 1 %}
     <div class="dropdown">
         <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
             {{ ux_icon('tabler:building-store', { class: 'icon' }) }}
-            {{ channel is not null ? channel.name : 'odiseo_sylius_shopping_assistant.ui.all_channels'|trans }}
+            {{ channel is not null ? channel.name : 'odiseo_shopping_assistant.ui.all_channels'|trans }}
         </button>
         <div class="dropdown-menu dropdown-menu-end">
             <a class="dropdown-item{{ channel is null ? ' active' }}" href="{{ path(route, period_query) }}">
-                {{ 'odiseo_sylius_shopping_assistant.ui.all_channels'|trans }}
+                {{ 'odiseo_shopping_assistant.ui.all_channels'|trans }}
             </a>
             <div class="dropdown-divider"></div>
             {% for item in channels %}

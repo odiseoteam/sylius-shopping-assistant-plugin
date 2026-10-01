@@ -5,6 +5,6 @@
     } %}
 
     <span class="badge {{ stage_badge[stage.value]|default('') }}">
-        {{ ('odiseo_sylius_shopping_assistant.ui.stage_' ~ stage.value)|trans }}
+        {{ ('odiseo_shopping_assistant.ui.stage_' ~ stage.value)|trans }}
     </span>
 {%- endmacro -%}

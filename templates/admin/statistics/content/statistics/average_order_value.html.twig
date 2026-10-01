@@ -4,4 +4,4 @@
 
 {% set value %}{% for currency, sale in sales %}{{ money.format((sale.revenue / sale.orders)|round, currency) }}{{ not loop.last ? ' · ' }}{% else %}-{% endfor %}{% endset %}
 
-{{ stat.card('tabler:slash', 'odiseo_sylius_shopping_assistant.ui.stat_aov', value) }}
+{{ stat.card('tabler:slash', 'odiseo_shopping_assistant.ui.stat_aov', value) }}

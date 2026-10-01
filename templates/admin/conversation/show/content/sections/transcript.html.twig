@@ -1,7 +1,7 @@
 <div class="card mb-3">
     <div class="card-header">
         <div class="card-title">
-            {{ 'odiseo_sylius_shopping_assistant.ui.transcript'|trans }}
+            {{ 'odiseo_shopping_assistant.ui.transcript'|trans }}
         </div>
     </div>
     <div class="card-body">
@@ -15,18 +15,18 @@
                     {% if entry.tools is not empty %}
                         <div class="d-flex flex-wrap gap-1 {{ entry.text is not null ? 'mt-2' }}">
                             {% for tool in entry.tools %}
-                                <span class="badge">{{ ('odiseo_sylius_shopping_assistant.ui.tool.' ~ tool)|trans }}</span>
+                                <span class="badge">{{ ('odiseo_shopping_assistant.ui.tool.' ~ tool)|trans }}</span>
                             {% endfor %}
                         </div>
                     {% endif %}
                     <div class="text-secondary small mt-1 {{ not from_shopper ? 'text-end' }}">
-                        {{ (from_shopper ? 'odiseo_sylius_shopping_assistant.ui.shopper' : 'odiseo_sylius_shopping_assistant.ui.assistant')|trans }}
+                        {{ (from_shopper ? 'odiseo_shopping_assistant.ui.shopper' : 'odiseo_shopping_assistant.ui.assistant')|trans }}
                         · {{ entry.createdAt|format_datetime('short', 'short') }}
                     </div>
                 </div>
             </div>
         {% else %}
-            <span class="text-secondary">{{ 'odiseo_sylius_shopping_assistant.ui.no_messages'|trans }}</span>
+            <span class="text-secondary">{{ 'odiseo_shopping_assistant.ui.no_messages'|trans }}</span>
         {% endfor %}
     </div>
 </div>

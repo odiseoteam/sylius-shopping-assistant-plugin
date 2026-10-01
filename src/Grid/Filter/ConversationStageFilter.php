@@ -17,7 +17,7 @@ use Sylius\Component\Grid\Filtering\TypeAwareFilterInterface;
  */
 final class ConversationStageFilter implements FilterInterface, TypeAwareFilterInterface, FormTypeAwareFilterInterface
 {
-    public const TYPE = 'odiseo_sylius_shopping_assistant_conversation_stage';
+    public const TYPE = 'odiseo_shopping_assistant_conversation_stage';
 
     public static function getType(): string
     {

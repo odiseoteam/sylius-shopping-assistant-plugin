@@ -10,6 +10,7 @@ use Odiseo\AiConversationalAgentBundle\Provider\Response\ProviderResponse;
 use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentConversationInterface;
 use Sylius\Component\Core\Model\ProductInterface;
 use Sylius\Component\Core\Model\ProductVariantInterface;
+use Sylius\Component\Core\Model\ShopUserInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Tests\Odiseo\SyliusShoppingAssistantPlugin\Provider\ScriptedModelProvider;
@@ -102,13 +103,23 @@ abstract class IntegrationTestCase extends WebTestCase
     /** A real sign-in through the shop's login form, which fires the interactive login event. */
     protected function signIn(string $email, string $password = 'sylius'): void
     {
+        // Since Sylius 2.3 a channel that requires verification refuses unverified accounts.
+        $user = $this->entityManager()->getRepository(ShopUserInterface::class)->findOneBy(['username' => $email]);
+        self::assertInstanceOf(ShopUserInterface::class, $user);
+        if (null === $user->getVerifiedAt()) {
+            $user->setVerifiedAt(new \DateTime());
+            $this->entityManager()->flush();
+        }
+
         $crawler = $this->client->request('GET', '/en_US/login');
         $this->client->submit($crawler->selectButton('Login')->form([
             '_username' => $email,
             '_password' => $password,
         ]));
 
+        // A refused sign-in redirects too, back to the login page.
         self::assertResponseRedirects();
+        self::assertStringNotContainsString('/login', (string) $this->client->getResponse()->headers->get('Location'), 'The sign-in was refused.');
     }
 
     protected function conversation(string $sessionId): AgentConversationInterface

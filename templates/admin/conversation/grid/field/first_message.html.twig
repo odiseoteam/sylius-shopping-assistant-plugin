@@ -1,4 +1,4 @@
-{% set first_message = odiseo_sylius_shopping_assistant_conversation_activity(data).firstMessage %}
+{% set first_message = odiseo_shopping_assistant_conversation_activity(data).firstMessage %}
 {% if first_message is not null %}
     <div class="text-truncate" style="max-width: 18rem" title="{{ first_message }}">{{ first_message }}</div>
 {% else %}

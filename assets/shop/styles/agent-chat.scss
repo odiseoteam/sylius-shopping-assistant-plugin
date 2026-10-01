@@ -339,7 +339,7 @@ $agent-mobile: 767.98px;
 }
 
 // Activity indicator, below the streaming text for the whole turn. Override
-// `activity_indicator.html.twig` to replace the node; the tool label sits next to it.
+// `shop/activity_indicator.html.twig` to replace the node; the tool label sits next to it.
 .agent-activity {
   display: flex;
   align-items: center;

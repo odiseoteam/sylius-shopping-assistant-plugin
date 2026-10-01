@@ -19,7 +19,7 @@ use Odiseo\AiConversationalAgentBundle\Presentation\PresentationComponent;
 use Odiseo\AiConversationalAgentBundle\Streaming\AgentEvent;
 use Odiseo\AiConversationalAgentBundle\Streaming\ToolOutcome;
 use Odiseo\SyliusShoppingAssistantPlugin\Cart\CartOperatorInterface;
-use Odiseo\SyliusShoppingAssistantPlugin\Exception\Unavailable;
+use Odiseo\SyliusShoppingAssistantPlugin\Exception\UnavailableException;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\Cart;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\Scalar;
 use Odiseo\SyliusShoppingAssistantPlugin\Order\OrderAttributorInterface;
@@ -163,7 +163,7 @@ final class CartCapability implements Capability, DomainErrorMapper
 
     public function mapError(\Throwable $error, ExecutorWording $wording): ?ToolOutcome
     {
-        if ($error instanceof Unavailable) {
+        if ($error instanceof UnavailableException) {
             $detail = Sanitizer::label($error->getMessage(), 200);
 
             return ToolOutcome::error(\sprintf(

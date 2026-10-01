@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Odiseo\SyliusShoppingAssistantPlugin\Order;
 
 use Odiseo\SyliusShoppingAssistantPlugin\Catalog\ProductMapper;
-use Odiseo\SyliusShoppingAssistantPlugin\Exception\SignInRequired;
+use Odiseo\SyliusShoppingAssistantPlugin\Exception\SignInRequiredException;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\Order;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\OrderLine;
 use Sylius\Component\Core\Model\CustomerInterface;
@@ -56,7 +56,7 @@ final class OrderReader implements OrderReaderInterface
     {
         $customer = $this->customerContext->getCustomer();
         if (!$customer instanceof CustomerInterface) {
-            throw new SignInRequired('guest session');
+            throw new SignInRequiredException('guest session');
         }
 
         return $customer;

@@ -10,7 +10,7 @@ final class ShowPage extends SymfonyPage implements ShowPageInterface
 {
     public function getRouteName(): string
     {
-        return 'odiseo_sylius_shopping_assistant_admin_conversation_show';
+        return 'odiseo_shopping_assistant_admin_conversation_show';
     }
 
     public function getTranscript(): string
@@ -23,6 +23,7 @@ final class ShowPage extends SymfonyPage implements ShowPageInterface
         return $this->getElement('details')->getText();
     }
 
+    /** @return array<mixed> */
     protected function getDefinedElements(): array
     {
         return array_merge(parent::getDefinedElements(), [

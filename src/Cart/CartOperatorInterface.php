@@ -20,7 +20,7 @@ interface CartOperatorInterface
      */
     public function ensureCart(): void;
 
-    /** @throws \Odiseo\SyliusShoppingAssistantPlugin\Exception\Unavailable */
+    /** @throws \Odiseo\SyliusShoppingAssistantPlugin\Exception\UnavailableException */
     public function add(string $productId, int $quantity): Cart;
 
     public function updateQuantity(string $productId, int $quantity): Cart;

@@ -1,9 +1,9 @@
-odiseo_sylius_shopping_assistant:
-    resource: "@OdiseoSyliusShoppingAssistantPlugin/config/routes.yaml"
+odiseo_shopping_assistant:
+    resource: "@OdiseoSyliusShoppingAssistantPlugin/config/routes/shop.yaml"
 
-odiseo_sylius_shopping_assistant_admin:
+odiseo_shopping_assistant_admin:
     resource: "@OdiseoSyliusShoppingAssistantPlugin/config/routes/admin.yaml"
     prefix: '/%sylius_admin.path_name%'
 
-odiseo_sylius_shopping_assistant_showcase:
-    resource: "@OdiseoSyliusShoppingAssistantPlugin/config/routes_dev.yaml"
+odiseo_shopping_assistant_showcase:
+    resource: "@OdiseoSyliusShoppingAssistantPlugin/config/routes/showcase.yaml"

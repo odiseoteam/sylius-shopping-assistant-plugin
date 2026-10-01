@@ -1,27 +1,27 @@
 sylius_twig_hooks:
     hooks:
-        'odiseo_sylius_shopping_assistant.admin.statistics.index.content':
+        'odiseo_shopping_assistant.admin.statistics.index.content':
             grid:
                 enabled: false
             statistics:
                 template: '@OdiseoSyliusShoppingAssistantPlugin/admin/statistics/content/statistics.html.twig'
                 priority: 100
 
-        'odiseo_sylius_shopping_assistant.admin.statistics.index.content.header':
+        'odiseo_shopping_assistant.admin.statistics.index.content.header':
             breadcrumbs:
                 template: '@OdiseoSyliusShoppingAssistantPlugin/admin/statistics/content/header/breadcrumbs.html.twig'
 
-        'odiseo_sylius_shopping_assistant.admin.statistics.index.content.header.title_block':
+        'odiseo_shopping_assistant.admin.statistics.index.content.header.title_block':
             title:
                 template: '@SyliusAdmin/shared/crud/common/content/header/title_block/title.html.twig'
                 configuration:
-                    title: odiseo_sylius_shopping_assistant.ui.statistics
+                    title: odiseo_shopping_assistant.ui.statistics
                 priority: 100
             actions:
                 template: '@OdiseoSyliusShoppingAssistantPlugin/admin/statistics/content/header/actions.html.twig'
                 priority: 0
 
-        'odiseo_sylius_shopping_assistant.admin.statistics.index.content.header.title_block.actions':
+        'odiseo_shopping_assistant.admin.statistics.index.content.header.title_block.actions':
             channel:
                 template: '@OdiseoSyliusShoppingAssistantPlugin/admin/statistics/content/header/channel.html.twig'
                 priority: 100
@@ -29,7 +29,7 @@ sylius_twig_hooks:
                 template: '@OdiseoSyliusShoppingAssistantPlugin/admin/statistics/content/header/period.html.twig'
                 priority: 0
 
-        'odiseo_sylius_shopping_assistant.admin.statistics.index.content.statistics':
+        'odiseo_shopping_assistant.admin.statistics.index.content.statistics':
             conversations:
                 template: '@OdiseoSyliusShoppingAssistantPlugin/admin/statistics/content/statistics/conversations.html.twig'
                 priority: 500

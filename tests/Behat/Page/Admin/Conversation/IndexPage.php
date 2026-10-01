@@ -19,6 +19,7 @@ final class IndexPage extends BaseIndexPage implements IndexPageInterface
         return str_contains($this->getElement('menu')->getText(), $label);
     }
 
+    /** @return array<mixed> */
     protected function getDefinedElements(): array
     {
         return array_merge(parent::getDefinedElements(), [

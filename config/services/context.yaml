@@ -1,15 +1,15 @@
 services:
-    odiseo_sylius_shopping_assistant.context.shopper:
+    odiseo_shopping_assistant.context.shopper:
         class: Odiseo\SyliusShoppingAssistantPlugin\Context\ShopperContext
         arguments:
             - '@sylius.context.customer'
             - '@request_stack'
 
-    Odiseo\SyliusShoppingAssistantPlugin\Context\ShopperContextInterface: '@odiseo_sylius_shopping_assistant.context.shopper'
+    Odiseo\SyliusShoppingAssistantPlugin\Context\ShopperContextInterface: '@odiseo_shopping_assistant.context.shopper'
 
     # Pushes a request with an in-memory session, so `agent:chat` has a cart.
-    odiseo_sylius_shopping_assistant.context.console_shop_session:
+    odiseo_shopping_assistant.context.console_shop_session:
         class: Odiseo\SyliusShoppingAssistantPlugin\Context\ConsoleShopSession
         arguments:
             - '@request_stack'
-            - '%env(default:odiseo_sylius_shopping_assistant.console_host:ROUTER_REQUEST_CONTEXT_HOST)%'
+            - '%env(default:odiseo_shopping_assistant.console_host:ROUTER_REQUEST_CONTEXT_HOST)%'

@@ -1,24 +1,26 @@
 # RegisterDefaultAdaptersPass aliases TrackingUrlResolverInterface unless the store set it.
 services:
-    odiseo_sylius_shopping_assistant.order.tracking_url_resolver.shipment:
+    odiseo_shopping_assistant.order.tracking_url_resolver.shipment:
         class: Odiseo\SyliusShoppingAssistantPlugin\Order\ShipmentTrackingUrlResolver
 
-    odiseo_sylius_shopping_assistant.order.reader:
+    odiseo_shopping_assistant.order.reader:
         class: Odiseo\SyliusShoppingAssistantPlugin\Order\OrderReader
         arguments:
             - '@sylius.repository.order'
             - '@sylius.context.customer'
-            - '@odiseo_sylius_shopping_assistant.catalog.product_mapper'
+            - '@odiseo_shopping_assistant.catalog.product_mapper'
             - '@Odiseo\SyliusShoppingAssistantPlugin\Order\TrackingUrlResolverInterface'
 
-    Odiseo\SyliusShoppingAssistantPlugin\Order\OrderReaderInterface: '@odiseo_sylius_shopping_assistant.order.reader'
+    Odiseo\SyliusShoppingAssistantPlugin\Order\OrderReaderInterface: '@odiseo_shopping_assistant.order.reader'
 
-    odiseo_sylius_shopping_assistant.order.attributor:
+    odiseo_shopping_assistant.order.attributor:
         class: Odiseo\SyliusShoppingAssistantPlugin\Order\OrderAttributor
         arguments:
             - '@doctrine.orm.entity_manager'
             - '@sylius.context.cart'
             - '@logger'
-            - '%odiseo_sylius_shopping_assistant.model.conversation.class%'
+            - '%odiseo_shopping_assistant.model.conversation.class%'
+        tags:
+            - { name: monolog.logger, channel: shopping_assistant }
 
-    Odiseo\SyliusShoppingAssistantPlugin\Order\OrderAttributorInterface: '@odiseo_sylius_shopping_assistant.order.attributor'
+    Odiseo\SyliusShoppingAssistantPlugin\Order\OrderAttributorInterface: '@odiseo_shopping_assistant.order.attributor'

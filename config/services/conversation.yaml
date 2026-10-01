@@ -1,27 +1,28 @@
 services:
-    odiseo_sylius_shopping_assistant.conversation.initializer:
+    odiseo_shopping_assistant.conversation.initializer:
         class: Odiseo\SyliusShoppingAssistantPlugin\Conversation\ConversationInitializer
         arguments:
-            - '@odiseo_sylius_shopping_assistant.context.shopper'
+            - '@odiseo_shopping_assistant.context.shopper'
             - '@sylius.context.channel'
             - '@request_stack'
 
-    odiseo_sylius_shopping_assistant.conversation.guest_claimer:
+    odiseo_shopping_assistant.conversation.guest_claimer:
         class: Odiseo\SyliusShoppingAssistantPlugin\Conversation\GuestConversationClaimer
         arguments:
             - '@doctrine.orm.entity_manager'
             - '@request_stack'
             - '@sylius.context.cart'
             - '@logger'
-            - '%odiseo_sylius_shopping_assistant.model.conversation.class%'
-            - '%odiseo_sylius_shopping_assistant.model.memory_fact.class%'
+            - '%odiseo_shopping_assistant.model.conversation.class%'
+            - '%odiseo_shopping_assistant.model.memory_fact.class%'
             - '%sylius.model.order.class%'
         tags:
+            - { name: monolog.logger, channel: shopping_assistant }
             - { name: kernel.event_listener, event: sylius.user.security.implicit_login, method: onImplicitLogin }
             - { name: kernel.event_listener, event: security.interactive_login, method: onInteractiveLogin }
 
-    odiseo_sylius_shopping_assistant.prompt.shop_context_provider:
+    odiseo_shopping_assistant.prompt.shop_context_provider:
         class: Odiseo\SyliusShoppingAssistantPlugin\Prompt\ShopContextProvider
         arguments:
-            - '@odiseo_sylius_shopping_assistant.context.shopper'
-            - '@odiseo_sylius_shopping_assistant.cart.operator'
+            - '@odiseo_shopping_assistant.context.shopper'
+            - '@odiseo_shopping_assistant.cart.operator'

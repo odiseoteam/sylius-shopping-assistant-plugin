@@ -12,7 +12,7 @@
 <body class="agent-showcase">
     <main class="agent-showcase__page">
         <p class="agent-showcase__kicker">{{ sylius.channel.name }} · component showcase (sample data)</p>
-        {% include '@OdiseoSyliusShoppingAssistantPlugin/widget.html.twig' with { showcase: showcase } %}
+        {% include '@OdiseoSyliusShoppingAssistantPlugin/shop/widget.html.twig' with { showcase: showcase } %}
     </main>
     {% hook 'sylius_shop.base#javascripts' %}
 </body>

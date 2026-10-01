@@ -1,5 +1,5 @@
 # Plugin strings in neutral Spanish. See messages.en.yaml for what each group is.
-odiseo_sylius_shopping_assistant:
+odiseo_shopping_assistant:
     menu:
         admin:
             header: 'Asistente de compras'

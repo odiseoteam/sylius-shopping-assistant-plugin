@@ -1,7 +1,7 @@
 # Plugin strings. `menu` and `ui` are for the admin; `shop` is everything the shopper reads.
 # The widget template passes the `shop` strings the JS needs as a JSON dictionary, so the
 # browser needs no translation runtime. Override any key in your app's translations/.
-odiseo_sylius_shopping_assistant:
+odiseo_shopping_assistant:
     menu:
         admin:
             header: 'Shopping Assistant'

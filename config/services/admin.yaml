@@ -1,44 +1,44 @@
 services:
-    odiseo_sylius_shopping_assistant.menu.admin_listener:
+    odiseo_shopping_assistant.menu.admin_listener:
         class: Odiseo\SyliusShoppingAssistantPlugin\Menu\AdminMenuListener
         tags:
             - { name: kernel.event_listener, event: sylius.menu.admin.main, method: addAdminMenuItems }
 
-    odiseo_sylius_shopping_assistant.grid.filter.conversation_stage:
+    odiseo_shopping_assistant.grid.filter.conversation_stage:
         class: Odiseo\SyliusShoppingAssistantPlugin\Grid\Filter\ConversationStageFilter
         tags: [sylius.grid_filter]
 
-    odiseo_sylius_shopping_assistant.statistics.provider:
+    odiseo_shopping_assistant.statistics.provider:
         class: Odiseo\SyliusShoppingAssistantPlugin\Statistics\ConversationStatisticsProvider
         arguments:
             - '@doctrine.orm.entity_manager'
-            - '%odiseo_sylius_shopping_assistant.model.conversation.class%'
+            - '%odiseo_shopping_assistant.model.conversation.class%'
             - '%sylius.model.order.class%'
-            - '%odiseo_sylius_shopping_assistant.model.spend_entry.class%'
+            - '%odiseo_shopping_assistant.model.spend_entry.class%'
 
-    odiseo_sylius_shopping_assistant.twig.component.admin.conversation.transcript:
+    odiseo_shopping_assistant.twig.component.admin.conversation.transcript:
         class: Odiseo\SyliusShoppingAssistantPlugin\Twig\Component\Admin\Conversation\TranscriptComponent
         arguments:
-            - '@odiseo_sylius_shopping_assistant.repository.message'
+            - '@odiseo_shopping_assistant.repository.message'
         tags:
-            - { name: sylius.twig_component, key: 'odiseo_sylius_shopping_assistant:admin:conversation:transcript' }
+            - { name: sylius.twig_component, key: 'odiseo_shopping_assistant:admin:conversation:transcript' }
 
-    odiseo_sylius_shopping_assistant.twig.component.admin.conversation.memory_facts:
+    odiseo_shopping_assistant.twig.component.admin.conversation.memory_facts:
         class: Odiseo\SyliusShoppingAssistantPlugin\Twig\Component\Admin\Conversation\MemoryFactsComponent
         arguments:
-            - '@odiseo_sylius_shopping_assistant.repository.memory_fact'
+            - '@odiseo_shopping_assistant.repository.memory_fact'
         tags:
-            - { name: sylius.twig_component, key: 'odiseo_sylius_shopping_assistant:admin:conversation:memory_facts' }
+            - { name: sylius.twig_component, key: 'odiseo_shopping_assistant:admin:conversation:memory_facts' }
 
-    odiseo_sylius_shopping_assistant.twig.extension.conversation_activity:
+    odiseo_shopping_assistant.twig.extension.conversation_activity:
         class: Odiseo\SyliusShoppingAssistantPlugin\Twig\ConversationActivityExtension
         tags: [twig.extension]
 
-    odiseo_sylius_shopping_assistant.twig.runtime.conversation_activity:
+    odiseo_shopping_assistant.twig.runtime.conversation_activity:
         class: Odiseo\SyliusShoppingAssistantPlugin\Twig\ConversationActivityRuntime
         arguments:
             - '@doctrine.orm.entity_manager'
-            - '%odiseo_sylius_shopping_assistant.model.conversation.class%'
-            - '%odiseo_sylius_shopping_assistant.model.message.class%'
-            - '%odiseo_sylius_shopping_assistant.model.spend_entry.class%'
+            - '%odiseo_shopping_assistant.model.conversation.class%'
+            - '%odiseo_shopping_assistant.model.message.class%'
+            - '%odiseo_shopping_assistant.model.spend_entry.class%'
         tags: [twig.runtime]

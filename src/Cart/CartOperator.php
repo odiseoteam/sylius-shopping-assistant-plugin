@@ -6,7 +6,7 @@ namespace Odiseo\SyliusShoppingAssistantPlugin\Cart;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Odiseo\SyliusShoppingAssistantPlugin\Catalog\ProductMapper;
-use Odiseo\SyliusShoppingAssistantPlugin\Exception\Unavailable;
+use Odiseo\SyliusShoppingAssistantPlugin\Exception\UnavailableException;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\Cart;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\CartLine;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\Scalar;
@@ -80,7 +80,7 @@ final class CartOperator implements CartOperatorInterface
         $existing = $this->line($order, $variant);
         $wanted = $quantity + ($existing?->getQuantity() ?? 0);
         if (!$this->availability->isStockSufficient($variant, $wanted)) {
-            throw new Unavailable($this->soldOutMessage($variant, $wanted));
+            throw new UnavailableException($this->soldOutMessage($variant, $wanted));
         }
 
         /** @var OrderItemInterface $item */
@@ -102,7 +102,7 @@ final class CartOperator implements CartOperatorInterface
 
         $variant = $item->getVariant();
         if (null !== $variant && !$this->availability->isStockSufficient($variant, $quantity)) {
-            throw new Unavailable($this->soldOutMessage($variant, $quantity));
+            throw new UnavailableException($this->soldOutMessage($variant, $quantity));
         }
 
         $this->quantityModifier->modify($item, $quantity);
@@ -167,11 +167,11 @@ final class CartOperator implements CartOperatorInterface
                     }
                 }
 
-                throw new Unavailable(\sprintf('%s has options; add one of its variants instead', $productId));
+                throw new UnavailableException(\sprintf('%s has options; add one of its variants instead', $productId));
             }
             $variant = $variants[0] ?? null;
             if (null === $variant) {
-                throw new Unavailable(\sprintf('%s is not sold in this channel', $productId));
+                throw new UnavailableException(\sprintf('%s is not sold in this channel', $productId));
             }
 
             return $variant;
@@ -179,7 +179,7 @@ final class CartOperator implements CartOperatorInterface
 
         $variant = $this->variants->findOneBy(['code' => $productId]);
         if (!$variant instanceof ProductVariantInterface || !$variant->isEnabled()) {
-            throw new Unavailable(\sprintf('%s does not exist', $productId));
+            throw new UnavailableException(\sprintf('%s does not exist', $productId));
         }
 
         return $variant;

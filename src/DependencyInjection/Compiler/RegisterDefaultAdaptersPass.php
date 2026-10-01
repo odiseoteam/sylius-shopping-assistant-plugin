@@ -19,10 +19,10 @@ final class RegisterDefaultAdaptersPass implements CompilerPassInterface
 {
     public function process(ContainerBuilder $container): void
     {
-        $this->bind($container, CatalogReaderInterface::class, null, 'odiseo_sylius_shopping_assistant.catalog.reader.doctrine', false);
-        $this->bind($container, PolicyReaderInterface::class, null, 'odiseo_sylius_shopping_assistant.policy.reader.markdown', false);
-        $this->bind($container, PostalCodeHintInterface::class, null, 'odiseo_sylius_shopping_assistant.shipping.postal_code_hint.cart', false);
-        $this->bind($container, TrackingUrlResolverInterface::class, null, 'odiseo_sylius_shopping_assistant.order.tracking_url_resolver.shipment', false);
+        $this->bind($container, CatalogReaderInterface::class, null, 'odiseo_shopping_assistant.catalog.reader.doctrine', false);
+        $this->bind($container, PolicyReaderInterface::class, null, 'odiseo_shopping_assistant.policy.reader.markdown', false);
+        $this->bind($container, PostalCodeHintInterface::class, null, 'odiseo_shopping_assistant.shipping.postal_code_hint.cart', false);
+        $this->bind($container, TrackingUrlResolverInterface::class, null, 'odiseo_shopping_assistant.order.tracking_url_resolver.shipment', false);
     }
 
     private function bind(ContainerBuilder $container, string $port, ?string $optional, string $default, bool $available): void

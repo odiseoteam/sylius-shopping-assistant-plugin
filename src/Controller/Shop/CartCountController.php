@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Odiseo\SyliusShoppingAssistantPlugin\Controller;
+namespace Odiseo\SyliusShoppingAssistantPlugin\Controller\Shop;
 
 use Odiseo\SyliusShoppingAssistantPlugin\Twig\ShopCartRuntime;
 use Symfony\Component\HttpFoundation\JsonResponse;

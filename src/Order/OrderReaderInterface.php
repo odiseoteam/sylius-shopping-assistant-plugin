@@ -13,10 +13,10 @@ interface OrderReaderInterface
      *
      * @return list<Order>
      *
-     * @throws \Odiseo\SyliusShoppingAssistantPlugin\Exception\SignInRequired
+     * @throws \Odiseo\SyliusShoppingAssistantPlugin\Exception\SignInRequiredException
      */
     public function recent(int $limit): array;
 
-    /** @throws \Odiseo\SyliusShoppingAssistantPlugin\Exception\SignInRequired */
+    /** @throws \Odiseo\SyliusShoppingAssistantPlugin\Exception\SignInRequiredException */
     public function find(string $orderId): ?Order;
 }

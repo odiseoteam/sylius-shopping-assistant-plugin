@@ -1,13 +1,13 @@
 # Read-only: a conversation is a record, not something to edit.
-odiseo_sylius_shopping_assistant_admin_conversation:
+odiseo_shopping_assistant_admin_conversation:
     resource: |
-        alias: odiseo_sylius_shopping_assistant.conversation
+        alias: odiseo_shopping_assistant.conversation
         section: admin
         templates: "@SyliusAdmin\\shared\\crud"
-        grid: odiseo_sylius_shopping_assistant_admin_conversation
+        grid: odiseo_shopping_assistant_admin_conversation
         only: ['index', 'show']
         permission: true
         vars:
             all:
-                hook_prefix: 'odiseo_sylius_shopping_assistant.admin.conversation'
+                hook_prefix: 'odiseo_shopping_assistant.admin.conversation'
     type: sylius.resource

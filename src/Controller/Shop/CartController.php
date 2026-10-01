@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Odiseo\SyliusShoppingAssistantPlugin\Controller;
+namespace Odiseo\SyliusShoppingAssistantPlugin\Controller\Shop;
 
 use Odiseo\AiConversationalAgentBundle\Bridge\Symfony\Session\SessionResolver;
 use Odiseo\AiConversationalAgentBundle\Execution\HostToolInvoker;
@@ -13,7 +13,7 @@ use Odiseo\AiConversationalAgentBundle\Streaming\ToolOutcome;
 use Odiseo\SyliusShoppingAssistantPlugin\Capability\CartCapability;
 use Odiseo\SyliusShoppingAssistantPlugin\Capability\Provenance;
 use Odiseo\SyliusShoppingAssistantPlugin\Cart\CartOperatorInterface;
-use Odiseo\SyliusShoppingAssistantPlugin\Exception\Unavailable;
+use Odiseo\SyliusShoppingAssistantPlugin\Exception\UnavailableException;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\Scalar;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -78,7 +78,7 @@ final class CartController
                 $this->sessions->context($record, Scalar::keyed($body['page'] ?? null)),
                 $note,
             );
-        } catch (Unavailable $unavailable) {
+        } catch (UnavailableException $unavailable) {
             // The detail is written for the model: it goes to the log, the button gets the summary.
             $this->logger->notice('the direct add was refused by the cart', ['reason' => $unavailable->getMessage()]);
 
@@ -116,6 +116,6 @@ final class CartController
 
     private function trans(string $key): string
     {
-        return $this->translator->trans('odiseo_sylius_shopping_assistant.shop.' . $key);
+        return $this->translator->trans('odiseo_shopping_assistant.shop.' . $key);
     }
 }

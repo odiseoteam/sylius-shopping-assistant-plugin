@@ -16,7 +16,7 @@
             </div>
             {% if url %}
                 <a href="{{ url }}" class="card-footer text-decoration-none small">
-                    {{ 'odiseo_sylius_shopping_assistant.ui.stat_view'|trans }} {{ ux_icon('tabler:arrow-right', { class: 'icon' }) }}
+                    {{ 'odiseo_shopping_assistant.ui.stat_view'|trans }} {{ ux_icon('tabler:arrow-right', { class: 'icon' }) }}
                 </a>
             {% endif %}
         </div>
@@ -29,5 +29,5 @@
     {%- set channel = context.channel|default(null) -%}
     {%- if channel is not null %}{% set criteria = criteria|merge({ channel: channel.id }) %}{% endif -%}
     {%- if stage %}{% set criteria = criteria|merge({ stage: stage }) %}{% endif -%}
-    {{- path('odiseo_sylius_shopping_assistant_admin_conversation_index', { criteria: criteria }) -}}
+    {{- path('odiseo_shopping_assistant_admin_conversation_index', { criteria: criteria }) -}}
 {% endmacro %}

@@ -1,12 +1,12 @@
 {# Shopping assistant widget: floating launcher and panel. The principal (customer or guest)
    is passed to the controller so the widget can tell who owns the stored session.
 
-   Strings live under `odiseo_sylius_shopping_assistant.shop`. The ones the JS needs go in `i18n` as
+   Strings live under `odiseo_shopping_assistant.shop`. The ones the JS needs go in `i18n` as
    a flat dictionary, so the browser needs no translation runtime. #}
 {% set principal = sylius.customer is not null ? 'customer-' ~ sylius.customer.id : 'guest' %}
-{% set cart_count = odiseo_sylius_shopping_assistant_cart_count() %}
+{% set cart_count = odiseo_shopping_assistant_cart_count() %}
 {% set showcase = showcase|default(null) %}
-{% set prefix = 'odiseo_sylius_shopping_assistant.shop.' %}
+{% set prefix = 'odiseo_shopping_assistant.shop.' %}
 {% set i18n = {} %}
 {% for key in [
     'card.pros',
@@ -103,9 +103,9 @@
      data-agent-chat-principal-value="{{ principal }}"
      data-agent-chat-session-url-value="{{ path('odiseo_ai_conversational_agent_session_start') }}"
      data-agent-chat-chat-url-value="{{ path('odiseo_ai_conversational_agent_chat') }}"
-     data-agent-chat-cart-add-url-value="{{ path('odiseo_sylius_shopping_assistant_cart_add') }}"
+     data-agent-chat-cart-add-url-value="{{ path('odiseo_shopping_assistant_cart_add') }}"
      data-agent-chat-cart-url-value="{{ path('sylius_shop_cart_summary') }}"
-     data-agent-chat-cart-count-url-value="{{ path('odiseo_sylius_shopping_assistant_cart_count') }}">
+     data-agent-chat-cart-count-url-value="{{ path('odiseo_shopping_assistant_cart_count') }}">
 
     <button type="button" class="agent-widget__launcher" data-agent-chat-target="launcher"
             data-action="agent-chat#toggle" aria-expanded="false" aria-controls="agent-chat-panel">
@@ -153,7 +153,7 @@
             </div>
         </header>
 
-        <template data-agent-chat-target="indicator">{% include '@OdiseoSyliusShoppingAssistantPlugin/activity_indicator.html.twig' %}</template>
+        <template data-agent-chat-target="indicator">{% include '@OdiseoSyliusShoppingAssistantPlugin/shop/activity_indicator.html.twig' %}</template>
 
         <div class="agent-widget__thread" data-agent-chat-target="thread" data-action="scroll->agent-chat#trackScroll" aria-live="polite">
             <div class="agent-widget__welcome" data-agent-chat-target="welcome">

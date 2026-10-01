@@ -2,5 +2,5 @@
 {% import '@OdiseoSyliusShoppingAssistantPlugin/admin/statistics/macro/card.html.twig' as stat %}
 {% set statistics = hookable_metadata.context.statistics %}
 
-{{ stat.card('tabler:shopping-cart', 'odiseo_sylius_shopping_assistant.ui.stat_carted', statistics.carted|format_number,
-    'odiseo_sylius_shopping_assistant.ui.stat_of_conversations'|trans({ '%rate%': statistics.rate(statistics.carted)|format_percent_number({ fraction_digit: 1 }) })) }}
+{{ stat.card('tabler:shopping-cart', 'odiseo_shopping_assistant.ui.stat_carted', statistics.carted|format_number,
+    'odiseo_shopping_assistant.ui.stat_of_conversations'|trans({ '%rate%': statistics.rate(statistics.carted)|format_percent_number({ fraction_digit: 1 }) })) }}
