@@ -49,6 +49,7 @@ final class Version20260923120000 extends AbstractMigration
 
     private function typeComment(string $type): string
     {
+        // @phpstan-ignore function.alreadyNarrowedType (only on DBAL 3)
         return method_exists(Type::class, 'requiresSQLCommentHint') ? sprintf(" COMMENT '(DC2Type:%s)'", $type) : '';
     }
 }

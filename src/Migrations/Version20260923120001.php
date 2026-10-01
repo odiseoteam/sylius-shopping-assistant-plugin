@@ -51,6 +51,7 @@ final class Version20260923120001 extends AbstractPostgreSQLMigration
         $this->addSql('ALTER TABLE odiseo_agent_conversation ADD CONSTRAINT FK_C4BD8CC99395C3F3 FOREIGN KEY (customer_id) REFERENCES sylius_customer (id) ON DELETE SET NULL NOT DEFERRABLE INITIALLY IMMEDIATE');
         $this->addSql('ALTER TABLE odiseo_agent_conversation ADD CONSTRAINT FK_C4BD8CC98D9F6D38 FOREIGN KEY (order_id) REFERENCES sylius_order (id) ON DELETE SET NULL NOT DEFERRABLE INITIALLY IMMEDIATE');
 
+        // @phpstan-ignore function.alreadyNarrowedType (only on DBAL 3)
         if (method_exists(Type::class, 'requiresSQLCommentHint')) {
             $this->addSql('COMMENT ON COLUMN odiseo_agent_spend_entry.spent_on IS \'(DC2Type:date_immutable)\'');
             $this->addSql('COMMENT ON COLUMN odiseo_agent_spend_entry.created_at IS \'(DC2Type:datetime_immutable)\'');
