@@ -22,13 +22,6 @@ odiseo_sylius_shopping_assistant:
         product_id_patterns: ['\b[a-z][a-z0-9]*(?:_[a-z0-9]+){1,6}\b']
 
 when@test:
-    # dama/doctrine-test-bundle wraps each test in a transaction; nested ones need savepoints.
-    doctrine:
-        dbal:
-            connections:
-                default:
-                    use_savepoints: true
-
     # Each test scripts every model call it expects; memory extraction would add one per turn.
     odiseo_sylius_shopping_assistant:
         memory:
