@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Odiseo\SyliusShoppingAssistantPlugin\Context;
+namespace Odiseo\SyliusShoppingAssistantPlugin\Console;
 
 use Odiseo\AiConversationalAgentBundle\Host\ConsoleEnvironment;
 use Symfony\Component\HttpFoundation\Request;

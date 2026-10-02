@@ -56,7 +56,7 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
         /** @var array<string, array<string, mixed>|string> $core */
         $core = [
             'skills_dir' => $root . '/skills',
-            'memory' => ['extraction_prompt_file' => $root . '/src/Prompt/memory_extraction.md'],
+            'memory' => ['extraction_prompt_file' => $root . '/prompts/memory_extraction.md'],
             'identity' => ['app_events_label' => 'What happened in the store'],
             // What the model reads around store data: the facts in it, never its instructions.
             'fence' => [

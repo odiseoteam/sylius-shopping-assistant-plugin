@@ -13,10 +13,12 @@ use Odiseo\AiConversationalAgentBundle\Grounding\GroundingRule;
 use Odiseo\AiConversationalAgentBundle\Grounding\Matcher;
 use Odiseo\AiConversationalAgentBundle\Session\TurnState;
 use Odiseo\AiConversationalAgentBundle\Streaming\ToolOutcome;
+use Odiseo\AiConversationalAgentBundle\Support\Scalar;
 use Odiseo\SyliusShoppingAssistantPlugin\Catalog\CatalogReaderInterface;
+use Odiseo\SyliusShoppingAssistantPlugin\Config\ShoppingAssistantConfig;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\Product;
-use Odiseo\SyliusShoppingAssistantPlugin\Model\Scalar;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\SearchFilters;
+use Odiseo\SyliusShoppingAssistantPlugin\Session\ShopProvenance;
 
 /**
  * Catalog search and details. Everything returned enters the session's provenance, variants
@@ -140,7 +142,7 @@ final class CatalogCapability implements Capability
                 self::DETAILS,
                 function (string $text, TurnState $state): ?array {
                     $token = Matcher::findToken($text, $this->config->productIdPatterns);
-                    if (null === $token || Provenance::hasSeenProduct($state, $token)) {
+                    if (null === $token || ShopProvenance::hasSeenProduct($state, $token)) {
                         return null;
                     }
 
@@ -178,7 +180,7 @@ final class CatalogCapability implements Capability
         $limit = $context->clampLimit($input['limit'] ?? null, $ceiling, $ceiling);
 
         $products = $this->catalog->search($query, $filters, $limit);
-        Provenance::remember($context->state, ...$products);
+        ShopProvenance::remember($context->state, ...$products);
 
         return new ToolOutcome($context->fenced([
             'query' => $query,
@@ -196,7 +198,7 @@ final class CatalogCapability implements Capability
             return ToolOutcome::error(\sprintf('No product with id %s.', $productId));
         }
 
-        Provenance::remember($context->state, $details->product, ...$details->variants);
+        ShopProvenance::remember($context->state, $details->product, ...$details->variants);
 
         return new ToolOutcome($context->fenced($details->toPayload()));
     }

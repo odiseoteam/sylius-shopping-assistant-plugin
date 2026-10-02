@@ -2,11 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Odiseo\SyliusShoppingAssistantPlugin\Capability;
+namespace Odiseo\SyliusShoppingAssistantPlugin\Capability\Presentation;
 
 use Odiseo\AiConversationalAgentBundle\Presentation\EnrichmentContext;
 use Odiseo\AiConversationalAgentBundle\Presentation\PayloadGuard;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\Product;
+use Odiseo\SyliusShoppingAssistantPlugin\Session\ShopProvenance;
 
 /** A product as a card shows it: resolved by provenance, with the session's values, never the model's. */
 final class ProductCard
@@ -14,9 +15,20 @@ final class ProductCard
     /** The product for an id, or null with a note when the session never saw it. */
     public static function resolve(EnrichmentContext $context, mixed $rawId): ?Product
     {
-        $record = PayloadGuard::seen($context, $rawId, Provenance::KIND_PRODUCT, Provenance::RESOLVE_HINT);
+        $record = PayloadGuard::seen($context, $rawId, ShopProvenance::KIND_PRODUCT, ShopProvenance::RESOLVE_HINT);
 
         return null === $record ? null : Product::fromSeenData($record->id, $record->data);
+    }
+
+    /**
+     * The session's product for an id, with no note when missing. Partial frames use it: an id
+     * still being written is not an error yet.
+     */
+    public static function seen(EnrichmentContext $context, mixed $rawId): ?Product
+    {
+        $id = \is_scalar($rawId) ? trim((string) $rawId) : '';
+
+        return '' === $id ? null : ShopProvenance::product($context->tools->state, $id);
     }
 
     /** @return array<string, mixed> */

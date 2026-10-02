@@ -10,8 +10,8 @@ use Odiseo\AiConversationalAgentBundle\Streaming\EventType;
 use Odiseo\SyliusShoppingAssistantPlugin\Capability\CartCapability;
 use Odiseo\SyliusShoppingAssistantPlugin\Capability\CatalogCapability;
 use Odiseo\SyliusShoppingAssistantPlugin\Capability\OrdersCapability;
-use Odiseo\SyliusShoppingAssistantPlugin\Capability\PresentationCapability;
-use Odiseo\SyliusShoppingAssistantPlugin\Capability\ShoppingAssistantConfig;
+use Odiseo\SyliusShoppingAssistantPlugin\Capability\Presentation\ProductsComponent;
+use Odiseo\SyliusShoppingAssistantPlugin\Config\ShoppingAssistantConfig;
 use PHPUnit\Framework\TestCase;
 use Tests\Odiseo\SyliusShoppingAssistantPlugin\Double\Dig;
 use Tests\Odiseo\SyliusShoppingAssistantPlugin\Double\ShoppingAssistantBuilder;
@@ -114,7 +114,7 @@ final class CartGatesTest extends TestCase
         $context = $builder->context($state);
 
         $builder->executor->execute(CatalogCapability::SEARCH, ['query' => 'train'], $context);
-        $outcome = $builder->executor->execute(PresentationCapability::PRODUCTS, [
+        $outcome = $builder->executor->execute(ProductsComponent::TOOL, [
             'picks' => [['product_id' => 'TRAIN01', 'reason' => 'wooden'], ['product_id' => 'MADEUP']],
         ], $context);
 
@@ -124,7 +124,7 @@ final class CartGatesTest extends TestCase
         self::assertSame(12500.0, Dig::value($payload, 'picks', 0, 'price'), 'the price is the canonical one from the session');
         self::assertStringContainsString('MADEUP was left off the card', $outcome->resultText);
 
-        $empty = $builder->executor->execute(PresentationCapability::PRODUCTS, ['picks' => [['product_id' => 'NADA']]], $context);
+        $empty = $builder->executor->execute(ProductsComponent::TOOL, ['picks' => [['product_id' => 'NADA']]], $context);
         self::assertSame(ProvenanceGate::NAME, $empty->blocked, 'a card with nothing on it is never rendered');
     }
 

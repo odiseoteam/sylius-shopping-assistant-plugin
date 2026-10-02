@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Odiseo\SyliusShoppingAssistantPlugin\Integration;
 
 use Odiseo\AiConversationalAgentBundle\Provider\Fake\FakeProvider;
+use Odiseo\AiConversationalAgentBundle\Support\Scalar;
 use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentConversationInterface;
 use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentMemoryFactInterface;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\ConversationStage;
-use Odiseo\SyliusShoppingAssistantPlugin\Model\Scalar;
 use Sylius\Component\Core\Model\ChannelInterface;
 use Sylius\Component\Core\Model\CustomerInterface;
 use Sylius\Component\Core\Model\OrderInterface;

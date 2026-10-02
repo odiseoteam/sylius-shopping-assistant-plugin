@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusShoppingAssistantPlugin\Model;
 
+use Odiseo\AiConversationalAgentBundle\Support\Scalar;
+
 final readonly class SearchFilters
 {
     /** @param array<string, string> $attributes */

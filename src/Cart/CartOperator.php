@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Odiseo\SyliusShoppingAssistantPlugin\Cart;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Odiseo\AiConversationalAgentBundle\Support\Scalar;
 use Odiseo\SyliusShoppingAssistantPlugin\Catalog\ProductMapper;
 use Odiseo\SyliusShoppingAssistantPlugin\Exception\UnavailableException;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\Cart;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\CartLine;
-use Odiseo\SyliusShoppingAssistantPlugin\Model\Scalar;
 use Sylius\Component\Core\Model\OrderInterface;
 use Sylius\Component\Core\Model\OrderItemInterface;
 use Sylius\Component\Core\Model\ProductInterface;

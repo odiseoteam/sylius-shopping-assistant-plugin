@@ -18,11 +18,13 @@ use Odiseo\AiConversationalAgentBundle\Presentation\PayloadGuard;
 use Odiseo\AiConversationalAgentBundle\Presentation\PresentationComponent;
 use Odiseo\AiConversationalAgentBundle\Streaming\AgentEvent;
 use Odiseo\AiConversationalAgentBundle\Streaming\ToolOutcome;
+use Odiseo\AiConversationalAgentBundle\Support\Scalar;
 use Odiseo\SyliusShoppingAssistantPlugin\Cart\CartOperatorInterface;
+use Odiseo\SyliusShoppingAssistantPlugin\Config\ShoppingAssistantConfig;
 use Odiseo\SyliusShoppingAssistantPlugin\Exception\UnavailableException;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\Cart;
-use Odiseo\SyliusShoppingAssistantPlugin\Model\Scalar;
 use Odiseo\SyliusShoppingAssistantPlugin\Order\OrderAttributorInterface;
+use Odiseo\SyliusShoppingAssistantPlugin\Session\ShopProvenance;
 
 /**
  * Cart writes, each behind its gates: only ids a tool returned this session (or lines already
@@ -191,7 +193,7 @@ final class CartCapability implements Capability, DomainErrorMapper
 
     private function add(string $productId, int $requested, ToolContext $context): ToolOutcome
     {
-        $held = ProvenanceGate::check($context->state, $productId, Provenance::RESOLVE_HINT) ?? $this->checkOptions($context, $productId);
+        $held = ProvenanceGate::check($context->state, $productId, ShopProvenance::RESOLVE_HINT) ?? $this->checkOptions($context, $productId);
         if (null !== $held) {
             return $held;
         }
@@ -249,7 +251,7 @@ final class CartCapability implements Capability, DomainErrorMapper
     /** A product with unchosen options can't be added; the cart takes one of its variants. */
     private function checkOptions(ToolContext $context, string $productId): ?ToolOutcome
     {
-        $product = Provenance::product($context->state, $productId);
+        $product = ShopProvenance::product($context->state, $productId);
         if (null === $product || !$product->hasOptions()) {
             return null;
         }
@@ -267,11 +269,11 @@ final class CartCapability implements Capability, DomainErrorMapper
     /** Update and remove also accept a line already in the cart, even from before the session. */
     private function checkProvenanceOrCart(ToolContext $context, string $productId): ?ToolOutcome
     {
-        if (Provenance::hasSeenProduct($context->state, $productId) || null !== $this->cart->cart()->line($productId)) {
+        if (ShopProvenance::hasSeenProduct($context->state, $productId) || null !== $this->cart->cart()->line($productId)) {
             return null;
         }
 
-        return ProvenanceGate::check($context->state, $productId, Provenance::RESOLVE_HINT);
+        return ProvenanceGate::check($context->state, $productId, ShopProvenance::RESOLVE_HINT);
     }
 
     private function written(string $text, Cart $cart): ToolOutcome

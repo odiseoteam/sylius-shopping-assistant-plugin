@@ -9,7 +9,7 @@ services:
 
     # Pushes a request with an in-memory session, so `agent:chat` has a cart.
     odiseo_shopping_assistant.context.console_shop_session:
-        class: Odiseo\SyliusShoppingAssistantPlugin\Context\ConsoleShopSession
+        class: Odiseo\SyliusShoppingAssistantPlugin\Console\ConsoleShopSession
         arguments:
             - '@request_stack'
             - '%env(default:odiseo_shopping_assistant.console_host:ROUTER_REQUEST_CONTEXT_HOST)%'

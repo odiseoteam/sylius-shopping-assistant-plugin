@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Odiseo\SyliusShoppingAssistantPlugin\Unit\Prompt;
 
-use Odiseo\SyliusShoppingAssistantPlugin\Capability\ShoppingAssistantConfig;
+use Odiseo\SyliusShoppingAssistantPlugin\Config\ShoppingAssistantConfig;
 use PHPUnit\Framework\TestCase;
 use Tests\Odiseo\SyliusShoppingAssistantPlugin\Double\ShoppingAssistantBuilder;
 

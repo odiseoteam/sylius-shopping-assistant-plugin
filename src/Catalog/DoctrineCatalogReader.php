@@ -6,8 +6,8 @@ namespace Odiseo\SyliusShoppingAssistantPlugin\Catalog;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
+use Odiseo\AiConversationalAgentBundle\Support\Scalar;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\ProductDetails;
-use Odiseo\SyliusShoppingAssistantPlugin\Model\Scalar;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\SearchFilters;
 use Sylius\Component\Attribute\Model\AttributeValueInterface;
 use Sylius\Component\Channel\Context\ChannelContextInterface;

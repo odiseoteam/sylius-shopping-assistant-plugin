@@ -8,7 +8,7 @@ deptrac:
         - name: Agent
           collectors:
               - type: directory
-                value: src/(Capability|Prompt)/.*
+                value: src/(Capability|Config|Prompt|Session)/.*
 
         - name: Ports
           collectors:
@@ -25,7 +25,7 @@ deptrac:
               - type: bool
                 must:
                     - type: directory
-                      value: src/(Catalog|Cart|Order|Shipping|Policy|Context|Conversation)/.*
+                      value: src/(Catalog|Cart|Order|Shipping|Policy|Context|Console|Conversation)/.*
                 must_not:
                     - type: classNameRegex
                       value: '#Interface$#'
@@ -50,6 +50,7 @@ deptrac:
             - Core
             - Framework
         Model:
+            - Core
             - Framework
         Adapters:
             - Ports

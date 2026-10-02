@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusShoppingAssistantPlugin\Model;
 
+use Odiseo\AiConversationalAgentBundle\Support\Scalar;
+
 /**
  * A catalog record in one of three shapes. Simple: bought as is. Family: has `options` (each
  * with its values) and is bought as one of its variants; its price is the "from" price of the

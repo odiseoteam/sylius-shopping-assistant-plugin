@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusShoppingAssistantPlugin\Context;
 
-use Odiseo\SyliusShoppingAssistantPlugin\Model\Scalar;
+use Odiseo\AiConversationalAgentBundle\Support\Scalar;
 use Sylius\Component\Core\Model\CustomerInterface;
 use Sylius\Component\Customer\Context\CustomerContextInterface;
 use Symfony\Component\HttpFoundation\RequestStack;

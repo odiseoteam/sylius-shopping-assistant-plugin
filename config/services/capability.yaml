@@ -1,7 +1,7 @@
 # The tools the agent calls. The core collects them by tag.
 services:
     odiseo_shopping_assistant.config:
-        class: Odiseo\SyliusShoppingAssistantPlugin\Capability\ShoppingAssistantConfig
+        class: Odiseo\SyliusShoppingAssistantPlugin\Config\ShoppingAssistantConfig
         arguments:
             - '%odiseo_shopping_assistant.search_notes%'
             - '%odiseo_shopping_assistant.grounding.policy_terms%'
@@ -13,7 +13,7 @@ services:
             - '%odiseo_shopping_assistant.limits.max_cart_lines%'
             - '%odiseo_shopping_assistant.limits.max_search_results%'
 
-    Odiseo\SyliusShoppingAssistantPlugin\Capability\ShoppingAssistantConfig: '@odiseo_shopping_assistant.config'
+    Odiseo\SyliusShoppingAssistantPlugin\Config\ShoppingAssistantConfig: '@odiseo_shopping_assistant.config'
 
     odiseo_shopping_assistant.capability.catalog:
         class: Odiseo\SyliusShoppingAssistantPlugin\Capability\CatalogCapability

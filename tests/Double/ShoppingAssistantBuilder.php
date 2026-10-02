@@ -33,7 +33,7 @@ use Odiseo\SyliusShoppingAssistantPlugin\Capability\FulfillmentCapability;
 use Odiseo\SyliusShoppingAssistantPlugin\Capability\OrdersCapability;
 use Odiseo\SyliusShoppingAssistantPlugin\Capability\PolicyCapability;
 use Odiseo\SyliusShoppingAssistantPlugin\Capability\PresentationCapability;
-use Odiseo\SyliusShoppingAssistantPlugin\Capability\ShoppingAssistantConfig;
+use Odiseo\SyliusShoppingAssistantPlugin\Config\ShoppingAssistantConfig;
 use Odiseo\SyliusShoppingAssistantPlugin\Prompt\ShopContextProvider;
 
 /** Builds the shop agent over the in-memory doubles, as the container does. */

@@ -13,6 +13,7 @@ use Odiseo\AiConversationalAgentBundle\Grounding\GroundingRule;
 use Odiseo\AiConversationalAgentBundle\Grounding\Matcher;
 use Odiseo\AiConversationalAgentBundle\Session\TurnState;
 use Odiseo\AiConversationalAgentBundle\Streaming\ToolOutcome;
+use Odiseo\SyliusShoppingAssistantPlugin\Config\ShoppingAssistantConfig;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\Policy;
 use Odiseo\SyliusShoppingAssistantPlugin\Policy\PolicyReaderInterface;
 

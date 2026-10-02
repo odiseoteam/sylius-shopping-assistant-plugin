@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Odiseo\SyliusShoppingAssistantPlugin\Capability;
+namespace Odiseo\SyliusShoppingAssistantPlugin\Config;
 
 /**
  * Store settings: search notes for the prompt, grounding lexicons in the shopper's language,

@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Odiseo\SyliusShoppingAssistantPlugin\Capability;
+namespace Odiseo\SyliusShoppingAssistantPlugin\Session;
 
-use Odiseo\AiConversationalAgentBundle\Session\Provenance as SeenRecords;
+use Odiseo\AiConversationalAgentBundle\Session\Provenance;
 use Odiseo\AiConversationalAgentBundle\Session\SeenRecord;
 use Odiseo\AiConversationalAgentBundle\Session\TurnState;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\Product;
 
 /**
- * How a product enters the session's provenance and how it is read back. An id the session
- * never saw can't reach a write or a card. Lookup is the core's (case-insensitive); this class
- * only knows the product's shape.
+ * The shop's kinds of record in the core's provenance: how a product or an order enters the
+ * session and how it is read back. An id the session never saw can't reach a write or a card.
+ * Lookup is the core's (case-insensitive); this class only knows the shapes.
  */
-final class Provenance
+final class ShopProvenance
 {
     public const KIND_PRODUCT = 'product';
 
@@ -31,13 +31,13 @@ final class Provenance
 
     public static function product(TurnState $state, string $productId): ?Product
     {
-        $record = SeenRecords::find($state, $productId, self::KIND_PRODUCT);
+        $record = Provenance::find($state, $productId, self::KIND_PRODUCT);
 
         return null === $record ? null : Product::fromSeenData($record->id, $record->data);
     }
 
     public static function hasSeenProduct(TurnState $state, string $productId): bool
     {
-        return SeenRecords::hasSeen($state, $productId);
+        return Provenance::hasSeen($state, $productId);
     }
 }

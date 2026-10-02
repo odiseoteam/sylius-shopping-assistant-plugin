@@ -10,11 +10,11 @@ use Odiseo\AiConversationalAgentBundle\Fencing\Sanitizer;
 use Odiseo\AiConversationalAgentBundle\Gate\ProvenanceGate;
 use Odiseo\AiConversationalAgentBundle\Streaming\EventType;
 use Odiseo\AiConversationalAgentBundle\Streaming\ToolOutcome;
+use Odiseo\AiConversationalAgentBundle\Support\Scalar;
 use Odiseo\SyliusShoppingAssistantPlugin\Capability\CartCapability;
-use Odiseo\SyliusShoppingAssistantPlugin\Capability\Provenance;
 use Odiseo\SyliusShoppingAssistantPlugin\Cart\CartOperatorInterface;
 use Odiseo\SyliusShoppingAssistantPlugin\Exception\UnavailableException;
-use Odiseo\SyliusShoppingAssistantPlugin\Model\Scalar;
+use Odiseo\SyliusShoppingAssistantPlugin\Session\ShopProvenance;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -65,7 +65,7 @@ final class CartController
         // As in the chat, save the cart before writing so it stays in the session.
         $this->cart->ensureCart();
 
-        $product = Provenance::product($record->state, $productId);
+        $product = ShopProvenance::product($record->state, $productId);
         $note = null === $product
             ? null
             : \sprintf(self::NOTE, Sanitizer::label($product->title, 120), $productId, $quantity);

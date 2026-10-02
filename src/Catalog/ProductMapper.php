@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Odiseo\SyliusShoppingAssistantPlugin\Catalog;
 
 use Liip\ImagineBundle\Imagine\Cache\CacheManager;
+use Odiseo\AiConversationalAgentBundle\Support\Scalar;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\Product;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\ProductDetails;
-use Odiseo\SyliusShoppingAssistantPlugin\Model\Scalar;
 use Sylius\Component\Attribute\Model\AttributeValueInterface;
 use Sylius\Component\Channel\Context\ChannelContextInterface;
 use Sylius\Component\Core\Calculator\ProductVariantPricesCalculatorInterface;

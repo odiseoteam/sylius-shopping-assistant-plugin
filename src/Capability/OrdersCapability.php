@@ -21,11 +21,13 @@ use Odiseo\AiConversationalAgentBundle\Presentation\PresentationRefusedException
 use Odiseo\AiConversationalAgentBundle\Session\SeenRecord;
 use Odiseo\AiConversationalAgentBundle\Session\TurnState;
 use Odiseo\AiConversationalAgentBundle\Streaming\ToolOutcome;
+use Odiseo\AiConversationalAgentBundle\Support\Scalar;
+use Odiseo\SyliusShoppingAssistantPlugin\Config\ShoppingAssistantConfig;
 use Odiseo\SyliusShoppingAssistantPlugin\Exception\SignInRequiredException;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\Order;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\Product;
-use Odiseo\SyliusShoppingAssistantPlugin\Model\Scalar;
 use Odiseo\SyliusShoppingAssistantPlugin\Order\OrderReaderInterface;
+use Odiseo\SyliusShoppingAssistantPlugin\Session\ShopProvenance;
 
 /**
  * The customer's order history. Ordered items count as provenance, so "buy it again" needs no
@@ -169,9 +171,9 @@ final class OrdersCapability implements Capability, DomainErrorMapper
     private function remember(TurnState $state, Order ...$orders): void
     {
         foreach ($orders as $order) {
-            $state->remember(new SeenRecord($order->orderId, Provenance::KIND_ORDER, $order->toArray()));
+            $state->remember(new SeenRecord($order->orderId, ShopProvenance::KIND_ORDER, $order->toArray()));
             foreach ($order->lines as $line) {
-                Provenance::remember($state, new Product(
+                ShopProvenance::remember($state, new Product(
                     productId: $line->productId,
                     title: $line->title,
                     price: $line->unitPrice,
@@ -206,7 +208,7 @@ final class OrdersCapability implements Capability, DomainErrorMapper
     {
         $orderId = Scalar::string($payload['order_id'] ?? null);
         $record = $context->tools->state->seen($orderId);
-        if (null === $record || Provenance::KIND_ORDER !== $record->kind) {
+        if (null === $record || ShopProvenance::KIND_ORDER !== $record->kind) {
             throw new PresentationRefusedException(\sprintf('order %s was not returned by get_orders or get_order_status in this session; read it first, then call %s again.', $orderId, self::PRESENT), ProvenanceGate::NAME);
         }
 

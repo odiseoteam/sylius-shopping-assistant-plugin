@@ -13,10 +13,10 @@ use Odiseo\AiConversationalAgentBundle\Session\SeenRecord;
 use Odiseo\AiConversationalAgentBundle\Session\SessionContext;
 use Odiseo\AiConversationalAgentBundle\Session\TurnState;
 use Odiseo\AiConversationalAgentBundle\Streaming\EventType;
-use Odiseo\SyliusShoppingAssistantPlugin\Capability\Provenance;
+use Odiseo\AiConversationalAgentBundle\Support\Scalar;
 use Odiseo\SyliusShoppingAssistantPlugin\Cart\CartOperatorInterface;
 use Odiseo\SyliusShoppingAssistantPlugin\Catalog\CatalogReaderInterface;
-use Odiseo\SyliusShoppingAssistantPlugin\Model\Scalar;
+use Odiseo\SyliusShoppingAssistantPlugin\Session\ShopProvenance;
 
 /**
  * Builds the showcase cards the way a real turn does: fixture products are read from the
@@ -120,10 +120,10 @@ final class ShowcaseBuilder
         foreach ($productIds as $productId) {
             $details = $this->catalog->details($productId)
                 ?? throw new \RuntimeException(\sprintf('product %s is not in the catalog; update the fixture', $productId));
-            Provenance::remember($state, $details->product, ...$details->variants);
+            ShopProvenance::remember($state, $details->product, ...$details->variants);
         }
         foreach ($orders as $order) {
-            $state->remember(new SeenRecord(Scalar::string($order['order_id'] ?? null), Provenance::KIND_ORDER, $order));
+            $state->remember(new SeenRecord(Scalar::string($order['order_id'] ?? null), ShopProvenance::KIND_ORDER, $order));
         }
     }
 }
