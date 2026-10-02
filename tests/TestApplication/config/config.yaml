@@ -30,6 +30,7 @@ ai:
     platform:
         anthropic:
             api_key: '%env(ANTHROPIC_API_KEY)%'
+            cache_retention: none
 
 when@test:
     # Each test scripts every model call it expects; memory extraction would add one per turn.
