@@ -28,9 +28,9 @@ final class ScriptedModelProvider implements ModelProvider
         @unlink(self::file());
     }
 
-    public function capabilities(): ProviderCapabilities
+    public function capabilities(string $model): ProviderCapabilities
     {
-        return (new FakeProvider())->capabilities();
+        return (new FakeProvider())->capabilities($model);
     }
 
     public function stream(TurnRequest $request): iterable

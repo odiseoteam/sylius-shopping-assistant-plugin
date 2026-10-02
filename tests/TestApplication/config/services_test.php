@@ -3,23 +3,19 @@
 declare(strict_types=1);
 
 use Doctrine\DBAL\Connection;
-use Odiseo\AiConversationalAgentBundle\Provider\ModelProvider;
+use Odiseo\AiConversationalAgentBundle\Bridge\Symfony\OdiseoAiConversationalAgentBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Tests\Odiseo\SyliusShoppingAssistantPlugin\Provider\ScriptedModelProvider;
 
 return function (ContainerConfigurator $container) {
-    // Tests script the turns they expect; outside them, TEST_APP_MODEL_PROVIDER picks the model.
+    // Tests script the turns they expect: the scripted provider is the platform "scripted", which
+    // config.yaml gives every role under test and TEST_APP_MODEL_PROVIDER picks outside them.
     $services = $container->services();
-    $services->set(ScriptedModelProvider::class)->public();
+    $services->set(ScriptedModelProvider::class)
+        ->public()
+        ->tag(OdiseoAiConversationalAgentBundle::PROVIDER_TAG, ['platform' => 'scripted']);
 
     $isTest = str_starts_with($container->env(), 'test');
-    $provider = $isTest ? 'scripted' : ($_SERVER['TEST_APP_MODEL_PROVIDER'] ?? 'scripted');
-    // anthropic keeps the bundle's alias to its Anthropic adapter.
-    if ('scripted' === $provider) {
-        $services->alias(ModelProvider::class, ScriptedModelProvider::class);
-    } elseif ('anthropic' !== $provider) {
-        throw new \InvalidArgumentException(sprintf('Unknown TEST_APP_MODEL_PROVIDER "%s": use scripted or anthropic.', $provider));
-    }
 
     if (!$isTest) {
         return;

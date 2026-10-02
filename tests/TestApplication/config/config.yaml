@@ -21,9 +21,18 @@ odiseo_sylius_shopping_assistant:
         order_terms: [order, orders, tracking, package]
         order_cues: ['?', where, when, status]
         product_id_patterns: ['\b[a-z][a-z0-9]*(?:_[a-z0-9]+){1,6}\b']
+    # TEST_APP_MODEL_PROVIDER is the platform of every role: scripted, or a real one such as
+    # anthropic. SHOPPING_ASSISTANT_TURN_PLATFORM, when set, moves only the turn.
     models:
-        turn: '%env(SHOPPING_ASSISTANT_TURN_MODEL)%'
-        thinking_effort: '%env(SHOPPING_ASSISTANT_TURN_THINKING_EFFORT)%'
+        turn:
+            platform: '%env(default:test_app.model_provider:SHOPPING_ASSISTANT_TURN_PLATFORM)%'
+            model: '%env(SHOPPING_ASSISTANT_TURN_MODEL)%'
+            thinking_effort: '%env(SHOPPING_ASSISTANT_TURN_THINKING_EFFORT)%'
+        memory: { platform: '%env(TEST_APP_MODEL_PROVIDER)%' }
+        judge: { platform: '%env(TEST_APP_MODEL_PROVIDER)%' }
+
+parameters:
+    test_app.model_provider: '%env(TEST_APP_MODEL_PROVIDER)%'
 
 # Used only when TEST_APP_MODEL_PROVIDER is anthropic.
 ai:
@@ -35,6 +44,10 @@ ai:
 when@test:
     # Each test scripts every model call it expects; memory extraction would add one per turn.
     odiseo_sylius_shopping_assistant:
+        models:
+            turn: { platform: scripted }
+            memory: { platform: scripted }
+            judge: { platform: scripted }
         memory:
             enabled: false
 

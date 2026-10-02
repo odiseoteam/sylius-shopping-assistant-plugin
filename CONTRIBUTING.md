@@ -22,11 +22,11 @@ The model is never called in tests: the test application scripts its answers
 browser, set in `tests/TestApplication/.env.local` and clear the cache:
 
 ```bash
+# The platform of every role; SHOPPING_ASSISTANT_TURN_PLATFORM moves only the turn.
 TEST_APP_MODEL_PROVIDER=anthropic
 ANTHROPIC_API_KEY=...
-# Optional: a cheaper model; Haiku needs the thinking effort off.
+# Optional: a cheaper model.
 SHOPPING_ASSISTANT_TURN_MODEL=claude-haiku-4-5
-SHOPPING_ASSISTANT_TURN_THINKING_EFFORT=off
 ```
 
 ## Running the checks

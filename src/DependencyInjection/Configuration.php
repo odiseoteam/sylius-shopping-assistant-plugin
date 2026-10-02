@@ -26,7 +26,7 @@ use Symfony\Component\Config\Definition\ConfigurationInterface;
  */
 final class Configuration implements ConfigurationInterface
 {
-    public const CORE_SECTIONS = ['identity', 'models', 'budgets', 'memory', 'latency', 'fence', 'sessions', 'conversations'];
+    public const CORE_SECTIONS = ['identity', 'models', 'prices', 'capabilities', 'budgets', 'memory', 'latency', 'fence', 'sessions', 'conversations'];
 
     public const OWN_LIMITS = ['max_quantity_per_item', 'max_cart_lines', 'max_search_results'];
 
