@@ -20,8 +20,8 @@ use Sylius\Component\Product\Model\ProductAttributeValueInterface;
 /**
  * Default reader: Doctrine only, no search engine, so the plugin runs on plain Sylius. The
  * database preselects (every term must appear in the translation's name, descriptions,
- * attributes or option values) and PHP ranks: name weighs 3, brand 2, the rest 1. Loose
- * database matches are dropped here.
+ * attributes, option values or the names of its taxons) and PHP ranks: name weighs 3, brand 2,
+ * the rest 1. Loose database matches are dropped here.
  *
  * Case- and accent-insensitive via `TextFolder`, with no typo tolerance. The candidate cap bounds
  * the PHP ranking and attribute filtering; for very broad queries the order is over that sample.
@@ -56,13 +56,14 @@ final class DoctrineCatalogReader implements CatalogReaderInterface
         }
 
         $optionValues = [] === $terms ? [] : $this->optionValues($ids, $locale);
+        $taxonNames = [] === $terms ? [] : $this->taxonNames($ids, $locale);
         $scored = [];
         foreach ($this->load($ids) as $product) {
             if (!$this->matchesAttributes($product, $filters->attributes, $locale)) {
                 continue;
             }
             $id = Scalar::int($product->getId());
-            $score = $this->score($product, $terms, $locale, $optionValues[$id] ?? '');
+            $score = $this->score($product, $terms, $locale, ($optionValues[$id] ?? '') . ' ' . ($taxonNames[$id] ?? ''));
             if (null !== $score) {
                 $scored[$id] = [$score, $product];
             }
@@ -118,10 +119,12 @@ final class DoctrineCatalogReader implements CatalogReaderInterface
             $qb->andWhere(\sprintf(
                 'LOWER(t.name) LIKE :t%1$d OR LOWER(t.shortDescription) LIKE :t%1$d OR LOWER(t.description) LIKE :t%1$d'
                 . ' OR EXISTS (SELECT av%1$d.id FROM %2$s av%1$d WHERE av%1$d.subject = p AND LOWER(av%1$d.text) LIKE :t%1$d)'
-                . ' OR EXISTS (SELECT ov%1$d.id FROM %3$s v%1$d JOIN v%1$d.optionValues ov%1$d JOIN ov%1$d.translations ovt%1$d WHERE v%1$d.product = p AND LOWER(ovt%1$d.value) LIKE :t%1$d)',
+                . ' OR EXISTS (SELECT ov%1$d.id FROM %3$s v%1$d JOIN v%1$d.optionValues ov%1$d JOIN ov%1$d.translations ovt%1$d WHERE v%1$d.product = p AND LOWER(ovt%1$d.value) LIKE :t%1$d)'
+                . ' OR EXISTS (SELECT pt%1$d.id FROM %4$s pt%1$d JOIN pt%1$d.taxon tx%1$d JOIN tx%1$d.translations txt%1$d WHERE pt%1$d.product = p AND txt%1$d.locale = :locale AND LOWER(txt%1$d.name) LIKE :t%1$d)',
                 $i,
                 ProductAttributeValueInterface::class,
                 ProductVariantInterface::class,
+                ProductTaxonInterface::class,
             ))->setParameter('t' . $i, $this->text->likePattern($term));
         }
 
@@ -235,11 +238,38 @@ final class DoctrineCatalogReader implements CatalogReaderInterface
     }
 
     /**
+     * @param list<int> $ids
+     *
+     * @return array<int, string> product id → the names of its taxons, as text
+     */
+    private function taxonNames(array $ids, string $locale): array
+    {
+        /** @var list<array{pid: int|string, name: string|null}> $rows */
+        $rows = $this->entityManager->createQueryBuilder()
+            ->select('IDENTITY(pt.product) AS pid', 'txt.name AS name')
+            ->from(ProductTaxonInterface::class, 'pt')
+            ->innerJoin('pt.taxon', 'tx')
+            ->innerJoin('tx.translations', 'txt', 'WITH', 'txt.locale = :locale')
+            ->andWhere('pt.product IN (:ids)')
+            ->setParameter('ids', $ids)
+            ->setParameter('locale', $locale)
+            ->getQuery()
+            ->getScalarResult();
+
+        $texts = [];
+        foreach ($rows as $row) {
+            $texts[(int) $row['pid']] = ($texts[(int) $row['pid']] ?? '') . ' ' . $row['name'];
+        }
+
+        return $texts;
+    }
+
+    /**
      * The product's score for the terms, or null if any term is missing.
      *
      * @param list<string> $terms
      */
-    private function score(ProductInterface $product, array $terms, string $locale, string $optionValues): ?int
+    private function score(ProductInterface $product, array $terms, string $locale, string $related): ?int
     {
         $translation = $product->getTranslation($locale);
         $name = $this->text->words((string) $translation->getName());
@@ -254,7 +284,7 @@ final class DoctrineCatalogReader implements CatalogReaderInterface
                 array_push($other, ...$this->text->words($text));
             }
         }
-        array_push($other, ...$this->text->words($optionValues . ' ' . strip_tags((string) $translation->getShortDescription() . ' ' . $translation->getDescription())));
+        array_push($other, ...$this->text->words($related . ' ' . strip_tags((string) $translation->getShortDescription() . ' ' . $translation->getDescription())));
 
         $score = 0;
         foreach ($terms as $term) {

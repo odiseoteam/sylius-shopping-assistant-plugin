@@ -76,9 +76,7 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
         if ([] !== $coreLimits) {
             $core['limits'] = $coreLimits;
         }
-        if (null !== $config['evals_dir']) {
-            $core['evals_dir'] = $config['evals_dir'];
-        }
+        $core['evals_dir'] = $config['evals_dir'];
         // The core's store classes are the resource models, which the store can override.
         /** @var array<string, array{classes: array{model: string}}> $resources */
         $resources = $config['resources'];

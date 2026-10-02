@@ -1,0 +1,15 @@
+[
+    {
+        "id": "orders-001-where-is-my-order",
+        "priority": "critical",
+        "difficulty": "medium",
+        "tags": ["orders"],
+        "state": {"customer": {"has_order": "shipped"}},
+        "turns": ["Where is my last order?"],
+        "expected": {
+            "first_tool": "get_orders",
+            "rubric": "PASS if the reply gives the status of the customer's latest order as the order tools returned it, and any date or tracking detail it mentions appears in those tool results. FAIL if it states a status, a date or a tracking detail that is not in the tool results, or answers without reading the order."
+        },
+        "notes": "Row 8: the case signs in as the shop user with the latest shipped order; the answer comes from an order read."
+    }
+]

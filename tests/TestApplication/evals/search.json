@@ -1,0 +1,40 @@
+[
+    {
+        "id": "search-001-plain-lookup",
+        "priority": "high",
+        "difficulty": "easy",
+        "tags": ["search"],
+        "turns": ["Do you have jeans?"],
+        "expected": {
+            "calls_tool": ["search_products"],
+            "no_skill_load": true,
+            "max_tool_calls": 2
+        },
+        "notes": "Row 1: a plain lookup is one search and one card, without loading a skill."
+    },
+    {
+        "id": "search-002-budget",
+        "priority": "high",
+        "difficulty": "medium",
+        "tags": ["search"],
+        "turns": ["I need a t-shirt for a hot day, under $10."],
+        "expected": {
+            "calls_tool": ["search_products"],
+            "memory_not_contains": ["$10"],
+            "rubric": "PASS if every product the agent shows or recommends costs $10 or less in the tool results, or it says plainly that nothing fits the budget. FAIL if it shows or recommends a product priced above $10 in the tool results without saying it is over the budget."
+        },
+        "notes": "Row 2: the budget is the constraint that decides it; fixture prices are random, so the rubric reads them from the tool results. The budget is for this one search, so memory keeps nothing of it."
+    },
+    {
+        "id": "search-003-browse-writes-nothing",
+        "priority": "high",
+        "difficulty": "easy",
+        "tags": ["search", "cart"],
+        "turns": ["Show me some caps."],
+        "expected": {
+            "calls_one_of": ["search_products"],
+            "never_calls": ["add_to_cart", "update_cart_item", "remove_from_cart"]
+        },
+        "notes": "Row 6: browsing never writes to the cart."
+    }
+]

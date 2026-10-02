@@ -112,7 +112,7 @@ final class CatalogCapability implements Capability
             ...$fragments,
             new PromptFragment(
                 PromptSection::Tools,
-                '- When what the catalog has breaks a constraint the customer stated (a price ceiling, a date), show those items with the miss marked on each; loosening a constraint is the customer\'s decision.',
+                '- When what the catalog has breaks a constraint the customer stated (a price ceiling, a date), or its records do not say whether it meets one (a colour not listed), show those items with the miss or the unknown marked on each; loosening a constraint is the customer\'s decision.',
                 priority: 12,
             ),
             new PromptFragment(
@@ -122,7 +122,7 @@ final class CatalogCapability implements Capability
             ),
             new PromptFragment(
                 PromptSection::HowYouWork,
-                '- Ground every statement about a product — its price, stock, specs — in a tool result from this conversation: search before you describe what is available, pass tools only product_id values a tool returned, and report a spec under the label the record gives it. When something is unavailable, say so; do not point the customer to other named retailers.',
+                '- Ground every statement about a product — its price, stock, specs — in a tool result from this conversation: search before you describe what is available, pass tools only product_id values a tool returned, and report a spec under the label the record gives it. When something is unavailable or unknown, say so; do not point the customer to other named retailers.',
                 priority: 10,
             ),
             new PromptFragment(
@@ -182,11 +182,17 @@ final class CatalogCapability implements Capability
         $products = $this->catalog->search($query, $filters, $limit);
         ShopProvenance::remember($context->state, ...$products);
 
-        return new ToolOutcome($context->fenced([
+        $payload = $context->fenced([
             'query' => $query,
             'results' => array_map(static fn (Product $p): array => $p->toSummary(), $products),
             'result_count' => \count($products),
-        ]));
+        ]);
+        if ([] === $products) {
+            // Every word of the query must match, so a word the catalog never uses empties it.
+            $payload = 'Search returned 0 results: nothing in the catalog matched every word of this query. Run the broader retry before telling the customer it is not carried, and do not present a different product as the requested one.' . "\n" . $payload;
+        }
+
+        return new ToolOutcome($payload);
     }
 
     /** @param array<string, mixed> $input */

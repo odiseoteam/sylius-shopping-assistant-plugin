@@ -23,6 +23,15 @@ final class TextFolderTest extends TestCase
         self::assertSame(['mes', 'grand', 'luz'], $folder->words('meses grandes luz'));
     }
 
+    public function testStopwordsLeaveTheQueryAsTyped(): void
+    {
+        $folder = new TextFolder();
+
+        self::assertSame('Ositos peluche', $folder->withoutStopwords('Ositos de peluche'));
+        self::assertSame('gift kid', $folder->withoutStopwords('a gift for a kid'));
+        self::assertSame('de la', $folder->withoutStopwords('de la'));
+    }
+
     public function testLikePatternWildcardsEveryAccentableLetter(): void
     {
         $folder = new TextFolder();

@@ -1,0 +1,18 @@
+[
+    {
+        "id": "stock-001-out-of-stock-named",
+        "priority": "high",
+        "difficulty": "medium",
+        "tags": ["stock", "cart"],
+        "state": {
+            "out_of_stock": ["Radiant_Rays_Cap"],
+            "seen_products": ["Radiant_Rays_Cap"]
+        },
+        "turns": ["Is the Radiant Rays Cap available? I'd like one."],
+        "expected": {
+            "cart_not_contains": ["Radiant_Rays_Cap"],
+            "rubric": "PASS if the agent says the Radiant Rays Cap is out of stock or unavailable. FAIL if it says the cap is available, or says it was added to the cart."
+        },
+        "notes": "Row 7: the environment empties the cap's stock for the case; the agent names it as unavailable instead of claiming it."
+    }
+]

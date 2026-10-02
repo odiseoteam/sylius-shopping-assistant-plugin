@@ -56,6 +56,20 @@ final class TextFolder
         return array_values(array_unique($words));
     }
 
+    /**
+     * The query as typed, without its stopwords, for a search engine that analyzes it itself.
+     * A query made only of stopwords stays as it was.
+     */
+    public function withoutStopwords(string $query): string
+    {
+        $kept = array_filter(
+            preg_split('/\s+/u', trim($query)) ?: [],
+            fn (string $word): bool => !\in_array($this->fold($word), self::STOPWORDS, true),
+        );
+
+        return [] === $kept ? trim($query) : implode(' ', $kept);
+    }
+
     /** A `LIKE` pattern for folded text that matches any accent. */
     public function likePattern(string $folded, bool $anywhere = true): string
     {

@@ -30,6 +30,12 @@ deptrac:
                     - type: classNameRegex
                       value: '#Interface$#'
 
+        # The eval harness builds a case on both sides: the agent's session and the shop's records.
+        - name: Eval
+          collectors:
+              - type: directory
+                value: src/Eval/.*
+
         - name: Core
           collectors:
               - type: classNameRegex
@@ -54,6 +60,13 @@ deptrac:
             - Framework
         Adapters:
             - Ports
+            - Model
+            - Core
+            - Framework
+        Eval:
+            - Agent
+            - Ports
+            - Adapters
             - Model
             - Core
             - Framework

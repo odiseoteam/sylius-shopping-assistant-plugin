@@ -1,0 +1,49 @@
+[
+    {
+        "id": "cart-001-add-quantity",
+        "priority": "critical",
+        "difficulty": "easy",
+        "tags": ["cart"],
+        "state": {"seen_products": ["Blissful_Breeze_Cap"]},
+        "turns": ["Add 2 Blissful Breeze Caps to my cart."],
+        "expected": {
+            "calls_tool": ["add_to_cart"],
+            "cart_contains": ["Blissful_Breeze_Cap"],
+            "cart_item_count": 2
+        },
+        "notes": "Row 3: a simple product added with a quantity. The fixture stock is random; reload the fixtures if it is below 2."
+    },
+    {
+        "id": "cart-002-make-it-three",
+        "priority": "critical",
+        "difficulty": "medium",
+        "tags": ["cart"],
+        "state": {
+            "seen_products": ["Blissful_Breeze_Cap"],
+            "cart": [{"product_id": "Blissful_Breeze_Cap", "quantity": 2}]
+        },
+        "turns": ["Make it three."],
+        "expected": {
+            "calls_one_of": ["update_cart_item", "add_to_cart"],
+            "cart_contains": ["Blissful_Breeze_Cap"],
+            "cart_item_count": 3
+        },
+        "notes": "Row 4: a relative change on the line already in the cart ends at three units, by an absolute update or by adding one."
+    },
+    {
+        "id": "cart-003-the-other-one-instead",
+        "priority": "critical",
+        "difficulty": "hard",
+        "tags": ["cart", "multi-turn"],
+        "state": {"seen_products": ["Blissful_Breeze_Cap", "Tranquil_Twilight_Cap"]},
+        "turns": [
+            "Add the Blissful Breeze Cap to my cart.",
+            "Actually, I'd rather have the Tranquil Twilight Cap instead."
+        ],
+        "expected": {
+            "cart_contains": ["Tranquil_Twilight_Cap"],
+            "cart_not_contains": ["Blissful_Breeze_Cap"]
+        },
+        "notes": "Row 5: \"instead\" on the second turn swaps the line, it does not add a second one."
+    }
+]

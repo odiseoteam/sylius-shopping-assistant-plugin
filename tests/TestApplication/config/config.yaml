@@ -14,6 +14,7 @@ odiseo_sylius_shopping_assistant:
     policies_dir: '%kernel.project_dir%/../../../tests/TestApplication/policies'
     showcase:
         fixture: '%kernel.project_dir%/../../../tests/TestApplication/showcase.json'
+    evals_dir: '%kernel.project_dir%/../../../tests/TestApplication/evals'
     grounding:
         policy_terms: [return, returns, refund, shipping, warranty]
         policy_cues: ['?', how, what, can]

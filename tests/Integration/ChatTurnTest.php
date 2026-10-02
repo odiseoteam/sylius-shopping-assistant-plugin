@@ -39,6 +39,20 @@ final class ChatTurnTest extends IntegrationTestCase
         self::assertGreaterThan(1, \count($conversation->getState()), 'The turn itself was saved too.');
     }
 
+    public function testASearchMatchesTheNameOfTheProductsCategory(): void
+    {
+        $this->script(
+            FakeProvider::toolCall('search_products', ['query' => 'dress', 'filters' => ['category' => 'Dresses']], 'tu-1'),
+            FakeProvider::text('Here are some dresses.'),
+        );
+
+        $this->chat($this->startSession(), 'Do you have dresses?');
+
+        // No fixture dress says "dress" in its own text; its category does.
+        $messages = $this->lastModelRequest()->messages ?? [];
+        self::assertStringContainsString('Boho_Beach_Breeze', (string) json_encode($messages[\count($messages) - 1] ?? null));
+    }
+
     public function testAProductNoToolReturnedIsHeldBeforeTheCart(): void
     {
         $variant = $this->variantOf('Ethereal_Drift_T_Shirt');

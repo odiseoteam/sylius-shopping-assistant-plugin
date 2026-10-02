@@ -1,0 +1,22 @@
+# Evals (`agent:eval`): the cart grader and the shop's preconditions for each case.
+services:
+    odiseo_shopping_assistant.eval.cart_grader:
+        class: Odiseo\SyliusShoppingAssistantPlugin\Eval\CartGrader
+        tags: [odiseo_ai_conversational_agent.eval_grader]
+
+    odiseo_shopping_assistant.eval.environment:
+        class: Odiseo\SyliusShoppingAssistantPlugin\Eval\ShopEvalEnvironment
+        arguments:
+            - '@Odiseo\AiConversationalAgentBundle\Host\ConsoleEnvironment'
+            - '@security.token_storage'
+            - '@doctrine.orm.entity_manager'
+            - '@sylius.context.channel'
+            - '@sylius.factory.product'
+            - '@sylius.factory.channel_pricing'
+            - '@sylius.factory.product_taxon'
+            - '@odiseo_shopping_assistant.catalog.product_lookup'
+            - '@Odiseo\SyliusShoppingAssistantPlugin\Catalog\CatalogReaderInterface'
+            - '@Odiseo\SyliusShoppingAssistantPlugin\Cart\CartOperatorInterface'
+            - '@sylius.context.cart.new'
+
+    Odiseo\AiConversationalAgentBundle\Eval\EvalEnvironment: '@odiseo_shopping_assistant.eval.environment'
