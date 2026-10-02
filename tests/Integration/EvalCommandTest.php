@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Tests\Odiseo\SyliusShoppingAssistantPlugin\Integration;
 
 use Odiseo\AiConversationalAgentBundle\Provider\Fake\FakeProvider;
+use Sylius\Component\Core\Model\OrderInterface;
 use Sylius\Component\Core\Model\ProductInterface;
+use Sylius\Component\Core\OrderCheckoutStates;
+use Sylius\Component\Core\OrderShippingStates;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -113,6 +116,8 @@ final class EvalCommandTest extends IntegrationTestCase
 
     public function testACaseSignsInAsACustomerWithAnOrder(): void
     {
+        // The fixtures' shipping states are random: one order is made ready for the case.
+        $this->readyOrderOfAShopUser();
         $this->cases([[
             'id' => 'orders-where',
             'state' => ['customer' => ['has_order' => 'ready']],
@@ -132,6 +137,25 @@ final class EvalCommandTest extends IntegrationTestCase
         $run = json_decode((string) file_get_contents($this->dir . '/run.json'), true, flags: \JSON_THROW_ON_ERROR);
         // Signed in, the order read answers with orders instead of asking to sign in.
         self::assertStringNotContainsStringIgnoringCase('sign in', json_encode($run['results'][0]['recording']['transcript'], \JSON_THROW_ON_ERROR));
+    }
+
+    private function readyOrderOfAShopUser(): void
+    {
+        /** @var list<OrderInterface> $orders */
+        $orders = $this->entityManager()->createQueryBuilder()
+            ->select('o')
+            ->from(OrderInterface::class, 'o')
+            ->join('o.customer', 'c')
+            ->join('c.user', 'u')
+            ->where('o.checkoutState = :completed')
+            ->setParameter('completed', OrderCheckoutStates::STATE_COMPLETED)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getResult();
+        self::assertNotSame([], $orders, 'The fixtures have a shop user with a completed order.');
+
+        $orders[0]->setShippingState(OrderShippingStates::STATE_READY);
+        $this->entityManager()->flush();
     }
 
     /** @param list<array<string, mixed>> $cases */
