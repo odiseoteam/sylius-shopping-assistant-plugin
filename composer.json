@@ -41,6 +41,7 @@
         "sylius/test-application": "^2.0.0@alpha",
         "symfony/ai-anthropic-platform": "^0.13",
         "symfony/ai-bundle": "^0.13",
+        "symfony/ai-open-ai-platform": "^0.13",
         "symfony/browser-kit": "^6.4 || ^7.4",
         "symfony/debug-bundle": "^6.4 || ^7.4",
         "symfony/dotenv": "^6.4 || ^7.4",
@@ -53,7 +54,10 @@
     "conflict": {
         "gedmo/doctrine-extensions": "<3.22.2"
     },
-    "suggest": {},
+    "suggest": {
+        "symfony/ai-anthropic-platform": "Run the assistant on Claude",
+        "symfony/ai-open-ai-platform": "Run the assistant on OpenAI's models"
+    },
     "repositories": {
         "ai-conversational-agent-bundle": {
             "type": "path",

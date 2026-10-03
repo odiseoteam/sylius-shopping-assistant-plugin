@@ -127,8 +127,25 @@ jobs:
                 run: vendor/bin/phpunit --colors=always --testsuite=integration,functional
 
             -
+                # PHP's built-in server without a router, as Panther starts it, dies mid-run on the
+                # test application. This one routes every request that is not a file to index.php.
                 name: Run Behat
-                run: vendor/bin/behat --colors --strict -vvv --no-interaction -f progress || vendor/bin/behat --colors --strict -vvv --no-interaction -f progress --rerun
+                env:
+                    PANTHER_EXTERNAL_BASE_URI: http://127.0.0.1:9080
+                run: |
+                    mkdir -p etc/build
+                    cat > "$RUNNER_TEMP/router.php" <<'PHP'
+                    <?php
+                    if (is_file($_SERVER['DOCUMENT_ROOT'] . parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH))) {
+                        return false;
+                    }
+                    $_SERVER['SCRIPT_FILENAME'] = $_SERVER['DOCUMENT_ROOT'] . '/index.php';
+                    $_SERVER['SCRIPT_NAME'] = '/index.php';
+                    require $_SERVER['DOCUMENT_ROOT'] . '/index.php';
+                    PHP
+                    php -dvariables_order=EGPCS -S 127.0.0.1:9080 -t vendor/sylius/test-application/public "$RUNNER_TEMP/router.php" > etc/build/webserver.log 2>&1 &
+                    timeout 30 sh -c 'until curl -s -o /dev/null http://127.0.0.1:9080/; do sleep 1; done'
+                    vendor/bin/behat --colors --strict -vvv --no-interaction -f progress || vendor/bin/behat --colors --strict -vvv --no-interaction -f progress --rerun
 
             -
                 name: Upload Behat logs

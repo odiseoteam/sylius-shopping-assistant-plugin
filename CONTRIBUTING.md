@@ -27,6 +27,7 @@ TEST_APP_MODEL_PROVIDER=anthropic
 ANTHROPIC_API_KEY=...
 # Optional: a cheaper model.
 SHOPPING_ASSISTANT_TURN_MODEL=claude-haiku-4-5
+# OPENAI_API_KEY=...
 ```
 
 ## Running the checks

@@ -28,18 +28,24 @@ odiseo_sylius_shopping_assistant:
             platform: '%env(default:test_app.model_provider:SHOPPING_ASSISTANT_TURN_PLATFORM)%'
             model: '%env(SHOPPING_ASSISTANT_TURN_MODEL)%'
             thinking_effort: '%env(SHOPPING_ASSISTANT_TURN_THINKING_EFFORT)%'
-        memory: { platform: '%env(TEST_APP_MODEL_PROVIDER)%' }
-        judge: { platform: '%env(TEST_APP_MODEL_PROVIDER)%' }
+        memory:
+            platform: '%env(TEST_APP_MODEL_PROVIDER)%'
+            model: '%env(TEST_APP_MEMORY_MODEL)%'
+        judge:
+            platform: '%env(default:test_app.model_provider:TEST_APP_JUDGE_PLATFORM)%'
+            model: '%env(TEST_APP_JUDGE_MODEL)%'
 
 parameters:
     test_app.model_provider: '%env(TEST_APP_MODEL_PROVIDER)%'
 
-# Used only when TEST_APP_MODEL_PROVIDER is anthropic.
+# Used only by the roles on a real platform.
 ai:
     platform:
         anthropic:
             api_key: '%env(ANTHROPIC_API_KEY)%'
             cache_retention: none
+        openai:
+            api_key: '%env(OPENAI_API_KEY)%'
 
 when@test:
     # Each test scripts every model call it expects; memory extraction would add one per turn.
