@@ -8,6 +8,9 @@ use Odiseo\AiConversationalAgentBundle\Support\Scalar;
 
 final readonly class SearchFilters
 {
+    /** The orders every catalog supports. */
+    public const SORTS = ['relevance', 'price_asc', 'price_desc'];
+
     /** @param array<string, string> $attributes */
     public function __construct(
         public ?string $category = null,
@@ -18,8 +21,11 @@ final readonly class SearchFilters
     ) {
     }
 
-    /** @param array<string, mixed> $input */
-    public static function fromToolInput(array $input): self
+    /**
+     * @param array<string, mixed> $input
+     * @param list<string>         $extraSorts orders the store declared
+     */
+    public static function fromToolInput(array $input, array $extraSorts = []): self
     {
         $attributes = [];
         foreach (\is_array($input['attributes'] ?? null) ? $input['attributes'] : [] as $name => $value) {
@@ -35,7 +41,7 @@ final readonly class SearchFilters
             minPrice: is_numeric($input['min_price'] ?? null) ? (float) $input['min_price'] : null,
             maxPrice: is_numeric($input['max_price'] ?? null) ? (float) $input['max_price'] : null,
             attributes: $attributes,
-            sort: \in_array($sort, ['relevance', 'price_asc', 'price_desc'], true) ? $sort : 'relevance',
+            sort: \in_array($sort, [...self::SORTS, ...$extraSorts], true) ? $sort : 'relevance',
         );
     }
 }

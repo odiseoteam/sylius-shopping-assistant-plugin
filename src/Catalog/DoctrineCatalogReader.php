@@ -9,6 +9,7 @@ use Doctrine\ORM\QueryBuilder;
 use Odiseo\AiConversationalAgentBundle\Support\Scalar;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\ProductDetails;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\SearchFilters;
+use Odiseo\SyliusShoppingAssistantPlugin\Model\SearchResult;
 use Sylius\Component\Attribute\Model\AttributeValueInterface;
 use Sylius\Component\Channel\Context\ChannelContextInterface;
 use Sylius\Component\Core\Model\ChannelInterface;
@@ -41,18 +42,18 @@ final class DoctrineCatalogReader implements CatalogReaderInterface
     ) {
     }
 
-    public function search(string $query, SearchFilters $filters, int $limit): array
+    public function search(string $query, SearchFilters $filters, int $limit): SearchResult
     {
         $locale = $this->mapper->locale();
         $terms = $this->text->words($query);
 
         $qb = $this->candidates($terms, $filters, $locale);
         if (null === $qb) {
-            return [];
+            return new SearchResult([], 0);
         }
         $ids = array_map(static fn (mixed $id): int => Scalar::int($id), array_column($qb->getQuery()->getScalarResult(), 'id'));
         if ([] === $ids) {
-            return [];
+            return new SearchResult([], 0);
         }
 
         $optionValues = [] === $terms ? [] : $this->optionValues($ids, $locale);
@@ -69,7 +70,7 @@ final class DoctrineCatalogReader implements CatalogReaderInterface
             }
         }
 
-        if ('relevance' === $filters->sort) {
+        if (!\in_array($filters->sort, ['price_asc', 'price_desc'], true)) {
             uasort($scored, static fn (array $a, array $b): int => $b[0] <=> $a[0] ?: $a[1]->getId() <=> $b[1]->getId());
         } else {
             $prices = $this->cheapestPrices(array_keys($scored));
@@ -82,7 +83,7 @@ final class DoctrineCatalogReader implements CatalogReaderInterface
             $results[] = $this->mapper->summary($product);
         }
 
-        return $results;
+        return new SearchResult($results, \count($scored));
     }
 
     public function details(string $productId): ?ProductDetails

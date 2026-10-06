@@ -12,6 +12,7 @@ services:
             - '%odiseo_shopping_assistant.limits.max_quantity_per_item%'
             - '%odiseo_shopping_assistant.limits.max_cart_lines%'
             - '%odiseo_shopping_assistant.limits.max_search_results%'
+            - '%odiseo_shopping_assistant.catalog.sort_descriptions%'
 
     Odiseo\SyliusShoppingAssistantPlugin\Config\ShoppingAssistantConfig: '@odiseo_shopping_assistant.config'
 

@@ -17,6 +17,7 @@ use Odiseo\SyliusShoppingAssistantPlugin\Model\OrderLine;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\Product;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\ProductDetails;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\SearchFilters;
+use Odiseo\SyliusShoppingAssistantPlugin\Model\SearchResult;
 use Odiseo\SyliusShoppingAssistantPlugin\Order\OrderAttributorInterface;
 use Odiseo\SyliusShoppingAssistantPlugin\Order\OrderReaderInterface;
 use Odiseo\SyliusShoppingAssistantPlugin\Shipping\FulfillmentReaderInterface;
@@ -48,7 +49,7 @@ final class InMemoryStorefront implements CatalogReaderInterface, CartOperatorIn
         $this->stock = ['TRAIN01' => 10, '6VAL24_GOLD' => 3, '6VAL24_SILVER' => 0];
     }
 
-    public function search(string $query, SearchFilters $filters, int $limit): array
+    public function search(string $query, SearchFilters $filters, int $limit): SearchResult
     {
         $hits = [];
         foreach ($this->products as $product) {
@@ -60,7 +61,7 @@ final class InMemoryStorefront implements CatalogReaderInterface, CartOperatorIn
             }
         }
 
-        return \array_slice($hits, 0, $limit);
+        return new SearchResult(\array_slice($hits, 0, $limit), \count($hits));
     }
 
     public function details(string $productId): ?ProductDetails

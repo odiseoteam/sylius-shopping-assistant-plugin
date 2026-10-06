@@ -33,6 +33,7 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
         foreach ($config['limits'] as $key => $value) {
             $container->setParameter('odiseo_shopping_assistant.limits.' . $key, $value);
         }
+        $container->setParameter('odiseo_shopping_assistant.catalog.sort_descriptions', []);
 
         $loader = new YamlFileLoader($container, new FileLocator(\dirname(__DIR__, 2) . '/config'));
         $loader->load('services.yaml');

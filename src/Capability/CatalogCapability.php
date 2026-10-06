@@ -46,7 +46,7 @@ final class CatalogCapability implements Capability
         return [
             new ToolSpec(
                 self::SEARCH,
-                'Search the catalog; returns products with id, title, brand, price, and availability; a product with options shows its lowest in-stock price and its options. Use a specific query and put stated constraints in filters. Run one search per distinct item a request names.',
+                'Search the catalog; returns products with id, title, brand, price, and availability; a product with options shows its lowest in-stock price and its options. Use a specific query and put stated constraints in filters. Run one search per distinct item a request names. When total_matches is above result_count the results are a sample: do not claim catalog extremes (the tallest, the cheapest, the only one) and narrow with filters or a more specific query when it matters.',
                 [
                     'type' => 'object',
                     'properties' => [
@@ -65,8 +65,8 @@ final class CatalogCapability implements Capability
                                 ],
                                 'sort' => [
                                     'type' => 'string',
-                                    'enum' => ['relevance', 'price_asc', 'price_desc'],
-                                    'description' => 'Result order; relevance unless the customer asked otherwise.',
+                                    'enum' => [...SearchFilters::SORTS, ...array_keys($this->config->searchSorts)],
+                                    'description' => $this->sortDescription(),
                                 ],
                             ],
                             'additionalProperties' => false,
@@ -175,19 +175,20 @@ final class CatalogCapability implements Capability
     private function search(array $input, ToolContext $context): ToolOutcome
     {
         $query = $context->sanitize($input['query'] ?? '', 300);
-        $filters = SearchFilters::fromToolInput(Scalar::keyed($input['filters'] ?? null));
+        $filters = SearchFilters::fromToolInput(Scalar::keyed($input['filters'] ?? null), array_keys($this->config->searchSorts));
         $ceiling = min($this->config->maxSearchResults, $context->limits->maxResultsPerCall);
         $limit = $context->clampLimit($input['limit'] ?? null, $ceiling, $ceiling);
 
-        $products = $this->catalog->search($query, $filters, $limit);
-        ShopProvenance::remember($context->state, ...$products);
+        $result = $this->catalog->search($query, $filters, $limit);
+        ShopProvenance::remember($context->state, ...$result->products);
 
         $payload = $context->fenced([
             'query' => $query,
-            'results' => array_map(static fn (Product $p): array => $p->toSummary(), $products),
-            'result_count' => \count($products),
+            'results' => array_map(static fn (Product $p): array => $p->toSummary(), $result->products),
+            'result_count' => \count($result->products),
+            'total_matches' => $result->total,
         ]);
-        if ([] === $products) {
+        if ([] === $result->products) {
             // Every word of the query must match, so a word the catalog never uses empties it.
             $payload = 'Search returned 0 results: nothing in the catalog matched every word of this query. Run the broader retry before telling the customer it is not carried, and do not present a different product as the requested one.' . "\n" . $payload;
         }
@@ -207,5 +208,20 @@ final class CatalogCapability implements Capability
         ShopProvenance::remember($context->state, $details->product, ...$details->variants);
 
         return new ToolOutcome($context->fenced($details->toPayload()));
+    }
+
+    private function sortDescription(): string
+    {
+        $description = 'Result order; relevance unless the customer asked otherwise.';
+        if ([] === $this->config->searchSorts) {
+            return $description;
+        }
+
+        $store = [];
+        foreach ($this->config->searchSorts as $name => $what) {
+            $store[] = $name . ': ' . $what;
+        }
+
+        return $description . ' Store orders: ' . implode('; ', $store) . '.';
     }
 }

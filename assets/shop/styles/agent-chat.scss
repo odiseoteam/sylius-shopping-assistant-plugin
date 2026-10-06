@@ -859,6 +859,7 @@ $compact-width: 148px;
 .agent-compare__head { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
 
 .agent-compare__media {
+  position: relative;
   flex: 0 0 56px;
   width: 56px;
   height: 56px;

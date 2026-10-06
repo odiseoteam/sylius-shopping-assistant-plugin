@@ -19,6 +19,7 @@ final readonly class ShoppingAssistantConfig
      * @param list<string> $orderIntentTerms
      * @param list<string> $orderIntentCues
      * @param list<string> $productIdPatterns
+     * @param array<string, string> $searchSorts store result orders, by name, with the description the model sees
      */
     public function __construct(
         public string $domainSearchNotes = '',
@@ -30,6 +31,7 @@ final readonly class ShoppingAssistantConfig
         public int $maxQuantityPerItem = 24,
         public int $maxCartLines = 100,
         public int $maxSearchResults = 8,
+        public array $searchSorts = [],
     ) {
     }
 }
