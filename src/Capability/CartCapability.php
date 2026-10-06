@@ -13,6 +13,7 @@ use Odiseo\AiConversationalAgentBundle\Execution\DomainErrorMapper;
 use Odiseo\AiConversationalAgentBundle\Execution\ExecutorWording;
 use Odiseo\AiConversationalAgentBundle\Fencing\Sanitizer;
 use Odiseo\AiConversationalAgentBundle\Gate\ProvenanceGate;
+use Odiseo\AiConversationalAgentBundle\Presentation\ChipMode;
 use Odiseo\AiConversationalAgentBundle\Presentation\EnrichmentContext;
 use Odiseo\AiConversationalAgentBundle\Presentation\PayloadGuard;
 use Odiseo\AiConversationalAgentBundle\Presentation\PresentationComponent;
@@ -160,7 +161,7 @@ final class CartCapability implements Capability, DomainErrorMapper
 
     public function components(): array
     {
-        return [new PresentationComponent(self::CHECKOUT, 'checkout', $this->validateCheckout(...), $this->enrichCheckout(...))];
+        return [new PresentationComponent(self::CHECKOUT, 'checkout', $this->validateCheckout(...), $this->enrichCheckout(...), chips: ChipMode::RequiredField)];
     }
 
     public function mapError(\Throwable $error, ExecutorWording $wording): ?ToolOutcome

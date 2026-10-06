@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Odiseo\SyliusShoppingAssistantPlugin\Capability\Presentation;
 
 use Odiseo\AiConversationalAgentBundle\Capability\ToolSpec;
+use Odiseo\AiConversationalAgentBundle\Presentation\ChipMode;
 use Odiseo\AiConversationalAgentBundle\Presentation\EnrichmentContext;
 use Odiseo\AiConversationalAgentBundle\Presentation\PayloadGuard;
 use Odiseo\AiConversationalAgentBundle\Presentation\PresentationComponent;
@@ -50,7 +51,7 @@ final class ProductsComponent implements CardComponent
 
     public function component(): PresentationComponent
     {
-        return new PresentationComponent(self::TOOL, 'products', $this->validate(...), $this->enrich(...), $this->partial(...));
+        return new PresentationComponent(self::TOOL, 'products', $this->validate(...), $this->enrich(...), $this->partial(...), ChipMode::RequiredField);
     }
 
     /**

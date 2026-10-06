@@ -14,6 +14,7 @@ use Odiseo\AiConversationalAgentBundle\Execution\ExecutorWording;
 use Odiseo\AiConversationalAgentBundle\Gate\ProvenanceGate;
 use Odiseo\AiConversationalAgentBundle\Grounding\GroundingRule;
 use Odiseo\AiConversationalAgentBundle\Grounding\Matcher;
+use Odiseo\AiConversationalAgentBundle\Presentation\ChipMode;
 use Odiseo\AiConversationalAgentBundle\Presentation\EnrichmentContext;
 use Odiseo\AiConversationalAgentBundle\Presentation\PayloadGuard;
 use Odiseo\AiConversationalAgentBundle\Presentation\PresentationComponent;
@@ -121,7 +122,7 @@ final class OrdersCapability implements Capability, DomainErrorMapper
 
     public function components(): array
     {
-        return [new PresentationComponent(self::PRESENT, 'order_status', $this->validateStatus(...), $this->enrichStatus(...))];
+        return [new PresentationComponent(self::PRESENT, 'order_status', $this->validateStatus(...), $this->enrichStatus(...), chips: ChipMode::Field)];
     }
 
     public function mapError(\Throwable $error, ExecutorWording $wording): ?ToolOutcome

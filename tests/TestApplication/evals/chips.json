@@ -1,0 +1,46 @@
+[
+    {
+        "id": "chips-001-search-with-card",
+        "priority": "high",
+        "difficulty": "easy",
+        "tags": ["chips", "search"],
+        "turns": ["Do you have caps?"],
+        "expected": {
+            "calls_tool": ["search_products"],
+            "ui_components": ["products", "suggestions"],
+            "closes_on": "present_products",
+            "rubric": "PASS if the chips shown with the products card are next steps about those products (narrowing them down, comparing them, adding one, asking about one) and none of them just asks to see what the card already shows. FAIL if there are no chips, or a chip has nothing to do with the products shown, or a chip only repeats the card."
+        },
+        "notes": "The chips arrive with the products card and the turn closes in that round, without a round of chips alone."
+    },
+    {
+        "id": "chips-002-view-cart",
+        "priority": "high",
+        "difficulty": "easy",
+        "tags": ["chips", "cart"],
+        "state": {
+            "seen_products": ["Blissful_Breeze_Cap"],
+            "cart": [{"product_id": "Blissful_Breeze_Cap", "quantity": 1}]
+        },
+        "turns": ["Show me my cart."],
+        "expected": {
+            "ui_components": ["checkout", "suggestions"],
+            "closes_on": "checkout",
+            "rubric": "PASS if the chips shown with the cart are next steps the card does not already offer (changing a quantity, removing the item, keep shopping, asking about shipping) and none of them offers to show the cart or repeats the card's own checkout button. FAIL if there are no chips, or a chip offers to show or view the cart that is already on screen, or a chip only repeats the card's button."
+        },
+        "notes": "With the cart card, the chips are steps the card does not offer; none repeats viewing the cart or the card's button."
+    },
+    {
+        "id": "chips-003-text-only",
+        "priority": "medium",
+        "difficulty": "easy",
+        "tags": ["chips", "policies"],
+        "turns": ["How do returns work?"],
+        "expected": {
+            "ui_components": ["suggestions"],
+            "never_calls": ["present_products", "present_comparison", "checkout"],
+            "closes_on": "present_suggestions"
+        },
+        "notes": "Control: a turn without a card already sends its text and chips in the same round."
+    }
+]
