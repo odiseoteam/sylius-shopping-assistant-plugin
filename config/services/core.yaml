@@ -11,7 +11,7 @@ services:
     odiseo_ai_conversational_agent.execution.wording:
         class: Odiseo\AiConversationalAgentBundle\Execution\ExecutorWording
         arguments:
-            - 'Displayed to the customer.'
-            - '{name} is temporarily unavailable. Work with what you already have or let the customer know.'
-            - 'This turn has already presented {count} components; say the rest in text or end the turn.'
-            - 'the customer'
+            $displayedText: 'Displayed to the customer.'
+            $unavailableText: '{name} is temporarily unavailable. Work with what you already have or let the customer know.'
+            $tooManyComponentsText: 'This turn has already presented {count} components; say the rest in text or end the turn.'
+            $statusReader: 'the customer'
