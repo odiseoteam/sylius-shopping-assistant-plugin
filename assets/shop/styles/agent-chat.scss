@@ -46,12 +46,12 @@
   --sa-dur-panel-out: 220ms;
   --sa-dur-expand: 640ms;
 
-  --sa-width-docked: 560px;
+  --sa-width-docked: 630px;
   --sa-width-wide: min(1400px, 96vw);
   // The conversation is this wide in BOTH states, so widening the panel never re-wraps it: the
-  // extra width goes to the margins and to the product grid. 524 is the docked width minus the
+  // extra width goes to the margins and to the product grid. 594 is the docked width minus the
   // 18px gutters, which is why docked looks unchanged.
-  --sa-column: 524px;
+  --sa-column: 594px;
 }
 
 $agent-mobile: 767.98px;
