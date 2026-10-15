@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusShoppingAssistantPlugin\Capability;
 
-use Odiseo\AiConversationalAgentBundle\Capability\Capability;
+use Odiseo\AiConversationalAgentBundle\Capability\CapabilityInterface;
 use Odiseo\AiConversationalAgentBundle\Capability\ToolContext;
 use Odiseo\AiConversationalAgentBundle\Capability\ToolSpec;
 use Odiseo\AiConversationalAgentBundle\Streaming\ToolOutcome;
@@ -15,7 +15,7 @@ use Odiseo\SyliusShoppingAssistantPlugin\Shipping\FulfillmentReaderInterface;
  * Pickup and shipping. Cost depends on the postal code, an optional argument; without it,
  * shipping comes back unquoted.
  */
-final class FulfillmentCapability implements Capability
+final class FulfillmentCapability implements CapabilityInterface
 {
     public const OPTIONS = 'get_fulfillment_options';
 

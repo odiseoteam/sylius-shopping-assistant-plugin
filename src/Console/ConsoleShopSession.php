@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusShoppingAssistantPlugin\Console;
 
-use Odiseo\AiConversationalAgentBundle\Host\ConsoleEnvironment;
+use Odiseo\AiConversationalAgentBundle\Host\ConsoleEnvironmentInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Session;
@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
  * in-memory session. The console guest keeps its cart for the whole run; preparing again starts
  * a new main request, so the channel and the cart Sylius caches per request start over.
  */
-final class ConsoleShopSession implements ConsoleEnvironment
+final class ConsoleShopSession implements ConsoleEnvironmentInterface
 {
     public function __construct(
         private readonly RequestStack $requestStack,

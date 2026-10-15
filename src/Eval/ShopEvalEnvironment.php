@@ -6,8 +6,8 @@ namespace Odiseo\SyliusShoppingAssistantPlugin\Eval;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Odiseo\AiConversationalAgentBundle\Eval\EvalCase;
-use Odiseo\AiConversationalAgentBundle\Eval\EvalEnvironment;
-use Odiseo\AiConversationalAgentBundle\Host\ConsoleEnvironment;
+use Odiseo\AiConversationalAgentBundle\Eval\EvalEnvironmentInterface;
+use Odiseo\AiConversationalAgentBundle\Host\ConsoleEnvironmentInterface;
 use Odiseo\AiConversationalAgentBundle\Session\TurnState;
 use Odiseo\AiConversationalAgentBundle\Support\Scalar;
 use Odiseo\SyliusShoppingAssistantPlugin\Cart\CartOperatorInterface;
@@ -46,11 +46,11 @@ use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
  * Everything is written inside the case's transaction, so none of it outlives the case. The
  * end state is the cart.
  */
-final class ShopEvalEnvironment implements EvalEnvironment
+final class ShopEvalEnvironment implements EvalEnvironmentInterface
 {
     /** @param ProductFactoryInterface<ProductInterface> $productFactory */
     public function __construct(
-        private readonly ConsoleEnvironment $console,
+        private readonly ConsoleEnvironmentInterface $console,
         private readonly TokenStorageInterface $tokenStorage,
         private readonly EntityManagerInterface $entityManager,
         private readonly ChannelContextInterface $channelContext,

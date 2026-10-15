@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Odiseo\SyliusShoppingAssistantPlugin\Provider;
 
 use Odiseo\AiConversationalAgentBundle\Provider\Fake\FakeProvider;
-use Odiseo\AiConversationalAgentBundle\Provider\ModelProvider;
+use Odiseo\AiConversationalAgentBundle\Provider\ModelProviderInterface;
 use Odiseo\AiConversationalAgentBundle\Provider\ProviderCapabilities;
 use Odiseo\AiConversationalAgentBundle\Provider\Request\TurnRequest;
 use Odiseo\AiConversationalAgentBundle\Provider\Response\ProviderResponse;
@@ -14,7 +14,7 @@ use Odiseo\AiConversationalAgentBundle\Provider\Response\ProviderResponse;
  * The model of the test application. A test queues the responses it expects; they are kept in
  * a file so they reach the kernel of every request, including a browser test's web server.
  */
-final class ScriptedModelProvider implements ModelProvider
+final class ScriptedModelProvider implements ModelProviderInterface
 {
     private ?FakeProvider $current = null;
 

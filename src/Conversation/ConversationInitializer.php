@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusShoppingAssistantPlugin\Conversation;
 
-use Odiseo\AiConversationalAgentBundle\Bridge\Doctrine\ConversationInitializer as ConversationInitializerInterface;
+use Odiseo\AiConversationalAgentBundle\Bridge\Doctrine\ConversationInitializerInterface;
 use Odiseo\AiConversationalAgentBundle\Bridge\Doctrine\Model\ConversationInterface;
 use Odiseo\SyliusShoppingAssistantPlugin\Context\ShopperContextInterface;
 use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentConversationInterface;

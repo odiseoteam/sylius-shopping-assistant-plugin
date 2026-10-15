@@ -22,7 +22,7 @@ use Odiseo\AiConversationalAgentBundle\Memory\MemoryRuntime;
 use Odiseo\AiConversationalAgentBundle\Presentation\SuggestionsCapability;
 use Odiseo\AiConversationalAgentBundle\Prompt\ContextBlockBuilder;
 use Odiseo\AiConversationalAgentBundle\Prompt\StaticPromptBuilder;
-use Odiseo\AiConversationalAgentBundle\Provider\ModelProvider;
+use Odiseo\AiConversationalAgentBundle\Provider\ModelProviderInterface;
 use Odiseo\AiConversationalAgentBundle\Session\SessionContext;
 use Odiseo\AiConversationalAgentBundle\Session\TurnState;
 use Odiseo\AiConversationalAgentBundle\Skill\SkillCapability;
@@ -57,7 +57,7 @@ final class ShoppingAssistantBuilder
 
     private SkillRegistry $skills;
 
-    public function __construct(?ModelProvider $provider = null, ?ShoppingAssistantConfig $shopConfig = null)
+    public function __construct(?ModelProviderInterface $provider = null, ?ShoppingAssistantConfig $shopConfig = null)
     {
         $this->store = new InMemoryStorefront();
         $this->shopConfig = $shopConfig ?? self::storeConfig();
@@ -83,7 +83,7 @@ final class ShoppingAssistantBuilder
         $this->provider = $provider;
     }
 
-    private ?ModelProvider $provider;
+    private ?ModelProviderInterface $provider;
 
     public function loop(): AgentLoop
     {

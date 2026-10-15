@@ -21,6 +21,16 @@ odiseo_sylius_shopping_assistant:
         order_terms: [order, orders, tracking, package]
         order_cues: ['?', where, when, status]
         product_id_patterns: ['\b[a-z][a-z0-9]*(?:_[a-z0-9]+){1,6}\b']
+    # The store's own behaviour, in the cached prompt; see the bundle's README.
+    rules:
+        complementary-items:
+            title: Offer what goes with an added item
+            category: sales
+            text: 'When the customer adds an item, offer in one sentence what the guide for its category lists as going with it, with a chip to see it; never add it unasked. Without a guide, offer nothing.'
+        no-discount-codes:
+            title: No discount codes
+            category: sales
+            text: 'Do not offer discount codes, even when the customer hesitates.'
     # TEST_APP_MODEL_PROVIDER is the platform of every role: scripted, or a real one such as
     # anthropic. SHOPPING_ASSISTANT_TURN_PLATFORM, when set, moves only the turn.
     models:

@@ -25,8 +25,6 @@ browser, set in `tests/TestApplication/.env.local` and clear the cache:
 # The platform of every role; SHOPPING_ASSISTANT_TURN_PLATFORM moves only the turn.
 TEST_APP_MODEL_PROVIDER=anthropic
 ANTHROPIC_API_KEY=...
-# Optional: a cheaper model.
-SHOPPING_ASSISTANT_TURN_MODEL=claude-haiku-4-5
 # OPENAI_API_KEY=...
 ```
 

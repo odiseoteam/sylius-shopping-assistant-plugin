@@ -7,7 +7,7 @@ services:
     odiseo_shopping_assistant.eval.environment:
         class: Odiseo\SyliusShoppingAssistantPlugin\Eval\ShopEvalEnvironment
         arguments:
-            - '@Odiseo\AiConversationalAgentBundle\Host\ConsoleEnvironment'
+            - '@Odiseo\AiConversationalAgentBundle\Host\ConsoleEnvironmentInterface'
             - '@security.token_storage'
             - '@doctrine.orm.entity_manager'
             - '@sylius.context.channel'
@@ -19,4 +19,4 @@ services:
             - '@Odiseo\SyliusShoppingAssistantPlugin\Cart\CartOperatorInterface'
             - '@sylius.context.cart.new'
 
-    Odiseo\AiConversationalAgentBundle\Eval\EvalEnvironment: '@odiseo_shopping_assistant.eval.environment'
+    Odiseo\AiConversationalAgentBundle\Eval\EvalEnvironmentInterface: '@odiseo_shopping_assistant.eval.environment'

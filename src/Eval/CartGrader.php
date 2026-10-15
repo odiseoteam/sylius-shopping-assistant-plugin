@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Odiseo\SyliusShoppingAssistantPlugin\Eval;
 
 use Odiseo\AiConversationalAgentBundle\Eval\EvalCase;
-use Odiseo\AiConversationalAgentBundle\Eval\Grader\Grader;
+use Odiseo\AiConversationalAgentBundle\Eval\Grader\GraderInterface;
 use Odiseo\AiConversationalAgentBundle\Eval\TurnRecording;
 use Odiseo\AiConversationalAgentBundle\Support\Scalar;
 
@@ -13,7 +13,7 @@ use Odiseo\AiConversationalAgentBundle\Support\Scalar;
  * The cart a case ended with, as the environment read it back: which products are in it (a
  * variant counts for its family) and how many units it holds.
  */
-final class CartGrader implements Grader
+final class CartGrader implements GraderInterface
 {
     public function keys(): array
     {

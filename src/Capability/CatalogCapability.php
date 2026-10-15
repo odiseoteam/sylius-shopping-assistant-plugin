@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusShoppingAssistantPlugin\Capability;
 
-use Odiseo\AiConversationalAgentBundle\Capability\Capability;
+use Odiseo\AiConversationalAgentBundle\Capability\CapabilityInterface;
 use Odiseo\AiConversationalAgentBundle\Capability\PromptFragment;
 use Odiseo\AiConversationalAgentBundle\Capability\PromptSection;
 use Odiseo\AiConversationalAgentBundle\Capability\ToolContext;
@@ -24,7 +24,7 @@ use Odiseo\SyliusShoppingAssistantPlugin\Session\ShopProvenance;
  * Catalog search and details. Everything returned enters the session's provenance, variants
  * included, so the cart accepts their ids.
  */
-final class CatalogCapability implements Capability
+final class CatalogCapability implements CapabilityInterface
 {
     public const SEARCH = 'search_products';
 

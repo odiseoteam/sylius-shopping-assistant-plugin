@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusShoppingAssistantPlugin\Capability;
 
-use Odiseo\AiConversationalAgentBundle\Capability\Capability;
+use Odiseo\AiConversationalAgentBundle\Capability\CapabilityInterface;
 use Odiseo\AiConversationalAgentBundle\Capability\PromptFragment;
 use Odiseo\AiConversationalAgentBundle\Capability\PromptSection;
 use Odiseo\AiConversationalAgentBundle\Capability\ToolContext;
@@ -21,7 +21,7 @@ use Odiseo\SyliusShoppingAssistantPlugin\Policy\PolicyReaderInterface;
  * Store policies and guides. A question about returns, shipping or warranty forces a read
  * first; otherwise the model answers with what is usual, not what this store says.
  */
-final class PolicyCapability implements Capability
+final class PolicyCapability implements CapabilityInterface
 {
     public const SEARCH = 'search_policies';
 

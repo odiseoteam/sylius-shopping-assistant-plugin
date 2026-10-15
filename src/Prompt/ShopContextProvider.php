@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusShoppingAssistantPlugin\Prompt;
 
-use Odiseo\AiConversationalAgentBundle\Agent\ContextProvider;
+use Odiseo\AiConversationalAgentBundle\Agent\ContextProviderInterface;
 use Odiseo\AiConversationalAgentBundle\Session\SessionContext;
 use Odiseo\AiConversationalAgentBundle\Session\TurnState;
 use Odiseo\SyliusShoppingAssistantPlugin\Cart\CartOperatorInterface;
@@ -16,7 +16,7 @@ use Odiseo\SyliusShoppingAssistantPlugin\Model\CartLine;
  * which page they are on and which ids the conversation has seen. It sits after the cache
  * breakpoint, so it stays small.
  */
-final class ShopContextProvider implements ContextProvider
+final class ShopContextProvider implements ContextProviderInterface
 {
     public function __construct(
         private readonly ShopperContextInterface $shopper,

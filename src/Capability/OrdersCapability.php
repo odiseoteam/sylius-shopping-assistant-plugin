@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusShoppingAssistantPlugin\Capability;
 
-use Odiseo\AiConversationalAgentBundle\Capability\Capability;
+use Odiseo\AiConversationalAgentBundle\Capability\CapabilityInterface;
 use Odiseo\AiConversationalAgentBundle\Capability\PromptFragment;
 use Odiseo\AiConversationalAgentBundle\Capability\PromptSection;
 use Odiseo\AiConversationalAgentBundle\Capability\ToolContext;
 use Odiseo\AiConversationalAgentBundle\Capability\ToolSpec;
-use Odiseo\AiConversationalAgentBundle\Execution\DomainErrorMapper;
+use Odiseo\AiConversationalAgentBundle\Execution\DomainErrorMapperInterface;
 use Odiseo\AiConversationalAgentBundle\Execution\ExecutorWording;
 use Odiseo\AiConversationalAgentBundle\Gate\ProvenanceGate;
 use Odiseo\AiConversationalAgentBundle\Grounding\GroundingRule;
@@ -34,7 +34,7 @@ use Odiseo\SyliusShoppingAssistantPlugin\Session\ShopProvenance;
  * The customer's order history. Ordered items count as provenance, so "buy it again" needs no
  * search. Guests have no history: the tool tells the model to ask them to sign in.
  */
-final class OrdersCapability implements Capability, DomainErrorMapper
+final class OrdersCapability implements CapabilityInterface, DomainErrorMapperInterface
 {
     public const LIST = 'get_orders';
 

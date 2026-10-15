@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusShoppingAssistantPlugin\Capability;
 
-use Odiseo\AiConversationalAgentBundle\Capability\Capability;
+use Odiseo\AiConversationalAgentBundle\Capability\CapabilityInterface;
 use Odiseo\AiConversationalAgentBundle\Capability\PromptFragment;
 use Odiseo\AiConversationalAgentBundle\Capability\PromptSection;
 use Odiseo\AiConversationalAgentBundle\Capability\ToolContext;
@@ -20,7 +20,7 @@ use Odiseo\SyliusShoppingAssistantPlugin\Capability\Presentation\ProductsCompone
  * ids and writes the reasons; price, title, image and stock come from what the session read.
  * Each card is its own component; the order here is the order of the tools in the prompt.
  */
-final class PresentationCapability implements Capability
+final class PresentationCapability implements CapabilityInterface
 {
     /** @var list<CardComponent> */
     private readonly array $cards;
