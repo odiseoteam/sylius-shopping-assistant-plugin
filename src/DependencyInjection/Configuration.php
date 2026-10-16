@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusShoppingAssistantPlugin\DependencyInjection;
 
+use Odiseo\SyliusShoppingAssistantPlugin\Config\ShoppingAssistantConfig;
 use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentConversation;
 use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentConversationInterface;
 use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentMemoryFact;
@@ -56,6 +57,15 @@ final class Configuration implements ConfigurationInterface
         $children->scalarNode('search_notes')
             ->info('One line added to the prompt about how this catalog is searched (attributes, currency).')
             ->defaultValue('');
+        // One note per card; an empty one is left out. Replace a note when the widget's card changes.
+        $chipNotes = $children->arrayNode('presentation')->addDefaultsIfNotSet()->children()
+            ->arrayNode('chip_notes')
+                ->info('Added to each card\'s tool description: what the card already shows and which chips fit beside it.')
+                ->addDefaultsIfNotSet()
+                ->children();
+        foreach (['products', 'comparison', 'plan', 'guide', 'checkout', 'order_status'] as $card) {
+            $chipNotes->scalarNode($card)->defaultValue(ShoppingAssistantConfig::CHIP_NOTES[$card] ?? '');
+        }
         $children->arrayNode('shipping')->addDefaultsIfNotSet()->children()
             ->arrayNode('pickup_methods')
                 ->info('Codes of the shipping methods that are a store pickup; every other method is a delivery.')

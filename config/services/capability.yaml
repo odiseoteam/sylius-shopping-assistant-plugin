@@ -13,6 +13,7 @@ services:
             - '%odiseo_shopping_assistant.limits.max_cart_lines%'
             - '%odiseo_shopping_assistant.limits.max_search_results%'
             - '%odiseo_shopping_assistant.catalog.sort_descriptions%'
+            - '%odiseo_shopping_assistant.presentation.chip_notes%'
 
     Odiseo\SyliusShoppingAssistantPlugin\Config\ShoppingAssistantConfig: '@odiseo_shopping_assistant.config'
 
@@ -53,4 +54,6 @@ services:
 
     odiseo_shopping_assistant.capability.presentation:
         class: Odiseo\SyliusShoppingAssistantPlugin\Capability\PresentationCapability
+        arguments:
+            - '@odiseo_shopping_assistant.config'
         tags: [odiseo_ai_conversational_agent.capability]

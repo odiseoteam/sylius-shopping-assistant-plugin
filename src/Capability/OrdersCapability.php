@@ -122,7 +122,7 @@ final class OrdersCapability implements CapabilityInterface, DomainErrorMapperIn
 
     public function components(): array
     {
-        return [new PresentationComponent(self::PRESENT, 'order_status', $this->validateStatus(...), $this->enrichStatus(...), chips: ChipMode::Field)];
+        return [new PresentationComponent(self::PRESENT, 'order_status', $this->validateStatus(...), $this->enrichStatus(...), chips: ChipMode::Field, chipNote: $this->config->chipNote('order_status'))];
     }
 
     public function mapError(\Throwable $error, ExecutorWording $wording): ?ToolOutcome

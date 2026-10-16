@@ -18,7 +18,7 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
 
     public function load(array $configs, ContainerBuilder $container): void
     {
-        /** @var array{console_host: string, policies_dir: string, search_notes: string, shipping: array{pickup_methods: list<string>}, showcase: array{fixture: string, template: string}, grounding: array{policy_terms: list<string>, policy_cues: list<string>, order_terms: list<string>, order_cues: list<string>, product_id_patterns: list<string>}, limits: array{max_quantity_per_item: int, max_cart_lines: int, max_search_results: int}, resources: array<string, array{classes: array{model: class-string}}>} $config */
+        /** @var array{console_host: string, policies_dir: string, search_notes: string, presentation: array{chip_notes: array<string, string>}, shipping: array{pickup_methods: list<string>}, showcase: array{fixture: string, template: string}, grounding: array{policy_terms: list<string>, policy_cues: list<string>, order_terms: list<string>, order_cues: list<string>, product_id_patterns: list<string>}, limits: array{max_quantity_per_item: int, max_cart_lines: int, max_search_results: int}, resources: array<string, array{classes: array{model: class-string}}>} $config */
         $config = $this->processConfiguration(new Configuration(), $configs);
 
         $container->setParameter('odiseo_shopping_assistant.console_host', $config['console_host']);
@@ -26,6 +26,7 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
         $container->setParameter('odiseo_shopping_assistant.showcase_fixture', $config['showcase']['fixture']);
         $container->setParameter('odiseo_shopping_assistant.showcase_template', $config['showcase']['template']);
         $container->setParameter('odiseo_shopping_assistant.search_notes', $config['search_notes']);
+        $container->setParameter('odiseo_shopping_assistant.presentation.chip_notes', $config['presentation']['chip_notes']);
         $container->setParameter('odiseo_shopping_assistant.shipping.pickup_methods', $config['shipping']['pickup_methods']);
         foreach ($config['grounding'] as $key => $value) {
             $container->setParameter('odiseo_shopping_assistant.grounding.' . $key, $value);

@@ -75,7 +75,7 @@ final class ShoppingAssistantBuilder
             new OrdersCapability($this->store, $this->shopConfig),
             new PolicyCapability(new InMemoryPolicies(), $this->shopConfig),
             new FulfillmentCapability($this->store),
-            new PresentationCapability(),
+            new PresentationCapability($this->shopConfig),
         ]);
         $wording = new ExecutorWording(displayedText: 'Displayed to the customer.', statusReader: 'the customer');
         $this->executor = new ToolExecutor($this->capabilities, $wording);

@@ -161,7 +161,7 @@ final class CartCapability implements CapabilityInterface, DomainErrorMapperInte
 
     public function components(): array
     {
-        return [new PresentationComponent(self::CHECKOUT, 'checkout', $this->validateCheckout(...), $this->enrichCheckout(...), chips: ChipMode::RequiredField)];
+        return [new PresentationComponent(self::CHECKOUT, 'checkout', $this->validateCheckout(...), $this->enrichCheckout(...), chips: ChipMode::RequiredField, chipNote: $this->config->chipNote('checkout'))];
     }
 
     public function mapError(\Throwable $error, ExecutorWording $wording): ?ToolOutcome
