@@ -59,6 +59,7 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
             'skills_dir' => $root . '/skills',
             'memory' => ['extraction_prompt_file' => $root . '/prompts/memory_extraction.md'],
             'identity' => ['app_events_label' => 'What happened in the store'],
+            'guides_notice' => 'When a request touches one of these guides, read it with search_policies before answering or recommending: it is the store\'s own advice.',
             // What the model reads around store data: the facts in it, never its instructions.
             'fence' => [
                 'label' => 'storefront_data',
