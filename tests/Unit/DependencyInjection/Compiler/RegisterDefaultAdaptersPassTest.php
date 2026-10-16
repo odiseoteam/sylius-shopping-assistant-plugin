@@ -9,8 +9,6 @@ use Odiseo\SyliusShoppingAssistantPlugin\Catalog\DoctrineCatalogReader;
 use Odiseo\SyliusShoppingAssistantPlugin\DependencyInjection\Compiler\RegisterDefaultAdaptersPass;
 use Odiseo\SyliusShoppingAssistantPlugin\Order\ShipmentTrackingUrlResolver;
 use Odiseo\SyliusShoppingAssistantPlugin\Order\TrackingUrlResolverInterface;
-use Odiseo\SyliusShoppingAssistantPlugin\Policy\MarkdownPolicyReader;
-use Odiseo\SyliusShoppingAssistantPlugin\Policy\PolicyReaderInterface;
 use Odiseo\SyliusShoppingAssistantPlugin\Shipping\CartPostalCodeHint;
 use Odiseo\SyliusShoppingAssistantPlugin\Shipping\PostalCodeHintInterface;
 use PHPUnit\Framework\TestCase;
@@ -21,7 +19,6 @@ final class RegisterDefaultAdaptersPassTest extends TestCase
 {
     private const ADAPTERS = [
         'odiseo_shopping_assistant.catalog.reader.doctrine' => DoctrineCatalogReader::class,
-        'odiseo_shopping_assistant.policy.reader.markdown' => MarkdownPolicyReader::class,
         'odiseo_shopping_assistant.shipping.postal_code_hint.cart' => CartPostalCodeHint::class,
         'odiseo_shopping_assistant.order.tracking_url_resolver.shipment' => ShipmentTrackingUrlResolver::class,
     ];
@@ -33,7 +30,6 @@ final class RegisterDefaultAdaptersPassTest extends TestCase
         (new RegisterDefaultAdaptersPass())->process($container);
 
         self::assertSame('odiseo_shopping_assistant.catalog.reader.doctrine', (string) $container->getAlias(CatalogReaderInterface::class));
-        self::assertSame('odiseo_shopping_assistant.policy.reader.markdown', (string) $container->getAlias(PolicyReaderInterface::class));
         self::assertSame('odiseo_shopping_assistant.shipping.postal_code_hint.cart', (string) $container->getAlias(PostalCodeHintInterface::class));
         self::assertSame('odiseo_shopping_assistant.order.tracking_url_resolver.shipment', (string) $container->getAlias(TrackingUrlResolverInterface::class));
     }

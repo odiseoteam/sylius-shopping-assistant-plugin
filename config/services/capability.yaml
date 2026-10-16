@@ -39,10 +39,10 @@ services:
             - '@odiseo_shopping_assistant.config'
         tags: [odiseo_ai_conversational_agent.capability]
 
-    odiseo_shopping_assistant.capability.policy:
-        class: Odiseo\SyliusShoppingAssistantPlugin\Capability\PolicyCapability
+    odiseo_shopping_assistant.capability.knowledge:
+        class: Odiseo\SyliusShoppingAssistantPlugin\Capability\KnowledgeCapability
         arguments:
-            - '@Odiseo\SyliusShoppingAssistantPlugin\Policy\PolicyReaderInterface'
+            - '@odiseo_ai_conversational_agent.knowledge.base'
             - '@odiseo_shopping_assistant.config'
         tags: [odiseo_ai_conversational_agent.capability]
 

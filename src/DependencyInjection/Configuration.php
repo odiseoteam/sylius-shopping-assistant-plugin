@@ -51,9 +51,6 @@ final class Configuration implements ConfigurationInterface
         $children->scalarNode('console_host')
             ->info('Host used to build shop URLs from the console command when the request context has none.')
             ->defaultValue('localhost');
-        $children->scalarNode('policies_dir')
-            ->info('Markdown policy pages read by the default policy reader (no CMS).')
-            ->defaultValue('%kernel.project_dir%/config/shopping_assistant/policies');
         $children->scalarNode('search_notes')
             ->info('One line added to the prompt about how this catalog is searched (attributes, currency).')
             ->defaultValue('');
@@ -104,6 +101,9 @@ final class Configuration implements ConfigurationInterface
         $children->scalarNode('evals_dir')
             ->info('Eval case files for agent:eval; forwarded to odiseo_ai_conversational_agent.evals_dir.')
             ->defaultValue('%kernel.project_dir%/config/shopping_assistant/evals');
+        $children->scalarNode('knowledge_dir')
+            ->info('Markdown policies and guides for search_policies; forwarded to odiseo_ai_conversational_agent.knowledge_dir. Null leaves the files out.')
+            ->defaultValue('%kernel.project_dir%/config/shopping_assistant/knowledge');
 
         $this->addResourcesSection($root);
 

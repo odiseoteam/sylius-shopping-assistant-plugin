@@ -11,28 +11,30 @@ use Odiseo\AiConversationalAgentBundle\Capability\ToolContext;
 use Odiseo\AiConversationalAgentBundle\Capability\ToolSpec;
 use Odiseo\AiConversationalAgentBundle\Grounding\GroundingRule;
 use Odiseo\AiConversationalAgentBundle\Grounding\Matcher;
+use Odiseo\AiConversationalAgentBundle\Knowledge\KnowledgeBase;
+use Odiseo\AiConversationalAgentBundle\Knowledge\KnowledgeHit;
 use Odiseo\AiConversationalAgentBundle\Session\TurnState;
 use Odiseo\AiConversationalAgentBundle\Streaming\ToolOutcome;
 use Odiseo\SyliusShoppingAssistantPlugin\Config\ShoppingAssistantConfig;
-use Odiseo\SyliusShoppingAssistantPlugin\Model\Policy;
-use Odiseo\SyliusShoppingAssistantPlugin\Policy\PolicyReaderInterface;
 
 /**
- * Store policies and guides. A question about returns, shipping or warranty forces a read
- * first; otherwise the model answers with what is usual, not what this store says.
+ * The store's knowledge (policies and guides) behind the reference's `search_policies`. A question
+ * about returns, shipping or warranty forces a read first; otherwise the model answers with what
+ * is usual, not what this store says.
  */
-final class PolicyCapability implements CapabilityInterface
+final class KnowledgeCapability implements CapabilityInterface
 {
     public const SEARCH = 'search_policies';
 
     private const MAX_RESULTS = 3;
 
     public function __construct(
-        private readonly PolicyReaderInterface $policies,
+        private readonly KnowledgeBase $knowledge,
         private readonly ShoppingAssistantConfig $config,
     ) {
     }
 
+    /** Capabilities are ordered by name, so it keeps the tools where they were. */
     public function name(): string
     {
         return 'policies';
@@ -92,12 +94,17 @@ final class PolicyCapability implements CapabilityInterface
         }
 
         $query = $context->sanitize($input['query'] ?? '', 200);
-        $policies = $this->policies->search($query, self::MAX_RESULTS);
+        $hits = $this->knowledge->search($query, self::MAX_RESULTS);
 
         return new ToolOutcome($context->fenced([
             'query' => $query,
-            'policies' => array_map(static fn (Policy $p): array => $p->toArray(), $policies),
-            'result_count' => \count($policies),
+            'policies' => array_map(static fn (KnowledgeHit $hit): array => array_filter([
+                'policy_id' => $hit->document->id,
+                'title' => $hit->document->title,
+                'url' => $hit->document->url,
+                'content' => $hit->content,
+            ], static fn (?string $value): bool => null !== $value), $hits),
+            'result_count' => \count($hits),
         ]));
     }
 }

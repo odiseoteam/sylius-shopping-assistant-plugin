@@ -11,7 +11,7 @@ odiseo_sylius_shopping_assistant:
         brand_name: 'Test Store'
         assistant_name: 'the Test Store assistant'
         reply_language: 'English'
-    policies_dir: '%kernel.project_dir%/../../../tests/TestApplication/policies'
+    knowledge_dir: '%kernel.project_dir%/../../../tests/TestApplication/knowledge'
     showcase:
         fixture: '%kernel.project_dir%/../../../tests/TestApplication/showcase.json'
     evals_dir: '%kernel.project_dir%/../../../tests/TestApplication/evals'

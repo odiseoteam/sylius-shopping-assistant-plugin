@@ -6,7 +6,6 @@ namespace Odiseo\SyliusShoppingAssistantPlugin\DependencyInjection\Compiler;
 
 use Odiseo\SyliusShoppingAssistantPlugin\Catalog\CatalogReaderInterface;
 use Odiseo\SyliusShoppingAssistantPlugin\Order\TrackingUrlResolverInterface;
-use Odiseo\SyliusShoppingAssistantPlugin\Policy\PolicyReaderInterface;
 use Odiseo\SyliusShoppingAssistantPlugin\Shipping\PostalCodeHintInterface;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -20,7 +19,6 @@ final class RegisterDefaultAdaptersPass implements CompilerPassInterface
     public function process(ContainerBuilder $container): void
     {
         $this->bind($container, CatalogReaderInterface::class, null, 'odiseo_shopping_assistant.catalog.reader.doctrine', false);
-        $this->bind($container, PolicyReaderInterface::class, null, 'odiseo_shopping_assistant.policy.reader.markdown', false);
         $this->bind($container, PostalCodeHintInterface::class, null, 'odiseo_shopping_assistant.shipping.postal_code_hint.cart', false);
         $this->bind($container, TrackingUrlResolverInterface::class, null, 'odiseo_shopping_assistant.order.tracking_url_resolver.shipment', false);
     }

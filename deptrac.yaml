@@ -1,5 +1,5 @@
 # The agent's tools work against ports: they never reach Sylius, Doctrine or an adapter directly,
-# so a store can swap the catalog, cart, orders, shipping or policies without touching them.
+# so a store can swap the catalog, cart, orders, shipping or knowledge without touching them.
 deptrac:
     paths:
         - ./src
@@ -13,7 +13,7 @@ deptrac:
         - name: Ports
           collectors:
               - type: classNameRegex
-                value: '#^Odiseo\\SyliusShoppingAssistantPlugin\\(Catalog|Cart|Order|Shipping|Policy|Context)\\[A-Za-z]+Interface$#'
+                value: '#^Odiseo\\SyliusShoppingAssistantPlugin\\(Catalog|Cart|Order|Shipping|Context)\\[A-Za-z]+Interface$#'
 
         - name: Model
           collectors:
@@ -25,7 +25,7 @@ deptrac:
               - type: bool
                 must:
                     - type: directory
-                      value: src/(Catalog|Cart|Order|Shipping|Policy|Context|Console|Conversation)/.*
+                      value: src/(Catalog|Cart|Order|Shipping|Context|Console|Conversation)/.*
                 must_not:
                     - type: classNameRegex
                       value: '#Interface$#'

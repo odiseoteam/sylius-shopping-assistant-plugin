@@ -16,6 +16,7 @@ use Odiseo\AiConversationalAgentBundle\Execution\ExecutorWording;
 use Odiseo\AiConversationalAgentBundle\Execution\ToolExecutor;
 use Odiseo\AiConversationalAgentBundle\Execution\ToolSurface;
 use Odiseo\AiConversationalAgentBundle\Fencing\Fence;
+use Odiseo\AiConversationalAgentBundle\Knowledge\KnowledgeBase;
 use Odiseo\AiConversationalAgentBundle\Memory\InMemoryMemoryStore;
 use Odiseo\AiConversationalAgentBundle\Memory\MemoryCapability;
 use Odiseo\AiConversationalAgentBundle\Memory\MemoryRuntime;
@@ -30,8 +31,8 @@ use Odiseo\AiConversationalAgentBundle\Skill\SkillRegistry;
 use Odiseo\SyliusShoppingAssistantPlugin\Capability\CartCapability;
 use Odiseo\SyliusShoppingAssistantPlugin\Capability\CatalogCapability;
 use Odiseo\SyliusShoppingAssistantPlugin\Capability\FulfillmentCapability;
+use Odiseo\SyliusShoppingAssistantPlugin\Capability\KnowledgeCapability;
 use Odiseo\SyliusShoppingAssistantPlugin\Capability\OrdersCapability;
-use Odiseo\SyliusShoppingAssistantPlugin\Capability\PolicyCapability;
 use Odiseo\SyliusShoppingAssistantPlugin\Capability\PresentationCapability;
 use Odiseo\SyliusShoppingAssistantPlugin\Config\ShoppingAssistantConfig;
 use Odiseo\SyliusShoppingAssistantPlugin\Prompt\ShopContextProvider;
@@ -73,7 +74,7 @@ final class ShoppingAssistantBuilder
             new CatalogCapability($this->store, $this->shopConfig),
             new CartCapability($this->store, $this->shopConfig, $this->store),
             new OrdersCapability($this->store, $this->shopConfig),
-            new PolicyCapability(new InMemoryPolicies(), $this->shopConfig),
+            new KnowledgeCapability(new KnowledgeBase([new InMemoryKnowledge()]), $this->shopConfig),
             new FulfillmentCapability($this->store),
             new PresentationCapability($this->shopConfig),
         ]);

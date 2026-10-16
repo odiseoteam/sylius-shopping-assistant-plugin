@@ -43,7 +43,7 @@ Sylius commerce layer.
 | Catalog | `search_products`, `get_product_details` | Doctrine |
 | Cart | `get_cart`, `add_to_cart`, `update_cart_item`, `remove_from_cart`, `checkout` | The Sylius cart of the current session |
 | Orders | `get_orders`, `get_order_status` | The signed-in customer's orders |
-| Policies | `search_policies` | Markdown files |
+| Knowledge | `search_policies` | Markdown policies and guides |
 | Fulfillment | `get_fulfillment_options` | Sylius shipping methods, quoted like the checkout |
 
 ## Documentation
