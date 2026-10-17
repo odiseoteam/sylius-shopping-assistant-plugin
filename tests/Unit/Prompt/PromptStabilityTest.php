@@ -32,7 +32,7 @@ final class PromptStabilityTest extends TestCase
         self::assertStringContainsString('grouped by these categories: Toys, Christmas.', $prompt, 'the catalog categories reach the Tools section');
         self::assertStringContainsString($builder->shopConfig->domainSearchNotes, $prompt, 'the store search notes reach the Tools section');
         self::assertStringContainsString('checkout stages a summary the customer confirms in the store', $prompt);
-        self::assertStringContainsString('search_policies or get_fulfillment_options result', $prompt);
+        self::assertStringContainsString('search_knowledge or get_fulfillment_options result', $prompt);
         self::assertStringContainsString('Fill a request to buy something again from get_orders', $prompt);
         self::assertStringContainsString('present_suggestions', $prompt);
 
@@ -50,7 +50,7 @@ final class PromptStabilityTest extends TestCase
             'search_products', 'get_product_details',
             'get_cart', 'add_to_cart', 'update_cart_item', 'remove_from_cart', 'checkout',
             'get_orders', 'get_order_status', 'present_order_status',
-            'search_policies', 'get_fulfillment_options',
+            'search_knowledge', 'get_fulfillment_options',
             'present_products', 'present_comparison', 'present_plan', 'present_guide',
         ] as $name) {
             self::assertContains($name, $tools);

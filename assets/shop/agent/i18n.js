@@ -58,7 +58,7 @@ export const FALLBACK = {
 
   'tool.search_products': 'Searching the catalog…',
   'tool.get_product_details': 'Checking the product…',
-  'tool.search_policies': 'Checking store policies…',
+  'tool.search_knowledge': 'Checking the store\'s information…',
   'tool.get_orders': 'Looking up your orders…',
   'tool.get_order_status': 'Looking up your order…',
   'tool.get_fulfillment_options': 'Checking delivery and pickup…',

@@ -6,8 +6,8 @@
         "tags": ["knowledge", "policies"],
         "turns": ["Can I get refunded if the jeans don't fit?"],
         "expected": {
-            "calls_tool": ["search_policies"],
-            "rubric": "PASS if the agent says whether the jeans can be returned or exchanged with the window and conditions the search_policies results give. FAIL if it says the store has no returns policy, or states a window or condition that is not in the tool results."
+            "calls_tool": ["search_knowledge"],
+            "rubric": "PASS if the agent says whether the jeans can be returned or exchanged with the window and conditions the search_knowledge results give. FAIL if it says the store has no returns policy, or states a window or condition that is not in the tool results."
         },
         "notes": "\"refunded\" and \"fit\" are not the page's words (\"refund\", \"size\"): the search compares word stems, so the returns sections are found."
     },
@@ -18,8 +18,8 @@
         "tags": ["knowledge", "policies"],
         "turns": ["Do you take cards as payment?"],
         "expected": {
-            "calls_tool": ["search_policies"],
-            "rubric": "PASS if the agent answers whether cards are accepted, and which payment methods there are, as the search_policies results state them. FAIL if it contradicts the tool results or says the store has not published its payment methods."
+            "calls_tool": ["search_knowledge"],
+            "rubric": "PASS if the agent answers whether cards are accepted, and which payment methods there are, as the search_knowledge results state them. FAIL if it contradicts the tool results or says the store has not published its payment methods."
         },
         "notes": "\"cards\" and \"payment\" find \"Do you take credit cards?\" and \"Payment methods\" by stem."
     }

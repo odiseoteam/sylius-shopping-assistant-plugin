@@ -18,13 +18,13 @@ use Odiseo\AiConversationalAgentBundle\Streaming\ToolOutcome;
 use Odiseo\SyliusShoppingAssistantPlugin\Config\ShoppingAssistantConfig;
 
 /**
- * The store's knowledge (policies and guides) behind the reference's `search_policies`. A question
- * about returns, shipping or warranty forces a read first; otherwise the model answers with what
- * is usual, not what this store says.
+ * The store's knowledge (policies and guides) behind `search_knowledge`, the reference's
+ * `search_policies`. A question about returns, shipping or warranty forces a read first;
+ * otherwise the model answers with what is usual, not what this store says.
  */
 final class KnowledgeCapability implements CapabilityInterface
 {
-    public const SEARCH = 'search_policies';
+    public const SEARCH = 'search_knowledge';
 
     private const MAX_RESULTS = 3;
 
@@ -34,10 +34,9 @@ final class KnowledgeCapability implements CapabilityInterface
     ) {
     }
 
-    /** Capabilities are ordered by name, so it keeps the tools where they were. */
     public function name(): string
     {
-        return 'policies';
+        return 'knowledge';
     }
 
     public function tools(): array
@@ -59,7 +58,7 @@ final class KnowledgeCapability implements CapabilityInterface
         return [
             new PromptFragment(
                 PromptSection::HowYouWork,
-                '- Answer questions about the store\'s terms (return windows, refund timing, shipping costs, delivery promises, payment methods) only from a search_policies or get_fulfillment_options result in this conversation, even as an aside, a term you volunteer, or one a chip presupposes; a saved memory or your own knowledge of the terms does not count. When no page covers the question, say the store has not published that and offer to contact them.',
+                '- Answer questions about the store\'s terms (return windows, refund timing, shipping costs, delivery promises, payment methods) only from a search_knowledge or get_fulfillment_options result in this conversation, even as an aside, a term you volunteer, or one a chip presupposes; a saved memory or your own knowledge of the terms does not count. When no page covers the question, say the store has not published that and offer to contact them.',
                 priority: 30,
             ),
         ];
@@ -98,8 +97,8 @@ final class KnowledgeCapability implements CapabilityInterface
 
         return new ToolOutcome($context->fenced([
             'query' => $query,
-            'policies' => array_map(static fn (KnowledgeHit $hit): array => array_filter([
-                'policy_id' => $hit->document->id,
+            'results' => array_map(static fn (KnowledgeHit $hit): array => array_filter([
+                'id' => $hit->document->id,
                 'title' => $hit->document->title,
                 'url' => $hit->document->url,
                 'content' => $hit->content,

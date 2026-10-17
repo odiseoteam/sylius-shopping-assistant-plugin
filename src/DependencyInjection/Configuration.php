@@ -102,7 +102,7 @@ final class Configuration implements ConfigurationInterface
             ->info('Eval case files for agent:eval; forwarded to odiseo_ai_conversational_agent.evals_dir.')
             ->defaultValue('%kernel.project_dir%/config/shopping_assistant/evals');
         $children->scalarNode('knowledge_dir')
-            ->info('Markdown policies and guides for search_policies; forwarded to odiseo_ai_conversational_agent.knowledge_dir. Null leaves the files out.')
+            ->info('Markdown policies and guides for search_knowledge; forwarded to odiseo_ai_conversational_agent.knowledge_dir. Null leaves the files out.')
             ->defaultValue('%kernel.project_dir%/config/shopping_assistant/knowledge');
 
         $this->addResourcesSection($root);

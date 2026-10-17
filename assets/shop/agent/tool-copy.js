@@ -1,7 +1,7 @@
 // The label shown while a tool runs, unless the model sent its own. This module only maps each
 // tool to its translation key; `t` resolves it.
 
-const QUERY_TOOLS = new Set(['search_products', 'search_policies']);
+const QUERY_TOOLS = new Set(['search_products', 'search_knowledge']);
 
 // The skeleton mounts when the model starts writing the card, not on search: otherwise it
 // stayed empty when the model answered in text.
@@ -17,7 +17,7 @@ const PENDING_COMPONENT = {
 const KNOWN_TOOLS = new Set([
   'search_products',
   'get_product_details',
-  'search_policies',
+  'search_knowledge',
   'get_orders',
   'get_order_status',
   'get_fulfillment_options',

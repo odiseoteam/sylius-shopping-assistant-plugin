@@ -141,7 +141,7 @@ odiseo_shopping_assistant:
         tool:
             search_products: 'Buscando en el catálogo…'
             get_product_details: 'Leyendo la ficha…'
-            search_policies: 'Revisando las políticas de la tienda…'
+            search_knowledge: 'Buscando en la información de la tienda…'
             get_orders: 'Buscando tus pedidos…'
             get_order_status: 'Buscando tu pedido…'
             get_fulfillment_options: 'Consultando envíos y retiro…'
