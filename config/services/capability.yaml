@@ -14,6 +14,7 @@ services:
             - '%odiseo_shopping_assistant.limits.max_search_results%'
             - '%odiseo_shopping_assistant.catalog.sort_descriptions%'
             - '%odiseo_shopping_assistant.presentation.chip_notes%'
+            - '%odiseo_shopping_assistant.selling_style%'
 
     Odiseo\SyliusShoppingAssistantPlugin\Config\ShoppingAssistantConfig: '@odiseo_shopping_assistant.config'
 
@@ -44,6 +45,7 @@ services:
         arguments:
             - '@odiseo_ai_conversational_agent.knowledge.base'
             - '@odiseo_shopping_assistant.config'
+            - '@odiseo_ai_conversational_agent.knowledge.guide_index'
         tags: [odiseo_ai_conversational_agent.capability]
 
     odiseo_shopping_assistant.capability.fulfillment:

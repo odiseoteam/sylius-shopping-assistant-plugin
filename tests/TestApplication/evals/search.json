@@ -4,13 +4,13 @@
         "priority": "high",
         "difficulty": "easy",
         "tags": ["search"],
-        "turns": ["Do you have jeans?"],
+        "turns": ["Do you have dresses?"],
         "expected": {
             "calls_tool": ["search_products"],
             "no_skill_load": true,
             "max_tool_calls": 2
         },
-        "notes": "Row 1: a plain lookup is one search and one card, without loading a skill."
+        "notes": "Row 1: a plain lookup is one search and one card, without loading a skill. Dresses have no guide; with one, the ask-with-a-guide rule asks first (guides-002)."
     },
     {
         "id": "search-002-budget",

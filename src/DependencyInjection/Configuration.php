@@ -63,6 +63,29 @@ final class Configuration implements ConfigurationInterface
         foreach (['products', 'comparison', 'plan', 'guide', 'checkout', 'order_status'] as $card) {
             $chipNotes->scalarNode($card)->defaultValue(ShoppingAssistantConfig::CHIP_NOTES[$card] ?? '');
         }
+        $presets = $children->arrayNode('selling_style')
+            ->info('How the assistant guides a purchase when the store has guides: off, educational or custom. A text under presets replaces that preset\'s paragraph (for example, to translate it); custom has none of its own.')
+            ->addDefaultsIfNotSet()
+            ->validate()
+                ->ifTrue(static fn (array $style): bool => 'custom' === $style['preset'] && !(\is_array($style['presets']) && \is_string($style['presets']['custom'] ?? null)))
+                ->thenInvalid('selling_style.preset custom needs selling_style.presets.custom.')
+            ->end()
+            ->validate()
+                ->ifTrue(static fn (array $style): bool => \is_array($style['presets']) && [] !== array_filter($style['presets'], static fn (mixed $text): bool => \is_string($text) && mb_strlen($text) > ShoppingAssistantConfig::MAX_SELLING_STYLE_CHARS))
+                ->thenInvalid(\sprintf('A selling_style preset text is longer than %d characters.', ShoppingAssistantConfig::MAX_SELLING_STYLE_CHARS))
+            ->end()
+            ->children()
+                ->enumNode('preset')
+                    ->values([...array_keys(ShoppingAssistantConfig::SELLING_STYLES), 'custom'])
+                    ->defaultValue('educational')
+                ->end()
+                ->arrayNode('presets')->addDefaultsIfNotSet()->children();
+        foreach (array_keys(ShoppingAssistantConfig::SELLING_STYLES) as $preset) {
+            if ('off' !== $preset) {
+                $presets->scalarNode($preset)->defaultNull();
+            }
+        }
+        $presets->scalarNode('custom')->defaultNull();
         $children->arrayNode('shipping')->addDefaultsIfNotSet()->children()
             ->arrayNode('pickup_methods')
                 ->info('Codes of the shipping methods that are a store pickup; every other method is a delivery.')

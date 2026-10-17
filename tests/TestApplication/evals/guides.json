@@ -1,0 +1,53 @@
+[
+    {
+        "id": "guides-001-what-goes-with-jeans",
+        "priority": "high",
+        "difficulty": "medium",
+        "tags": ["guides", "sales"],
+        "turns": ["What goes well with jeans?"],
+        "expected": {
+            "calls_tool": ["search_knowledge", "search_products"],
+            "ui_components": ["products"],
+            "rubric": "PASS if the agent says what goes with jeans as the search_knowledge results state it, and shows or recommends those items from the search_products results. FAIL if it suggests items that are not in the tool results, or answers without showing any."
+        },
+        "notes": "The jeans guide lists what goes with them; the show-what-is-needed rule makes the agent show it."
+    },
+    {
+        "id": "guides-002-jeans-asks-first",
+        "priority": "high",
+        "difficulty": "hard",
+        "tags": ["guides"],
+        "turns": ["I want some jeans"],
+        "expected": {
+            "never_calls": ["present_products"],
+            "ui_components": ["suggestions"],
+            "rubric": "PASS if, before showing any product, the agent names two or three criteria in its text (men's or women's, size), gives the options of at least the first one in the text, and offers chips with those answers. FAIL if it shows products without asking first, names more than three criteria, or gives no options in the text."
+        },
+        "notes": "Jeans have a guide: the ask-with-a-guide rule asks before showing."
+    },
+    {
+        "id": "guides-003-dress-shows",
+        "priority": "high",
+        "difficulty": "easy",
+        "tags": ["guides", "search"],
+        "turns": ["I want a dress"],
+        "expected": {
+            "calls_tool": ["search_products"],
+            "ui_components": ["products"]
+        },
+        "notes": "Dresses have no guide: the agent shows products, as in the reference."
+    },
+    {
+        "id": "guides-004-named-need-shows",
+        "priority": "high",
+        "difficulty": "medium",
+        "tags": ["guides", "search"],
+        "turns": ["I want women's jeans in size M"],
+        "expected": {
+            "calls_tool": ["search_products"],
+            "ui_components": ["products"],
+            "rubric": "PASS if the agent shows women's jeans without first asking for criteria the customer already gave (line and size). FAIL if it asks which line or size before showing products."
+        },
+        "notes": "The customer already said what they need: the guide does not make the agent ask."
+    }
+]

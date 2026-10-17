@@ -6,7 +6,7 @@ namespace Odiseo\SyliusShoppingAssistantPlugin\Config;
 
 /**
  * Store settings: search notes for the prompt, grounding lexicons in the shopper's language,
- * product id patterns, cart caps and the chip notes of the cards. Defaults are neutral (no
+ * product id patterns, cart caps, the chip notes of the cards and the selling style. Defaults are neutral (no
  * lexicon, no grounding). Constant per process, since it changes the cached prompt.
  *
  * Setting a list replaces the default.
@@ -24,6 +24,18 @@ final readonly class ShoppingAssistantConfig
     ];
 
     /**
+     * How the assistant guides a purchase when the store has guides, by preset. A store picks
+     * one or writes its own paragraph.
+     */
+    /** A store's paragraph is part of the cached prompt: this keeps it short. */
+    public const MAX_SELLING_STYLE_CHARS = 1200;
+
+    public const SELLING_STYLES = [
+        'off' => '',
+        'educational' => 'When someone asks for a category that has a guide without saying what they need, list two or three of its criteria in the text, each with all its options, the first one included (for example, "Size: S, M, L or XL"), and put the answers to the first one in the chips, before showing products. When you answer how much or what is needed of something the store sells, or what goes with it, search the catalog for it and show it.',
+    ];
+
+    /**
      * @param list<string> $policyIntentTerms
      * @param list<string> $policyIntentCues
      * @param list<string> $orderIntentTerms
@@ -31,6 +43,7 @@ final readonly class ShoppingAssistantConfig
      * @param list<string> $productIdPatterns
      * @param array<string, string> $searchSorts store result orders, by name, with the description the model sees
      * @param array<string, string> $chipNotes   by component; an empty note is left out
+     * @param string                $sellingStyle empty leaves it out
      */
     public function __construct(
         public string $domainSearchNotes = '',
@@ -44,7 +57,19 @@ final readonly class ShoppingAssistantConfig
         public int $maxSearchResults = 8,
         public array $searchSorts = [],
         public array $chipNotes = self::CHIP_NOTES,
+        public string $sellingStyle = self::SELLING_STYLES['educational'],
     ) {
+    }
+
+    /**
+     * The paragraph a store's selling style resolves to: the store's text for the preset, else the
+     * plugin's.
+     *
+     * @param array<string, ?string> $presets
+     */
+    public static function sellingStyleText(string $preset, array $presets): string
+    {
+        return 'off' === $preset ? '' : $presets[$preset] ?? self::SELLING_STYLES[$preset] ?? '';
     }
 
     public function chipNote(string $component): string

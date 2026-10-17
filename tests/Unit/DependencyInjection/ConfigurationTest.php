@@ -7,12 +7,51 @@ namespace Tests\Odiseo\SyliusShoppingAssistantPlugin\Unit\DependencyInjection;
 use Odiseo\SyliusShoppingAssistantPlugin\Config\ShoppingAssistantConfig;
 use Odiseo\SyliusShoppingAssistantPlugin\DependencyInjection\Configuration;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\Config\Definition\Processor;
 use Tests\Odiseo\SyliusShoppingAssistantPlugin\Double\Dig;
 
-/** The catalog search settings and the cards' chip notes. */
+/** The catalog search settings, the cards' chip notes and the selling style. */
 final class ConfigurationTest extends TestCase
 {
+    public function testTheSellingStyleIsThePresetsParagraphOrTheStoresTextForIt(): void
+    {
+        $style = function (array $styleConfig): string {
+            $config = $this->process(['selling_style' => $styleConfig]);
+            /** @var array<string, ?string> $presets */
+            $presets = Dig::array($config, 'selling_style', 'presets');
+
+            return ShoppingAssistantConfig::sellingStyleText(Dig::string($config, 'selling_style', 'preset'), $presets);
+        };
+
+        self::assertSame(ShoppingAssistantConfig::SELLING_STYLES['educational'], $style([]));
+        self::assertSame('', $style(['preset' => 'off']));
+        self::assertSame('Preguntá antes de mostrar.', $style(['presets' => ['educational' => 'Preguntá antes de mostrar.']]));
+        self::assertSame('Ask the budget first.', $style(['preset' => 'custom', 'presets' => ['custom' => 'Ask the budget first.']]));
+    }
+
+    public function testCustomNeedsItsTextAndAnUnknownPresetOrALongTextFails(): void
+    {
+        foreach ([['preset' => 'custom'], ['presets' => ['promotional' => 'Push hard.']], ['presets' => ['educational' => str_repeat('x', ShoppingAssistantConfig::MAX_SELLING_STYLE_CHARS + 1)]]] as $style) {
+            try {
+                $this->process(['selling_style' => $style]);
+                self::fail('Accepted ' . json_encode($style));
+            } catch (InvalidConfigurationException $e) {
+                self::assertStringContainsString('selling_style', $e->getMessage());
+            }
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     *
+     * @return array<mixed>
+     */
+    private function process(array $config): array
+    {
+        return (new Processor())->processConfiguration(new Configuration(), [$config]);
+    }
+
     public function testTheChipNotesDefaultToTheShopCardsAndAStoreReplacesOne(): void
     {
         $default = (new Processor())->processConfiguration(new Configuration(), []);
