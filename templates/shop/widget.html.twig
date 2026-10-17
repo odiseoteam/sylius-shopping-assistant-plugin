@@ -139,6 +139,14 @@
             <strong class="agent-widget__title">{{ (prefix ~ 'widget.title')|trans({'%channel%': sylius.channel.name}) }}</strong>
 
             <div class="agent-widget__actions">
+                {# Shown once the thread has a message; starts over with a new session. #}
+                <button type="button" class="agent-widget__icon" data-agent-chat-target="newChat"
+                        data-action="agent-chat#startOver" hidden
+                        aria-label="{{ (prefix ~ 'widget.new_chat')|trans }}" title="{{ (prefix ~ 'widget.new_chat')|trans }}">
+                    {# Material Icons add_comment (Apache 2.0). #}
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 4c0-1.1-.9-2-2-2H4c-1.1 0-1.99.9-1.99 2L2 16c0 1.1.9 2 2 2h14l4 4V4zm-2 13.17L18.83 16H4V4h16v13.17zM13 5h-2v4H7v2h4v4h2v-4h4V9h-4z"/></svg>
+                </button>
+
                 <button type="button" class="agent-widget__icon agent-widget__cart" data-action="agent-chat#openCart"
                         aria-label="{{ (prefix ~ 'widget.cart')|trans }}">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22c-.55 0-1.02-.2-1.41-.59A1.93 1.93 0 0 1 4 20V8c0-.55.2-1.02.59-1.41C4.98 6.2 5.45 6 6 6h2c0-1.1.39-2.04 1.18-2.83A3.85 3.85 0 0 1 12 2c1.1 0 2.04.39 2.83 1.17C15.6 3.96 16 4.9 16 6h2c.55 0 1.02.2 1.41.59.39.39.59.86.59 1.41v12c0 .55-.2 1.02-.59 1.41-.39.39-.86.59-1.41.59H6Zm0-3a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1h-1v3h-2V8h-4v3H8V8H7a1 1 0 0 0-1 1v10Zm4-13h4c0-.55-.2-1.02-.59-1.41A1.93 1.93 0 0 0 12 4c-.55 0-1.02.2-1.41.59C10.2 4.98 10 5.45 10 6Z"/></svg>

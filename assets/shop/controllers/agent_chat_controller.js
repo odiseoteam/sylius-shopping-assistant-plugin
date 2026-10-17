@@ -17,7 +17,7 @@ import { clearTranscript, loadTranscript, rememberPanelOpen, rememberPanelWide, 
  * each turn and restored on the next page load, since the shop is not a SPA.
  */
 export default class extends Controller {
-  static targets = ['panel', 'launcher', 'thread', 'welcome', 'chips', 'form', 'input', 'submit', 'indicator', 'expand', 'cartCount', 'veil'];
+  static targets = ['panel', 'launcher', 'thread', 'welcome', 'chips', 'form', 'input', 'submit', 'indicator', 'expand', 'cartCount', 'veil', 'newChat'];
   static values = {
     principal: String, sessionUrl: String, chatUrl: String, cartAddUrl: String, cartUrl: String, cartCountUrl: String, showcase: Object,
     // Strings translated by Symfony, plus the channel's locale and currency for prices.
@@ -38,6 +38,9 @@ export default class extends Controller {
     this.lastMessage = null;
     this.turn = null;
     this.items = [];
+    // What a new conversation starts from: the welcome and the starter chips, before a turn removes them.
+    this.blankThread = this.hasWelcomeTarget ? this.welcomeTarget.cloneNode(true) : null;
+    this.starterChips = [...this.chipsTarget.children].map((chip) => chip.cloneNode(true));
     this.setBusy(false);
     this.draft();
     this.readonly = false;
@@ -250,6 +253,7 @@ export default class extends Controller {
     this.stick = true;
     if (this.hasWelcomeTarget) this.welcomeTarget.remove();
     this.items.push({ kind: 'user', text: message });
+    this.refreshNewChat();
     this.appendUser(message);
     this.openTurn();
     this.setBusy(true);
@@ -268,6 +272,27 @@ export default class extends Controller {
 
   retry() {
     if (this.lastMessage) this.submit(this.lastMessage);
+  }
+
+  // A new conversation: the thread and the session are dropped, the cart stays. The old
+  // conversation is still on the server.
+  startOver() {
+    if (this.busy) return;
+    this.forgetSession();
+    this.items = [];
+    this.lastMessage = null;
+    this.turn = null;
+    this.threadTarget.replaceChildren(...(this.blankThread ? [this.blankThread.cloneNode(true)] : []));
+    this.chipsTarget.replaceChildren(...this.starterChips.map((chip) => chip.cloneNode(true)));
+    this.refreshNewChat();
+    this.stick = true;
+    this.inputTarget.focus();
+  }
+
+  refreshNewChat() {
+    if (!this.hasNewChatTarget) return;
+    this.newChatTarget.hidden = this.items.length === 0;
+    this.newChatTarget.disabled = this.busy;
   }
 
   // -- transport ----------------------------------------------------------------
@@ -490,6 +515,7 @@ export default class extends Controller {
     if (items.length === 0) return;
 
     this.items = items;
+    this.refreshNewChat();
     if (this.hasWelcomeTarget) this.welcomeTarget.remove();
     for (const item of items) this.replay(item);
 
@@ -1157,6 +1183,7 @@ export default class extends Controller {
     this.inputTarget.placeholder = this.t(busy ? 'widget.input.placeholder_busy' : 'widget.input.placeholder');
     this.submitTarget.disabled = busy || this.inputTarget.value.trim() === '';
     this.panelTarget.classList.toggle('is-busy', busy);
+    this.refreshNewChat();
   }
 
   // Follow the answer while the reader is at the bottom; stay put if they scrolled up.

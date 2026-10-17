@@ -68,6 +68,7 @@ odiseo_shopping_assistant:
             expand: 'Ampliar'
             collapse: 'Reducir'
             cart: 'Ver el carrito'
+            new_chat: 'Nueva conversación'
             welcome:
                 title: '¿Qué estás buscando?'
                 body: 'Dime qué necesitas y para quién es, o pregúntame por un pedido.'

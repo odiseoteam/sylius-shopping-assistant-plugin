@@ -70,6 +70,7 @@ odiseo_shopping_assistant:
             expand: 'Expand'
             collapse: 'Collapse'
             cart: 'View cart'
+            new_chat: 'New conversation'
             welcome:
                 title: 'What are you looking for?'
                 body: "Tell me what you need and who it's for, or ask about an order."
