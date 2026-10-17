@@ -64,7 +64,7 @@ final class Configuration implements ConfigurationInterface
             $chipNotes->scalarNode($card)->defaultValue(ShoppingAssistantConfig::CHIP_NOTES[$card] ?? '');
         }
         $presets = $children->arrayNode('selling_style')
-            ->info('How the assistant guides a purchase when the store has guides: off, educational or custom. A text under presets replaces that preset\'s paragraph (for example, to translate it); custom has none of its own.')
+            ->info('How the assistant sells: off, educational or custom. A text under presets replaces that preset\'s paragraph (for example, to translate it); custom has none of its own.')
             ->addDefaultsIfNotSet()
             ->validate()
                 ->ifTrue(static fn (array $style): bool => 'custom' === $style['preset'] && !(\is_array($style['presets']) && \is_string($style['presets']['custom'] ?? null)))

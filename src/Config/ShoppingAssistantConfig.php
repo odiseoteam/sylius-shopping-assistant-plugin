@@ -23,16 +23,17 @@ final readonly class ShoppingAssistantConfig
         'checkout' => 'The card already shows the cart with its own checkout button, so no chip offers to check out, pay or see the cart ("Check out", "Pay now", "View cart"). Its chips are other steps: change a quantity, remove an item, keep shopping or ask about shipping.',
     ];
 
-    /**
-     * How the assistant guides a purchase when the store has guides, by preset. A store picks
-     * one or writes its own paragraph.
-     */
     /** A store's paragraph is part of the cached prompt: this keeps it short. */
     public const MAX_SELLING_STYLE_CHARS = 1200;
 
+    /**
+     * How the assistant sells, by preset. A store picks one or writes its own paragraph. What it
+     * says about guides only applies to a category listed under Guides, so a store without
+     * guides gets the rest.
+     */
     public const SELLING_STYLES = [
         'off' => '',
-        'educational' => 'When someone asks for a category that has a guide without saying what they need, list two or three of its criteria in the text, each with all its options, the first one included (for example, "Size: S, M, L or XL"), and put the answers to the first one in the chips, before showing products. When you answer how much or what is needed of something the store sells, or what goes with it, search the catalog for it and show it.',
+        'educational' => 'When someone asks for a category listed under Guides without saying what they need, list two or three of its criteria in the text, each with all its options, the first one included (for example, "Size: S, M, L or XL"), and put the answers to the first one in the chips, before showing products. When you suggest what goes with something, search the catalog for it and show it. When you say how much of something is needed, take the amount from a guide or the product\'s details, never from memory, and show the product.',
     ];
 
     /**
