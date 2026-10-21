@@ -104,7 +104,7 @@ jobs:
                 name: Validate the mapping against the migrated schema
                 run: |
                     ! vendor/bin/console doctrine:schema:validate --skip-sync 2>&1 | grep -i odiseo
-                    ! vendor/bin/console doctrine:schema:update --dump-sql | grep -i odiseo_agent
+                    ! vendor/bin/console doctrine:schema:update --dump-sql | grep -i odiseo_shopping_assistant
 
             -
                 name: Run PHPStan

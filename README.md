@@ -6,7 +6,6 @@
     <a href="https://github.com/odiseoteam/sylius-shopping-assistant-plugin/actions/workflows/build.yaml"><img src="https://img.shields.io/github/actions/workflow/status/odiseoteam/sylius-shopping-assistant-plugin/build.yaml?branch=master&style=flat-square" alt="Build status" /></a>
     <img src="https://img.shields.io/badge/sylius-2.0%20%7C%202.1%20%7C%202.2%20%7C%202.3-1abb9c?style=flat-square" alt="Sylius versions" />
     <img src="https://img.shields.io/packagist/dependency-v/odiseoteam/sylius-shopping-assistant-plugin/php?style=flat-square" alt="PHP version" />
-    <a href="LICENSE"><img src="https://img.shields.io/packagist/l/odiseoteam/sylius-shopping-assistant-plugin.svg?style=flat-square" alt="License" /></a>
 </p>
 
 ---
@@ -57,7 +56,7 @@ Sylius commerce layer.
 
 | Plugin | Sylius                | PHP             | Symfony | Database           |
 | ------ | --------------------- | --------------- | ------- | ------------------ |
-| `^0.2` | 2.0 · 2.1 · 2.2 · 2.3 | 8.2 · 8.3 · 8.4 | 7.4     | MySQL · PostgreSQL |
+| `^0.3` | 2.0 · 2.1 · 2.2 · 2.3 | 8.2 · 8.3 · 8.4 | 7.4     | MySQL · PostgreSQL |
 
 Symfony 7.3 or later is required by Symfony AI, which the model adapters use. The model is Claude
 or OpenAI's, per role; the conversation goes to that provider.

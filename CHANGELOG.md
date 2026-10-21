@@ -23,6 +23,75 @@ All notable changes to this project are documented here. The format is based on
   from the migrations table.
 - `RegisterDefaultAdaptersPass` binds a port only when no alias is set before it.
 
+## [0.3.0] - 2026-10-21
+
+### Added
+
+- `Settings\ChannelPreferencesInterface`: whether the assistant runs on the current channel, the
+  widget's texts and the selling style. `ConfiguredChannelPreferences`, the default, takes every
+  channel as the configuration says; a package that stores per-channel settings replaces it.
+- A "New conversation" button in the widget's header, shown once the thread has a message: it
+  drops the thread and the session and brings back the welcome and the starter chips. The cart
+  stays, and the old conversation is kept on the server. Disabled while a turn runs.
+- `selling_style`: how the assistant sells, with or without guides. `educational`, the default,
+  asks two or three of the guide's criteria before showing products in a category listed under
+  Guides, shows what goes with something when it suggests it, and takes an amount needed from a
+  guide or the product's details, never from memory; `off` leaves it out, `custom` takes the
+  store's own paragraph, and `presets` rewrites any preset's paragraph (for example, to
+  translate it).
+- The store's guides are listed in the prompt through the core's guide index, with a line that
+  says to read them with `search_knowledge`.
+- `knowledge_dir` (default `config/shopping_assistant/knowledge`), forwarded to the core: Markdown
+  policies and guides for `search_knowledge`, with `kind`, `when` and `enabled` in the front matter.
+  A search returns whole sections and finds other forms of a word (accents, plurals, "return" for
+  "returns"). The test application's knowledge replaces its two policy files.
+- `presentation.chip_notes`: each card's tool description ends with a note on what the card
+  already shows and which chips fit beside it (the core's `PresentationComponent::$chipNote`), so
+  the chips stop repeating the card (the cart card's checkout button). The notes describe the
+  plugin's cards; a store that changes a card replaces its note.
+- `rules` is forwarded to the core: the store's behaviour rules, in the cached prompt. The test
+  application has two.
+
+### Changed
+
+- Who the assistant talks with and what it does are no longer the store's: `identity.audience`
+  is the plugin's ("a customer inside the store's app or website while they shop"; a store that
+  sets it gets a configuration error), and the catalog, cart, orders and knowledge capabilities
+  name their areas (`ScopedCapabilityInterface`), so the prompt says "Stay within shopping,
+  planning, orders, and store terms". Remove `identity.audience` and `identity.scope` from the
+  configuration.
+- The tables take the plugin's prefix: `odiseo_agent_*` becomes `odiseo_shopping_agent_*`, and
+  the spend entry gets a scope.
+- The policy search moves to the core's knowledge base: `PolicyCapability` is
+  `KnowledgeCapability` over the core's `KnowledgeBase`. The grounding lexicon (`policy_terms`,
+  `policy_cues`) is unchanged.
+- `search_policies` is `search_knowledge`, the name the rest of the code uses: it reads guides
+  as well as policies. Its result lists `results`, each with an `id` (were `policies` and
+  `policy_id`), and the widget's activity label is "Checking the store's information…". Rename
+  the tool in eval cases (`calls_tool`, `first_tool`).
+- Follows the core's interface renames (`CapabilityInterface`, `ContextProviderInterface`,
+  `TurnHookInterface`, `ConsoleEnvironmentInterface`, `GraderInterface`…); the shop's
+  `ConversationInitializer` implements `ConversationInitializerInterface` without an alias.
+- The recipe sets the turn and the memory on Claude Haiku 5.5 (`claude-haiku-5-5`, the turn at
+  `low` effort) instead of Sonnet 5 and Haiku 4.5, matching the core's new defaults; the test
+  application's judge moves to Claude Sonnet 5.5.
+- The `present_*` cards take the turn's chips in their own `suggestions` field, so a turn with a
+  card ends in the card's round; `present_products`, `present_comparison` and `checkout` require it.
+- The logging covers the core's `conversational_agent` channel and how to keep both channels out
+  of the main log.
+
+### Fixed
+
+- The core's `ExecutorWording` is configured with named arguments. The positional list had
+  shifted when the core added a text before `statusReader`, so the note for held chips read
+  "the customer" and the status line was described as seen by "the visitor".
+
+### Removed
+
+- `policies_dir`, `Policy\PolicyReaderInterface`, `MarkdownPolicyReader`, `LexicalPolicyRanker`,
+  `PolicyDocument` and `Model\Policy`: move the files to `knowledge_dir` and implement the core's
+  `KnowledgeSourceInterface` for another source.
+
 ## [0.2.0] - 2026-10-03
 
 ### Added
