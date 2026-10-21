@@ -12,7 +12,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.2",
-        "odiseoteam/ai-conversational-agent-bundle": "^0.3",
+        "odiseoteam/ai-conversational-agent-bundle": "^0.4@dev",
         "sylius/sylius": "^2.0"
     },
     "require-dev": {
@@ -65,7 +65,7 @@
             "options": {
                 "symlink": true,
                 "versions": {
-                    "odiseoteam/ai-conversational-agent-bundle": "0.3.x-dev"
+                    "odiseoteam/ai-conversational-agent-bundle": "0.4.x-dev"
                 }
             }
         }
@@ -111,7 +111,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-master": "0.3-dev"
+            "dev-master": "0.4-dev"
         },
         "symfony": {
             "require": "^7.4"
