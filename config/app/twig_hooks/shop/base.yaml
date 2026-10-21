@@ -1,7 +1,8 @@
 sylius_twig_hooks:
     hooks:
-        # The widget mounts in the shop's offcanvas; the store can disable it or swap the template.
+        # The widget mounts in the shop's offcanvas, unless the channel turns the assistant off; the
+        # store can disable it or swap the template.
         'sylius_shop.base.offcanvas':
             agent_chat:
-                template: '@OdiseoSyliusShoppingAssistantPlugin/shop/widget.html.twig'
+                template: '@OdiseoSyliusShoppingAssistantPlugin/shop/widget_mount.html.twig'
                 priority: -100

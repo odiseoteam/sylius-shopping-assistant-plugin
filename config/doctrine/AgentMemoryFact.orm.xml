@@ -4,5 +4,5 @@
                   xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping
                                       http://doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
 
-    <mapped-superclass name="Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentMemoryFact" table="odiseo_agent_memory_fact" />
+    <mapped-superclass name="Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentMemoryFact" table="odiseo_shopping_agent_memory_fact" />
 </doctrine-mapping>

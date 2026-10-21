@@ -1,0 +1,4 @@
+{# The widget, unless the channel's configuration turns the assistant off. #}
+{% if odiseo_shopping_assistant_enabled() %}
+    {% include '@OdiseoSyliusShoppingAssistantPlugin/shop/widget.html.twig' %}
+{% endif %}

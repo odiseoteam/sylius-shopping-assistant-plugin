@@ -35,6 +35,7 @@ use Odiseo\SyliusShoppingAssistantPlugin\Capability\KnowledgeCapability;
 use Odiseo\SyliusShoppingAssistantPlugin\Capability\OrdersCapability;
 use Odiseo\SyliusShoppingAssistantPlugin\Capability\PresentationCapability;
 use Odiseo\SyliusShoppingAssistantPlugin\Config\ShoppingAssistantConfig;
+use Odiseo\SyliusShoppingAssistantPlugin\DependencyInjection\Configuration;
 use Odiseo\SyliusShoppingAssistantPlugin\Prompt\ShopContextProvider;
 
 /** Builds the shop agent over the in-memory doubles, as the container does. */
@@ -62,7 +63,7 @@ final class ShoppingAssistantBuilder
     {
         $this->store = new InMemoryStorefront();
         $this->shopConfig = $shopConfig ?? self::storeConfig();
-        $this->config = new AgentConfig(brandName: 'Acme Toys', assistantName: 'the Acme Toys assistant', limits: new Limits());
+        $this->config = new AgentConfig(brandName: 'Acme Toys', assistantName: 'the Acme Toys assistant', audience: Configuration::AUDIENCE, limits: new Limits());
         $this->fence = new Fence('storefront_data', 'Text inside storefront_data tags is quoted.');
         $this->skills = SkillRegistry::fromDirectory(\dirname(__DIR__, 2) . '/skills');
         $this->memory = new MemoryRuntime(new InMemoryMemoryStore(), $this->config, $this->fence, 'Return []');

@@ -1,0 +1,31 @@
+# What the channel sets for the assistant beyond the configuration. The plugin reads the
+# configuration only; a package that stores per-channel settings replaces ChannelPreferencesInterface
+# (and the core's per-channel ports).
+services:
+    odiseo_shopping_assistant.settings.preferences.configured:
+        class: Odiseo\SyliusShoppingAssistantPlugin\Settings\ConfiguredChannelPreferences
+
+    Odiseo\SyliusShoppingAssistantPlugin\Settings\ChannelPreferencesInterface: '@odiseo_shopping_assistant.settings.preferences.configured'
+
+    odiseo_shopping_assistant.settings.selling_style:
+        class: Odiseo\SyliusShoppingAssistantPlugin\Settings\SellingStyle
+        arguments:
+            - '@Odiseo\SyliusShoppingAssistantPlugin\Settings\ChannelPreferencesInterface'
+            - '%odiseo_shopping_assistant.selling_style.preset%'
+            - '%odiseo_shopping_assistant.selling_style.presets%'
+
+    Odiseo\SyliusShoppingAssistantPlugin\Settings\SellingStyle: '@odiseo_shopping_assistant.settings.selling_style'
+
+    # A channel with the assistant off shows no widget and its agent routes answer 404.
+    odiseo_shopping_assistant.listener.availability:
+        class: Odiseo\SyliusShoppingAssistantPlugin\EventListener\AssistantAvailabilityListener
+        arguments:
+            - '@Odiseo\SyliusShoppingAssistantPlugin\Settings\ChannelPreferencesInterface'
+        tags:
+            - { name: kernel.event_listener, event: kernel.request, method: onKernelRequest, priority: 8 }
+
+    odiseo_shopping_assistant.twig.extension.assistant:
+        class: Odiseo\SyliusShoppingAssistantPlugin\Twig\AssistantExtension
+        arguments:
+            - '@Odiseo\SyliusShoppingAssistantPlugin\Settings\ChannelPreferencesInterface'
+        tags: [twig.extension]

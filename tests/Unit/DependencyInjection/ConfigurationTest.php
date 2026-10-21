@@ -64,4 +64,12 @@ final class ConfigurationTest extends TestCase
         self::assertSame('', Dig::value($store, 'presentation', 'chip_notes', 'checkout'));
         self::assertSame(ShoppingAssistantConfig::CHIP_NOTES['products'], Dig::value($store, 'presentation', 'chip_notes', 'products'));
     }
+
+    public function testAStoreCannotSetWhoTheAssistantTalksWith(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageMatches('/identity.audience/');
+
+        (new Processor())->processConfiguration(new Configuration(), [['identity' => ['audience' => 'anyone']]]);
+    }
 }

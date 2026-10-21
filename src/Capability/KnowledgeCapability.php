@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusShoppingAssistantPlugin\Capability;
 
-use Odiseo\AiConversationalAgentBundle\Capability\CapabilityInterface;
 use Odiseo\AiConversationalAgentBundle\Capability\PromptFragment;
 use Odiseo\AiConversationalAgentBundle\Capability\PromptSection;
+use Odiseo\AiConversationalAgentBundle\Capability\ScopeArea;
+use Odiseo\AiConversationalAgentBundle\Capability\ScopedCapabilityInterface;
 use Odiseo\AiConversationalAgentBundle\Capability\ToolContext;
 use Odiseo\AiConversationalAgentBundle\Capability\ToolSpec;
 use Odiseo\AiConversationalAgentBundle\Grounding\GroundingRule;
@@ -16,6 +17,7 @@ use Odiseo\AiConversationalAgentBundle\Knowledge\KnowledgeHit;
 use Odiseo\AiConversationalAgentBundle\Session\TurnState;
 use Odiseo\AiConversationalAgentBundle\Streaming\ToolOutcome;
 use Odiseo\SyliusShoppingAssistantPlugin\Config\ShoppingAssistantConfig;
+use Odiseo\SyliusShoppingAssistantPlugin\Settings\SellingStyle;
 
 /**
  * The store's knowledge (policies and guides) behind `search_knowledge`, the reference's
@@ -23,7 +25,7 @@ use Odiseo\SyliusShoppingAssistantPlugin\Config\ShoppingAssistantConfig;
  * otherwise the model answers with what is usual, not what this store says. The selling style
  * says how the assistant sells.
  */
-final class KnowledgeCapability implements CapabilityInterface
+final class KnowledgeCapability implements ScopedCapabilityInterface
 {
     public const SEARCH = 'search_knowledge';
 
@@ -32,12 +34,19 @@ final class KnowledgeCapability implements CapabilityInterface
     public function __construct(
         private readonly KnowledgeBase $knowledge,
         private readonly ShoppingAssistantConfig $config,
+        /** The channel's style when the admin saved one; the configured one otherwise. */
+        private readonly ?SellingStyle $sellingStyle = null,
     ) {
     }
 
     public function name(): string
     {
         return 'knowledge';
+    }
+
+    public function scopeArea(): ScopeArea
+    {
+        return new ScopeArea('store terms', 10);
     }
 
     public function tools(): array
@@ -63,7 +72,7 @@ final class KnowledgeCapability implements CapabilityInterface
                 priority: 30,
             ),
         ];
-        $style = trim($this->config->sellingStyle);
+        $style = trim($this->sellingStyle?->text() ?? $this->config->sellingStyle);
         if ('' !== $style) {
             // A style written as a list keeps its own dashes.
             $fragments[] = new PromptFragment(PromptSection::Guidance, str_starts_with($style, '- ') ? $style : '- ' . $style);

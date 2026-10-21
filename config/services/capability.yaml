@@ -45,6 +45,7 @@ services:
         arguments:
             - '@odiseo_ai_conversational_agent.knowledge.base'
             - '@odiseo_shopping_assistant.config'
+            - '@odiseo_shopping_assistant.settings.selling_style'
         tags: [odiseo_ai_conversational_agent.capability]
 
     odiseo_shopping_assistant.capability.fulfillment:

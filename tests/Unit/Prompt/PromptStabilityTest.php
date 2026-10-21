@@ -28,7 +28,8 @@ final class PromptStabilityTest extends TestCase
         $builder = new ShoppingAssistantBuilder();
         $prompt = $builder->prompt->build();
 
-        self::assertStringContainsString('You are the Acme Toys assistant for Acme Toys', $prompt);
+        self::assertStringContainsString("You are the Acme Toys assistant for Acme Toys, talking with a customer inside the store's app or website while they shop.", $prompt);
+        self::assertStringContainsString('- Stay within shopping, planning, orders, and store terms for Acme Toys.', $prompt, 'the capabilities say what the assistant does');
         self::assertStringContainsString('grouped by these categories: Toys, Christmas.', $prompt, 'the catalog categories reach the Tools section');
         self::assertStringContainsString($builder->shopConfig->domainSearchNotes, $prompt, 'the store search notes reach the Tools section');
         self::assertStringContainsString('checkout stages a summary the customer confirms in the store', $prompt);

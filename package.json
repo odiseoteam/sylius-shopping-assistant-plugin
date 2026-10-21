@@ -1,6 +1,6 @@
 {
     "name": "sylius-shopping-assistant-plugin-development",
-    "description": "Test tooling for the plugin's own JavaScript. Not the package a store installs: that one is assets/shop/package.json.",
+    "description": "Test tooling for the plugin's own JavaScript. Not the package a store installs: that is assets/shop/package.json.",
     "private": true,
     "license": "MIT",
     "type": "module",

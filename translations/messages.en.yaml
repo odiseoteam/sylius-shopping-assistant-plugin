@@ -61,6 +61,7 @@ odiseo_shopping_assistant:
             add_to_cart: 'Added to cart'
             update_cart_item: 'Changed the cart'
             remove_from_cart: 'Removed from cart'
+        models: 'Models'
     shop:
         widget:
             launcher: 'Ask the assistant'

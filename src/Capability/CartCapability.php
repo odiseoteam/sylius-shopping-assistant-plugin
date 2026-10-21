@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusShoppingAssistantPlugin\Capability;
 
-use Odiseo\AiConversationalAgentBundle\Capability\CapabilityInterface;
 use Odiseo\AiConversationalAgentBundle\Capability\PromptFragment;
 use Odiseo\AiConversationalAgentBundle\Capability\PromptSection;
+use Odiseo\AiConversationalAgentBundle\Capability\ScopeArea;
+use Odiseo\AiConversationalAgentBundle\Capability\ScopedCapabilityInterface;
 use Odiseo\AiConversationalAgentBundle\Capability\ToolContext;
 use Odiseo\AiConversationalAgentBundle\Capability\ToolSpec;
 use Odiseo\AiConversationalAgentBundle\Execution\DomainErrorMapperInterface;
@@ -34,7 +35,7 @@ use Odiseo\SyliusShoppingAssistantPlugin\Session\ShopProvenance;
  * `checkout` neither places an order nor charges: it shows the cart and a link to the shop's
  * checkout, where the customer confirms.
  */
-final class CartCapability implements CapabilityInterface, DomainErrorMapperInterface
+final class CartCapability implements ScopedCapabilityInterface, DomainErrorMapperInterface
 {
     public const GET = 'get_cart';
 
@@ -58,6 +59,11 @@ final class CartCapability implements CapabilityInterface, DomainErrorMapperInte
     public function name(): string
     {
         return 'cart';
+    }
+
+    public function scopeArea(): ScopeArea
+    {
+        return new ScopeArea('planning', 30);
     }
 
     public function tools(): array

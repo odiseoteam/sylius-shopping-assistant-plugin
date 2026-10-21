@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusShoppingAssistantPlugin\Capability;
 
-use Odiseo\AiConversationalAgentBundle\Capability\CapabilityInterface;
 use Odiseo\AiConversationalAgentBundle\Capability\PromptFragment;
 use Odiseo\AiConversationalAgentBundle\Capability\PromptSection;
+use Odiseo\AiConversationalAgentBundle\Capability\ScopeArea;
+use Odiseo\AiConversationalAgentBundle\Capability\ScopedCapabilityInterface;
 use Odiseo\AiConversationalAgentBundle\Capability\ToolContext;
 use Odiseo\AiConversationalAgentBundle\Capability\ToolSpec;
 use Odiseo\AiConversationalAgentBundle\Grounding\GroundingRule;
@@ -24,7 +25,7 @@ use Odiseo\SyliusShoppingAssistantPlugin\Session\ShopProvenance;
  * Catalog search and details. Everything returned enters the session's provenance, variants
  * included, so the cart accepts their ids.
  */
-final class CatalogCapability implements CapabilityInterface
+final class CatalogCapability implements ScopedCapabilityInterface
 {
     public const SEARCH = 'search_products';
 
@@ -39,6 +40,11 @@ final class CatalogCapability implements CapabilityInterface
     public function name(): string
     {
         return 'catalog';
+    }
+
+    public function scopeArea(): ScopeArea
+    {
+        return new ScopeArea('shopping', 40);
     }
 
     public function tools(): array

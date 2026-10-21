@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Odiseo\SyliusShoppingAssistantPlugin\Migrations;
+
+use Doctrine\DBAL\Schema\Schema;
+use Doctrine\DBAL\Types\Type;
+use Sylius\Bundle\CoreBundle\Doctrine\Migrations\AbstractPostgreSQLMigration;
+
+/**
+ * What the admin edits: content versions and each channel's configuration, plus the spend
+ * scope that gives a channel its own day cap.
+ *
+ * PostgreSQL. Version20261017120000 is the same migration for MySQL and MariaDB.
+ */
+final class Version20261017120001 extends AbstractPostgreSQLMigration
+{
+    public function getDescription(): string
+    {
+        return 'Shopping assistant admin: spend scope (PostgreSQL).';
+    }
+
+    public function up(Schema $schema): void
+    {
+        $this->addSql('ALTER TABLE odiseo_agent_spend_entry ADD scope VARCHAR(64) DEFAULT NULL');
+        $this->addSql('CREATE INDEX idx_agent_spend_scope ON odiseo_agent_spend_entry (scope, spent_on)');
+
+        // @phpstan-ignore function.alreadyNarrowedType (only on DBAL 3)
+        if (method_exists(Type::class, 'requiresSQLCommentHint')) {
+        }
+    }
+
+    public function down(Schema $schema): void
+    {
+        $this->addSql('DROP INDEX idx_agent_spend_scope');
+        $this->addSql('ALTER TABLE odiseo_agent_spend_entry DROP scope');
+    }
+}

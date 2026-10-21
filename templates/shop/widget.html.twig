@@ -5,6 +5,8 @@
    a flat dictionary, so the browser needs no translation runtime. #}
 {% set principal = sylius.customer is not null ? 'customer-' ~ sylius.customer.id : 'guest' %}
 {% set cart_count = odiseo_shopping_assistant_cart_count() %}
+{# What the channel's configuration sets; an empty entry keeps the translated text. #}
+{% set texts = odiseo_shopping_assistant_widget() %}
 {% set showcase = showcase|default(null) %}
 {% set prefix = 'odiseo_shopping_assistant.shop.' %}
 {% set i18n = {} %}
@@ -136,7 +138,7 @@
                 <svg class="agent-widget__expand-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 22 2 20.6 8.6 14H4v-2h8v8h-2v-4.6L3.4 22ZM12 12V4h2v4.6L20.6 2 22 3.4 15.4 10H20v2h-8Z"/></svg>
             </button>
 
-            <strong class="agent-widget__title">{{ (prefix ~ 'widget.title')|trans({'%channel%': sylius.channel.name}) }}</strong>
+            <strong class="agent-widget__title">{{ texts.assistant_name ?: (prefix ~ 'widget.title')|trans({'%channel%': sylius.channel.name}) }}</strong>
 
             <div class="agent-widget__actions">
                 {# Shown once the thread has a message; starts over with a new session. #}
@@ -165,21 +167,27 @@
 
         <div class="agent-widget__thread" data-agent-chat-target="thread" data-action="scroll->agent-chat#trackScroll" aria-live="polite">
             <div class="agent-widget__welcome" data-agent-chat-target="welcome">
-                <p class="agent-widget__welcome-title">{{ (prefix ~ 'widget.welcome.title')|trans }}</p>
-                <p>{{ (prefix ~ 'widget.welcome.body')|trans }}</p>
+                <p class="agent-widget__welcome-title">{{ texts.welcome_title ?: (prefix ~ 'widget.welcome.title')|trans }}</p>
+                <p>{{ texts.welcome_body ?: (prefix ~ 'widget.welcome.body')|trans }}</p>
             </div>
         </div>
 
-        {# Starter chips from the translations; each turn replaces them. A chip without a
-           translation is skipped, so `fifth` is optional. #}
+        {# Starter chips: the channel's when it set any, else from the translations; each turn
+           replaces them. A chip without a translation is skipped, so `fifth` is optional. #}
         <div class="agent-widget__chips" data-agent-chat-target="chips" data-action="click->agent-chat#pick">
-            {% for chip in ['first', 'second', 'third', 'fourth', 'fifth'] %}
-                {% set chip_key = prefix ~ 'widget.chips.' ~ chip %}
-                {% set label = chip_key|trans %}
-                {% if label != chip_key %}
+            {% if texts.starter_chips is not empty %}
+                {% for label in texts.starter_chips %}
                     <button type="button" class="agent-chip">{{ label }}</button>
-                {% endif %}
-            {% endfor %}
+                {% endfor %}
+            {% else %}
+                {% for chip in ['first', 'second', 'third', 'fourth', 'fifth'] %}
+                    {% set chip_key = prefix ~ 'widget.chips.' ~ chip %}
+                    {% set label = chip_key|trans %}
+                    {% if label != chip_key %}
+                        <button type="button" class="agent-chip">{{ label }}</button>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
         </div>
 
         <form class="agent-widget__composer" data-agent-chat-target="form" data-action="agent-chat#send">

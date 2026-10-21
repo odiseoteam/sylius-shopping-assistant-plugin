@@ -6,10 +6,10 @@
 
     <!-- Mapped superclass; the resource bundle turns the configured model class into the entity.
          The core's columns are inherited. -->
-    <mapped-superclass name="Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentConversation" table="odiseo_agent_conversation">
+    <mapped-superclass name="Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentConversation" table="odiseo_shopping_agent_conversation">
         <indexes>
-            <index name="idx_odiseo_agent_conversation_channel" columns="channel_id" />
-            <index name="idx_odiseo_agent_conversation_order" columns="order_id" />
+            <index name="idx_odiseo_shopping_agent_conversation_channel" columns="channel_id" />
+            <index name="idx_odiseo_shopping_agent_conversation_order" columns="order_id" />
         </indexes>
 
         <many-to-one field="channel" target-entity="Sylius\Component\Channel\Model\ChannelInterface">

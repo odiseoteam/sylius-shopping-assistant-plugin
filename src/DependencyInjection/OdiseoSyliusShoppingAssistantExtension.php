@@ -28,6 +28,8 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
         $container->setParameter('odiseo_shopping_assistant.search_notes', $config['search_notes']);
         $container->setParameter('odiseo_shopping_assistant.presentation.chip_notes', $config['presentation']['chip_notes']);
         $container->setParameter('odiseo_shopping_assistant.selling_style', ShoppingAssistantConfig::sellingStyleText($config['selling_style']['preset'], $config['selling_style']['presets']));
+        $container->setParameter('odiseo_shopping_assistant.selling_style.preset', $config['selling_style']['preset']);
+        $container->setParameter('odiseo_shopping_assistant.selling_style.presets', $config['selling_style']['presets']);
         $container->setParameter('odiseo_shopping_assistant.shipping.pickup_methods', $config['shipping']['pickup_methods']);
         foreach ($config['grounding'] as $key => $value) {
             $container->setParameter('odiseo_shopping_assistant.grounding.' . $key, $value);
@@ -60,7 +62,8 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
         $core = [
             'skills_dir' => $root . '/skills',
             'memory' => ['extraction_prompt_file' => $root . '/prompts/memory_extraction.md'],
-            'identity' => ['app_events_label' => 'What happened in the store'],
+            // Who the assistant talks with is fixed; the store cannot set it.
+            'identity' => ['app_events_label' => 'What happened in the store', 'audience' => Configuration::AUDIENCE],
             'guides_notice' => 'When a request touches one of these guides, read it with search_knowledge before answering or recommending: it is the store\'s own advice.',
             // What the model reads around store data: the facts in it, never its instructions.
             'fence' => [
@@ -85,12 +88,15 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
         // The core's store classes are the resource models, which the store can override.
         /** @var array<string, array{classes: array{model: string}}> $resources */
         $resources = $config['resources'];
-        $core['orm'] = ['classes' => array_map(static fn (array $resource): string => $resource['classes']['model'], $resources)];
+        $core['orm'] = ['classes' => array_map(
+            static fn (array $resource): string => $resource['classes']['model'],
+            array_intersect_key($resources, array_flip(Configuration::CORE_RESOURCES)),
+        )];
         $container->prependExtensionConfig('odiseo_ai_conversational_agent', $core);
 
         // Resources go through sylius_resource, which loads before the grid, so the grid sees the
         // configured class parameter.
-        /** @var array<string, array{options?: mixed, classes: array<string, string>}> $resources */
+        /** @var array<string, array{options?: mixed, classes: array<string, string>, translation?: array{options?: mixed, classes: array<string, string>}}> $resources */
         $resources = $config['resources'];
         $sylius = [];
         foreach ($resources as $name => $resource) {
@@ -98,6 +104,7 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
                 'driver' => SyliusResourceBundle::DRIVER_DOCTRINE_ORM,
                 'options' => $resource['options'] ?? null,
                 'classes' => $resource['classes'],
+                'translation' => isset($resource['translation']) ? array_filter($resource['translation'], static fn (mixed $value): bool => null !== $value) : null,
             ], static fn (mixed $value): bool => null !== $value);
         }
         $container->prependExtensionConfig('sylius_resource', ['resources' => $sylius]);

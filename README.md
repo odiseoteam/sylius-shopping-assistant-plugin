@@ -32,7 +32,7 @@ Sylius commerce layer.
 - **Policies and orders**: Answers from Markdown files, and the signed-in customer's orders.
 - **Memory across visits**: What the shopper said they like, kept per guest or customer and
   moved to the account on sign-in.
-- **An admin section**: Conversations with their transcript, and statistics on carts, orders,
+- **An admin section**: Conversations with their transcript, statistics on carts, orders,
   assisted revenue and AI spend.
 - **Spend under control**: Per-session, per-client and daily budgets, and rate limits.
 

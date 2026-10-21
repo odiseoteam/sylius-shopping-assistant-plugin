@@ -59,6 +59,7 @@ odiseo_shopping_assistant:
             add_to_cart: 'Agregó al carrito'
             update_cart_item: 'Cambió el carrito'
             remove_from_cart: 'Quitó del carrito'
+        models: 'Modelos'
     shop:
         widget:
             launcher: 'Asistente'

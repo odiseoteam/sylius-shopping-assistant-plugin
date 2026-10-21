@@ -18,6 +18,7 @@ use Sylius\Bundle\ResourceBundle\Controller\ResourceController;
 use Sylius\Bundle\ResourceBundle\Form\Type\DefaultResourceType;
 use Sylius\Resource\Factory\Factory;
 use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
+use Symfony\Component\Config\Definition\Builder\NodeBuilder;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\ConfigurationInterface;
 
@@ -29,17 +30,23 @@ final class Configuration implements ConfigurationInterface
 {
     public const CORE_SECTIONS = ['identity', 'models', 'prices', 'capabilities', 'budgets', 'memory', 'latency', 'fence', 'rules', 'sessions', 'conversations'];
 
+    public const AUDIENCE = 'a customer inside the store\'s app or website while they shop';
+
     public const OWN_LIMITS = ['max_quantity_per_item', 'max_cart_lines', 'max_search_results'];
 
     /**
-     * Name → [model, interface, custom repository or null]. The model is also the core store's class.
+     * Name → [model, interface, custom repository or null, form or null]. The model of a name in
+     * CORE_RESOURCES is also the core store's class.
      */
     public const RESOURCES = [
-        'conversation' => [AgentConversation::class, AgentConversationInterface::class, AgentConversationRepository::class],
-        'message' => [AgentMessage::class, AgentMessageInterface::class, null],
-        'memory_fact' => [AgentMemoryFact::class, AgentMemoryFactInterface::class, null],
-        'spend_entry' => [AgentSpendEntry::class, AgentSpendEntryInterface::class, null],
+        'conversation' => [AgentConversation::class, AgentConversationInterface::class, AgentConversationRepository::class, null],
+        'message' => [AgentMessage::class, AgentMessageInterface::class, null, null],
+        'memory_fact' => [AgentMemoryFact::class, AgentMemoryFactInterface::class, null, null],
+        'spend_entry' => [AgentSpendEntry::class, AgentSpendEntryInterface::class, null, null],
     ];
+
+    /** The resources whose model is one of the core's stores. */
+    public const CORE_RESOURCES = ['conversation', 'message', 'memory_fact', 'spend_entry'];
 
     public function getConfigTreeBuilder(): TreeBuilder
     {
@@ -119,7 +126,11 @@ final class Configuration implements ConfigurationInterface
         foreach (self::CORE_SECTIONS as $section) {
             $children->variableNode($section)
                 ->info(\sprintf('Forwarded as is to odiseo_ai_conversational_agent.%s; see the bundle for its keys.', $section))
-                ->defaultValue([]);
+                ->defaultValue([])
+                ->validate()
+                    ->ifTrue(static fn (mixed $value): bool => 'identity' === $section && \is_array($value) && \array_key_exists('audience', $value))
+                    ->thenInvalid('identity.audience is set by the plugin: the assistant talks with a customer in the store.')
+                ->end();
         }
         $children->scalarNode('evals_dir')
             ->info('Eval case files for agent:eval; forwarded to odiseo_ai_conversational_agent.evals_dir.')
@@ -138,18 +149,23 @@ final class Configuration implements ConfigurationInterface
     {
         $resources = $node->children()->arrayNode('resources')->addDefaultsIfNotSet()->children();
         foreach (self::RESOURCES as $name => [$model, $interface, $repository]) {
-            $classes = $resources->arrayNode($name)->addDefaultsIfNotSet()->children()
-                ->variableNode('options')->end()
-                ->arrayNode('classes')->addDefaultsIfNotSet()->children();
-            $classes->scalarNode('model')->defaultValue($model)->cannotBeEmpty();
-            $classes->scalarNode('interface')->defaultValue($interface)->cannotBeEmpty();
-            $classes->scalarNode('controller')->defaultValue(ResourceController::class)->cannotBeEmpty();
-            $repositoryNode = $classes->scalarNode('repository')->cannotBeEmpty();
-            if (null !== $repository) {
-                $repositoryNode->defaultValue($repository);
-            }
-            $classes->scalarNode('factory')->defaultValue(Factory::class);
-            $classes->scalarNode('form')->defaultValue(DefaultResourceType::class)->cannotBeEmpty();
+            $resource = $resources->arrayNode($name)->addDefaultsIfNotSet()->children();
+            $resource->variableNode('options')->end();
+            $this->addClasses($resource, $model, $interface, $repository, DefaultResourceType::class);
         }
+    }
+
+    private function addClasses(NodeBuilder $parent, string $model, string $interface, ?string $repository, string $form): void
+    {
+        $classes = $parent->arrayNode('classes')->addDefaultsIfNotSet()->children();
+        $classes->scalarNode('model')->defaultValue($model)->cannotBeEmpty();
+        $classes->scalarNode('interface')->defaultValue($interface)->cannotBeEmpty();
+        $classes->scalarNode('controller')->defaultValue(ResourceController::class)->cannotBeEmpty();
+        $repositoryNode = $classes->scalarNode('repository')->cannotBeEmpty();
+        if (null !== $repository) {
+            $repositoryNode->defaultValue($repository);
+        }
+        $classes->scalarNode('factory')->defaultValue(Factory::class);
+        $classes->scalarNode('form')->defaultValue($form)->cannotBeEmpty();
     }
 }
