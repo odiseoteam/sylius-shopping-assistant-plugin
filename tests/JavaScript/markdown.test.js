@@ -43,11 +43,21 @@ describe('renderMarkdown', () => {
     expect(root.textContent).toBe('Map: https://maps.app.goo.gl/abc. Video: https://www.youtube.com/watch?v=1, and https://evil.test/x.');
   });
 
-  it('keeps a labelled link to an allowed host and contact links', () => {
-    const root = render('[WhatsApp](https://wa.me/5491100000000), [mail](mailto:info@shop.test), [call](tel:+5491100000000), [x](javascript:alert(1))', { linkHosts: ['wa.me'] });
+  it('keeps a labelled link to an allowed host and links to the store contact', () => {
+    const root = render('[WhatsApp](https://wa.me/5491100000000), [mail](mailto:Info@shop.test), [call](tel:11-0000-0000), [x](javascript:alert(1))', {
+      linkHosts: ['wa.me'],
+      contacts: ['info@shop.test', 'https://wa.me/5491100000000'],
+    });
 
     const links = [...root.querySelectorAll('a')].map((a) => a.getAttribute('href'));
-    expect(links).toEqual(['https://wa.me/5491100000000', 'mailto:info@shop.test', 'tel:+5491100000000']);
+    expect(links).toEqual(['https://wa.me/5491100000000', 'mailto:Info@shop.test', 'tel:11-0000-0000']);
+  });
+
+  it('leaves an email or a phone that is not the store contact as text', () => {
+    const root = render('[mail](mailto:help@scam.test) or [call](tel:+5491199999999)', { contacts: ['info@shop.test', 'https://wa.me/5491100000000'] });
+
+    expect(root.querySelector('a')).toBeNull();
+    expect(root.textContent).toBe('mail or call');
   });
 
   it('opens a link to the shop in the same tab', () => {

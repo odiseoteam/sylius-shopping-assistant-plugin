@@ -19,10 +19,20 @@ function node(tag, text, className) {
   return element;
 }
 
-// Links to the shop (a relative path or the same origin), mailto: and tel:, and the hosts the
-// store allows, subdomains included. Anything else stays text: a link injected through a product
-// description or a page never becomes clickable.
+// Links to the shop (a relative path or the same origin), the hosts the store allows (subdomains
+// included), and mailto: and tel: to the store's own contact. Anything else stays text: a link or a
+// phone number injected through a product description or a page never becomes clickable.
 let linkHosts = [];
+let contactEmails = [];
+let contactPhones = [];
+
+const digits = (value) => String(value).replace(/\D+/g, '');
+
+// The same number with or without the country and area codes: one ends with the other.
+function isContactPhone(number) {
+  const dialled = digits(number);
+  return dialled.length >= 8 && contactPhones.some((phone) => phone.endsWith(dialled) || dialled.endsWith(phone));
+}
 
 function linkTarget(url) {
   if (url.startsWith('/') && !url.startsWith('//')) return 'shop';
@@ -33,7 +43,11 @@ function linkTarget(url) {
     return null;
   }
   if (parsed.origin === window.location.origin) return 'shop';
-  if (parsed.protocol === 'mailto:' || parsed.protocol === 'tel:') return 'contact';
+  if (parsed.protocol === 'mailto:') {
+    const address = decodeURIComponent(parsed.pathname).toLowerCase();
+    return contactEmails.includes(address) ? 'contact' : null;
+  }
+  if (parsed.protocol === 'tel:') return isContactPhone(parsed.pathname) ? 'contact' : null;
   if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
   const host = parsed.hostname.toLowerCase();
   return linkHosts.some((allowed) => host === allowed || host.endsWith(`.${allowed}`)) ? 'external' : null;
@@ -114,9 +128,15 @@ function table(rows) {
   return wrapper;
 }
 
-/** $options.linkHosts: the hosts, besides the shop's, whose links are kept. */
+/**
+ * $options.linkHosts: the hosts, besides the shop's, whose links are kept.
+ * $options.contacts: the store's email and phone; only those take mailto: and tel: links.
+ */
 export function renderMarkdown(text, root, options = {}) {
   linkHosts = (options.linkHosts ?? []).map((host) => String(host).toLowerCase());
+  const contacts = (options.contacts ?? []).filter(Boolean).map(String);
+  contactEmails = contacts.filter((value) => value.includes('@')).map((value) => value.toLowerCase());
+  contactPhones = contacts.filter((value) => !value.includes('@')).map(digits).filter((value) => value.length >= 8);
   root.replaceChildren();
 
   let paragraph = [];

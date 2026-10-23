@@ -546,7 +546,7 @@ export default class extends Controller {
     for (const segment of item.segments ?? []) {
       if (segment.type === 'text') {
         const text = this.element('div', undefined, 'agent-text');
-        renderMarkdown(segment.text, text, { linkHosts: this.linkHostsValue });
+        renderMarkdown(segment.text, text, this.markdownOptions());
         segments.append(text);
       } else if (segment.type === 'ui') {
         const card = this.card(segment.component, segment.payload);
@@ -1149,7 +1149,7 @@ export default class extends Controller {
     this.turn.afterTool = false;
     this.turn.raw += text;
     this.turn.textRecord.text = this.turn.raw;
-    renderMarkdown(this.turn.raw, this.turn.text, { linkHosts: this.linkHostsValue });
+    renderMarkdown(this.turn.raw, this.turn.text, this.markdownOptions());
     this.clearActivity();
     this.scroll();
   }
@@ -1198,6 +1198,11 @@ export default class extends Controller {
       node.append(button);
     }
     return node;
+  }
+
+  // The links a reply may keep: the allowed hosts, and mailto:/tel: only to the channel's contact.
+  markdownOptions() {
+    return { linkHosts: this.linkHostsValue, contacts: [this.contactEmailValue, this.contactWhatsappValue] };
   }
 
   // "Reach us by email at <email> and on our WhatsApp: [WhatsApp]", with what the channel has:
