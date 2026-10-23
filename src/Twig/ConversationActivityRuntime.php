@@ -8,6 +8,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Odiseo\AiConversationalAgentBundle\Bridge\Doctrine\Model\SpendEntryInterface;
 use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentConversationInterface;
 use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentMessageInterface;
+use Odiseo\SyliusShoppingAssistantPlugin\Settings\ModelChoices;
 use Twig\Extension\RuntimeExtensionInterface;
 
 /**
@@ -19,7 +20,7 @@ final class ConversationActivityRuntime implements RuntimeExtensionInterface
 {
     private const EXCERPT_LENGTH = 200;
 
-    /** @var array<int, array{firstMessage: ?string, messages: int, spendUsd: float}> */
+    /** @var array<int, array{firstMessage: ?string, messages: int, spendUsd: float, models: list<string>}> */
     private array $activity = [];
 
     /**
@@ -35,7 +36,7 @@ final class ConversationActivityRuntime implements RuntimeExtensionInterface
     ) {
     }
 
-    /** @return array{firstMessage: ?string, messages: int, spendUsd: float} */
+    /** @return array{firstMessage: ?string, messages: int, spendUsd: float, models: list<string>} each model as "Claude Haiku 5.5 (Anthropic)" */
     public function activity(AgentConversationInterface $conversation): array
     {
         $id = (int) $conversation->getId();
@@ -91,11 +92,29 @@ final class ConversationActivityRuntime implements RuntimeExtensionInterface
             ->getArrayResult();
         $spendBySession = array_column($spend, 'usd', 'session');
 
+        // Grouped with an aggregate first, not DISTINCT: a host walker may append ORDER BY on the id.
+        /** @var list<array{calls: int|string, session: string, model: string}> $used */
+        $used = $this->em->createQueryBuilder()
+            ->select('COUNT(s.id) AS calls', 's.sessionId AS session', 's.model AS model')
+            ->from($this->spendEntryClass, 's')
+            ->where('s.sessionId IN (:sessions)')
+            ->andWhere('s.model IS NOT NULL')
+            ->groupBy('s.sessionId')
+            ->addGroupBy('s.model')
+            ->setParameter('sessions', array_values($sessions))
+            ->getQuery()
+            ->getArrayResult();
+        $models = [];
+        foreach ($used as $row) {
+            $models[$row['session']][] = ModelChoices::describe($row['model']);
+        }
+
         foreach ($sessions as $id => $session) {
             $this->activity[$id] = [
                 'firstMessage' => $firstMessages[$id] ?? null,
                 'messages' => (int) ($messages[$id] ?? 0),
                 'spendUsd' => (float) ($spendBySession[$session] ?? 0),
+                'models' => $models[$session] ?? [],
             ];
         }
     }

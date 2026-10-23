@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { renderMarkdown } from '../../assets/shop/agent/markdown.js';
 
-const render = (text) => {
+const render = (text, options = {}) => {
   const root = document.createElement('div');
-  renderMarkdown(text, root);
+  renderMarkdown(text, root, options);
   return root;
 };
 
@@ -30,5 +30,29 @@ describe('renderMarkdown', () => {
     const links = [...root.querySelectorAll('a')].map((a) => a.getAttribute('href'));
     expect(links).toEqual(['/returns']);
     expect(root.textContent).toContain('elsewhere');
+  });
+
+  it('links a bare URL of an allowed host, without the sentence punctuation', () => {
+    const root = render('Map: https://maps.app.goo.gl/abc. Video: https://www.youtube.com/watch?v=1, and https://evil.test/x.', { linkHosts: ['maps.app.goo.gl', 'youtube.com'] });
+
+    const links = [...root.querySelectorAll('a')].map((a) => [a.getAttribute('href'), a.target, a.rel]);
+    expect(links).toEqual([
+      ['https://maps.app.goo.gl/abc', '_blank', 'noopener noreferrer'],
+      ['https://www.youtube.com/watch?v=1', '_blank', 'noopener noreferrer'],
+    ]);
+    expect(root.textContent).toBe('Map: https://maps.app.goo.gl/abc. Video: https://www.youtube.com/watch?v=1, and https://evil.test/x.');
+  });
+
+  it('keeps a labelled link to an allowed host and contact links', () => {
+    const root = render('[WhatsApp](https://wa.me/5491100000000), [mail](mailto:info@shop.test), [call](tel:+5491100000000), [x](javascript:alert(1))', { linkHosts: ['wa.me'] });
+
+    const links = [...root.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+    expect(links).toEqual(['https://wa.me/5491100000000', 'mailto:info@shop.test', 'tel:+5491100000000']);
+  });
+
+  it('opens a link to the shop in the same tab', () => {
+    const root = render(`See ${window.location.origin}/returns`);
+
+    expect(root.querySelector('a')?.target).toBe('');
   });
 });

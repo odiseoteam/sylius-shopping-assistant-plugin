@@ -4,9 +4,9 @@ import AgentChatController from '../../assets/shop/controllers/agent_chat_contro
 
 const STORAGE_KEY = 'shopping_assistant.session';
 
-const widget = (principal) => `
-  <div data-controller="agent-chat"
-       data-agent-chat-i18n-value='{"card.add":"Add"}'
+const widget = (principal, extra = '') => `
+  <div data-controller="agent-chat" ${extra}
+       data-agent-chat-i18n-value='{"card.add":"Add","card.retry":"Retry","error.limit.month":"Not available for now.","error.http.turn_failed":"Something went wrong.","error.contact.both":"Mail %email% or WhatsApp:","error.contact.whatsapp":"WhatsApp"}'
        data-agent-chat-principal-value="${principal}"
        data-agent-chat-session-url-value="/agent/session"
        data-agent-chat-chat-url-value="/agent/chat"
@@ -39,8 +39,8 @@ const product = { product_id: 'Navy_Tee', title: 'Navy tee', price: 20, currency
 
 let application;
 
-const mount = async (principal) => {
-  document.body.innerHTML = widget(principal);
+const mount = async (principal, extra = '') => {
+  document.body.innerHTML = widget(principal, extra);
   application = Application.start();
   application.register('agent-chat', AgentChatController);
   await vi.waitFor(() => expect(application.controllers).toHaveLength(1));
@@ -70,7 +70,53 @@ afterEach(() => {
   delete window.bootstrap;
 });
 
+const CONTACT = 'data-agent-chat-contact-email-value="info@shop.test" data-agent-chat-contact-whatsapp-value="https://wa.me/5491100000000"';
+
+const failWith = (error) => {
+  globalThis.fetch = vi.fn(async (url) => {
+    if (url === '/agent/session') return Response.json({ session_id: 'session-1', guest: true }, { status: 201 });
+
+    return sse(['error', error], ['turn_complete', {}]);
+  });
+};
+
 describe('agent chat widget', () => {
+  it('offers the store contact and no retry when a shared cap is reached', async () => {
+    failWith({ code: 'budget_exceeded', message: 'limit', limit: 'month' });
+    await mount('guest', CONTACT);
+    await send('Trees');
+
+    await vi.waitFor(() => expect(document.querySelector('.agent-error')).not.toBeNull());
+    const error = document.querySelector('.agent-error');
+    expect(error.textContent).toContain('Not available for now.');
+    expect(error.querySelector('.agent-error__contact-line')?.textContent).toBe('Mail info@shop.test or WhatsApp: WhatsApp');
+    expect(error.querySelector('.agent-error__email')?.textContent).toBe('info@shop.test');
+    const link = error.querySelector('.agent-error__contact');
+    expect([link?.textContent, link?.getAttribute('href'), link?.rel]).toEqual(['WhatsApp', 'https://wa.me/5491100000000', 'noopener noreferrer']);
+    expect(error.querySelector('.agent-error__retry')).toBeNull();
+  });
+
+  it('keeps the retry beside the contact when the turn failed', async () => {
+    failWith({ code: 'turn_failed', message: 'failed' });
+    await mount('guest', CONTACT);
+    await send('Trees');
+
+    await vi.waitFor(() => expect(document.querySelector('.agent-error')).not.toBeNull());
+    expect(document.querySelector('.agent-error').textContent).toContain('Something went wrong.');
+    expect(document.querySelectorAll('.agent-error__contact')).toHaveLength(1);
+    expect(document.querySelector('.agent-error__retry')).not.toBeNull();
+  });
+
+  it('shows the error alone when the channel has no contact', async () => {
+    failWith({ code: 'budget_exceeded', message: 'limit', limit: 'month' });
+    await mount('guest');
+    await send('Trees');
+
+    await vi.waitFor(() => expect(document.querySelector('.agent-error')).not.toBeNull());
+    expect(document.querySelector('.agent-error__contact-line')).toBeNull();
+    expect(document.querySelector('.agent-error--contact')).toBeNull();
+  });
+
   it('opens a session, streams the reply and renders the card', async () => {
     await mount('guest');
     await send('A navy tee');

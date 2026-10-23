@@ -20,9 +20,24 @@ final class ModelChoices
     /** Without thinking the reply comes out worse on every model, so off is not offered. */
     public const EFFORTS = ['low', 'medium', 'high'];
 
+    public const PROVIDERS = ['anthropic' => 'Anthropic', 'openai' => 'OpenAI'];
+
     public static function platformOf(string $model): ?string
     {
         return self::MODELS[$model]['platform'] ?? null;
+    }
+
+    /** "Claude Haiku 5.5 (Anthropic)" for a known model; the id, with the provider its name gives away, for another. */
+    public static function describe(string $model): string
+    {
+        $platform = self::platformOf($model) ?? match (true) {
+            str_starts_with($model, 'claude-') => 'anthropic',
+            str_starts_with($model, 'gpt-'), 1 === preg_match('/^o\d/', $model) => 'openai',
+            default => null,
+        };
+        $label = self::MODELS[$model]['label'] ?? $model;
+
+        return null === $platform ? $label : \sprintf('%s (%s)', $label, self::PROVIDERS[$platform] ?? $platform);
     }
 
     /** @return list<string> the models, for the validation */

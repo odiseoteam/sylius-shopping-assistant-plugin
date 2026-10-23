@@ -376,6 +376,42 @@ $agent-mobile: 767.98px;
   font-size: 13px;
 }
 
+.agent-error__body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+// A limit or an outage with a way on: the store's contact, in the neutral palette.
+.agent-error--contact {
+  align-items: flex-start;
+  border-color: var(--sa-line);
+  background: var(--sa-cream);
+  color: var(--sa-ink);
+}
+
+.agent-error__contact-line {
+  margin: 0;
+  line-height: 1.8;
+}
+
+.agent-error__email {
+  user-select: all;
+  word-break: break-all;
+}
+
+.agent-error__contact {
+  display: inline-block;
+  padding: 2px 12px;
+  border: 1px solid currentColor;
+  border-radius: var(--sa-radius-pill);
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover { background: var(--sa-primary); border-color: var(--sa-primary); color: #fff; }
+}
+
 .agent-error__retry {
   flex: 0 0 auto;
   padding: 6px 12px;

@@ -44,6 +44,15 @@ final class CatalogSearchTest extends TestCase
         self::assertStringContainsString('height_desc: tallest first', Dig::string($sort, 'description'));
     }
 
+    public function testTheToolOffersTheStoreRangesOnlyWhenTheStoreDeclaresOne(): void
+    {
+        $search = fn (ShoppingAssistantConfig $config) => array_values(array_filter((new ShoppingAssistantBuilder(shopConfig: $config))->capabilities->tools(), static fn ($tool): bool => CatalogCapability::SEARCH === $tool->name))[0];
+
+        $ranges = Dig::array($search(new ShoppingAssistantConfig(searchRanges: ['height_cm' => 'height in centimetres']))->inputSchema, 'properties', 'filters', 'properties', 'ranges');
+        self::assertSame('height in centimetres', Dig::string($ranges, 'properties', 'height_cm', 'description'));
+        self::assertArrayNotHasKey('ranges', Dig::array($search(new ShoppingAssistantConfig())->inputSchema, 'properties', 'filters', 'properties'));
+    }
+
     /** @return array<string, mixed> */
     private function payload(string $fenced): array
     {

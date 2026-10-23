@@ -12,8 +12,9 @@ use Sylius\Bundle\CoreBundle\Doctrine\Migrations\AbstractMigration;
  * Schema baseline: conversations, messages, memory facts, spend entries, content versions and each
  * channel's configuration with its translations.
  *
- * MySQL and MariaDB. Version20261021120001 is the same migration for PostgreSQL; each skips on the
- * platform the other handles.
+ * MySQL and MariaDB. Version20261021120001 is the same migration for PostgreSQL; each does nothing
+ * on the platform the other handles. It returns early instead of skipping: a skip rolls back its
+ * nested transaction, which leaves `migrate --all-or-nothing` unable to commit.
  *
  * The DC2Type column comments are written only on DBAL 3; DBAL 4 no longer reads them.
  */
@@ -24,8 +25,20 @@ final class Version20261021120000 extends AbstractMigration
         return 'Shopping assistant schema baseline (MySQL).';
     }
 
+    public function preUp(Schema $schema): void
+    {
+    }
+
+    public function preDown(Schema $schema): void
+    {
+    }
+
     public function up(Schema $schema): void
     {
+        if (!$this->isMySql()) {
+            return;
+        }
+
         $this->addSql('CREATE TABLE odiseo_shopping_agent_spend_entry (id INT AUTO_INCREMENT NOT NULL, session_id VARCHAR(64) NOT NULL, client_key VARCHAR(64) DEFAULT NULL, spent_on DATE NOT NULL' . $this->typeComment('date_immutable') . ', usd NUMERIC(12, 6) NOT NULL, model VARCHAR(64) DEFAULT NULL, scope VARCHAR(64) DEFAULT NULL, input_tokens INT NOT NULL, output_tokens INT NOT NULL, cache_creation_tokens INT NOT NULL, cache_read_tokens INT NOT NULL, created_at DATETIME NOT NULL' . $this->typeComment('datetime_immutable') . ', INDEX idx_agent_spend_session (session_id), INDEX idx_agent_spend_day (spent_on), INDEX idx_agent_spend_client (client_key, spent_on), INDEX idx_agent_spend_scope (scope, spent_on), PRIMARY KEY(id)) DEFAULT CHARACTER SET UTF8 COLLATE `UTF8_unicode_ci` ENGINE = InnoDB');
         $this->addSql('CREATE TABLE odiseo_shopping_agent_conversation (id INT AUTO_INCREMENT NOT NULL, channel_id INT DEFAULT NULL, customer_id INT DEFAULT NULL, order_id INT DEFAULT NULL, session_id VARCHAR(64) NOT NULL, principal_id VARCHAR(255) NOT NULL, version INT DEFAULT 1 NOT NULL, state JSON NOT NULL, pending_app_events JSON NOT NULL, created_at DATETIME NOT NULL' . $this->typeComment('datetime_immutable') . ', updated_at DATETIME NOT NULL' . $this->typeComment('datetime_immutable') . ', expires_at DATETIME NOT NULL' . $this->typeComment('datetime_immutable') . ', INDEX IDX_507E31CE9395C3F3 (customer_id), INDEX idx_odiseo_shopping_agent_conversation_channel (channel_id), INDEX idx_odiseo_shopping_agent_conversation_order (order_id), INDEX idx_agent_conversation_principal (principal_id, expires_at, updated_at), INDEX idx_agent_conversation_expires (expires_at), UNIQUE INDEX uniq_agent_conversation_session (session_id), PRIMARY KEY(id)) DEFAULT CHARACTER SET UTF8 COLLATE `UTF8_unicode_ci` ENGINE = InnoDB');
         $this->addSql('CREATE TABLE odiseo_shopping_agent_message (id INT AUTO_INCREMENT NOT NULL, conversation_id INT NOT NULL, position INT NOT NULL, role VARCHAR(16) NOT NULL, text LONGTEXT DEFAULT NULL, payload JSON NOT NULL, created_at DATETIME NOT NULL' . $this->typeComment('datetime_immutable') . ', INDEX IDX_A96625579AC0396 (conversation_id), UNIQUE INDEX uniq_odiseo_shopping_agent_message_position (conversation_id, position), PRIMARY KEY(id)) DEFAULT CHARACTER SET UTF8 COLLATE `UTF8_unicode_ci` ENGINE = InnoDB');
@@ -38,6 +51,10 @@ final class Version20261021120000 extends AbstractMigration
 
     public function down(Schema $schema): void
     {
+        if (!$this->isMySql()) {
+            return;
+        }
+
         $this->addSql('ALTER TABLE odiseo_shopping_agent_conversation DROP FOREIGN KEY FK_507E31CE72F5A1AA');
         $this->addSql('ALTER TABLE odiseo_shopping_agent_conversation DROP FOREIGN KEY FK_507E31CE9395C3F3');
         $this->addSql('ALTER TABLE odiseo_shopping_agent_conversation DROP FOREIGN KEY FK_507E31CE8D9F6D38');

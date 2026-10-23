@@ -12,8 +12,9 @@ use Sylius\Bundle\CoreBundle\Doctrine\Migrations\AbstractPostgreSQLMigration;
  * Schema baseline: conversations, messages, memory facts, spend entries, content versions and each
  * channel's configuration with its translations.
  *
- * PostgreSQL. Version20261021120000 is the same migration for MySQL and MariaDB; each skips on the
- * platform the other handles.
+ * PostgreSQL. Version20261021120000 is the same migration for MySQL and MariaDB; each does nothing
+ * on the platform the other handles. It returns early instead of skipping: a skip rolls back its
+ * nested transaction, which leaves `migrate --all-or-nothing` unable to commit.
  *
  * The DC2Type column comments are written only on DBAL 3; DBAL 4 no longer reads them.
  */
@@ -24,8 +25,20 @@ final class Version20261021120001 extends AbstractPostgreSQLMigration
         return 'Shopping assistant schema baseline (PostgreSQL).';
     }
 
+    public function preUp(Schema $schema): void
+    {
+    }
+
+    public function preDown(Schema $schema): void
+    {
+    }
+
     public function up(Schema $schema): void
     {
+        if (!$this->isPostgreSQL()) {
+            return;
+        }
+
         $this->addSql('CREATE SEQUENCE odiseo_shopping_agent_spend_entry_id_seq INCREMENT BY 1 MINVALUE 1 START 1');
         $this->addSql('CREATE SEQUENCE odiseo_shopping_agent_conversation_id_seq INCREMENT BY 1 MINVALUE 1 START 1');
         $this->addSql('CREATE SEQUENCE odiseo_shopping_agent_message_id_seq INCREMENT BY 1 MINVALUE 1 START 1');
@@ -67,6 +80,10 @@ final class Version20261021120001 extends AbstractPostgreSQLMigration
 
     public function down(Schema $schema): void
     {
+        if (!$this->isPostgreSQL()) {
+            return;
+        }
+
         $this->addSql('ALTER TABLE odiseo_shopping_agent_conversation DROP CONSTRAINT FK_507E31CE72F5A1AA');
         $this->addSql('ALTER TABLE odiseo_shopping_agent_conversation DROP CONSTRAINT FK_507E31CE9395C3F3');
         $this->addSql('ALTER TABLE odiseo_shopping_agent_conversation DROP CONSTRAINT FK_507E31CE8D9F6D38');

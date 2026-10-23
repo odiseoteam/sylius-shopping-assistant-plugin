@@ -19,13 +19,20 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
 
     public function load(array $configs, ContainerBuilder $container): void
     {
-        /** @var array{console_host: string, search_notes: string, presentation: array{chip_notes: array<string, string>}, selling_style: array{preset: string, presets: array<string, ?string>}, shipping: array{pickup_methods: list<string>}, showcase: array{fixture: string, template: string}, grounding: array{policy_terms: list<string>, policy_cues: list<string>, order_terms: list<string>, order_cues: list<string>, product_id_patterns: list<string>}, limits: array{max_quantity_per_item: int, max_cart_lines: int, max_search_results: int}, resources: array<string, array{classes: array{model: class-string}}>} $config */
+        /** @var array{console_host: string, search_notes: string, widget: array{new_chat_button: bool, link_hosts: list<string>}, access: array{restricted: bool, token: string, query_parameter: string}, contact: array{email: string, whatsapp_url: string}, presentation: array{chip_notes: array<string, string>}, selling_style: array{preset: string, presets: array<string, ?string>}, shipping: array{pickup_methods: list<string>}, showcase: array{fixture: string, template: string}, grounding: array{policy_terms: list<string>, policy_cues: list<string>, order_terms: list<string>, order_cues: list<string>, product_id_patterns: list<string>}, limits: array{max_quantity_per_item: int, max_cart_lines: int, max_search_results: int}, resources: array<string, array{classes: array{model: class-string}}>} $config */
         $config = $this->processConfiguration(new Configuration(), $configs);
 
         $container->setParameter('odiseo_shopping_assistant.console_host', $config['console_host']);
         $container->setParameter('odiseo_shopping_assistant.showcase_fixture', $config['showcase']['fixture']);
         $container->setParameter('odiseo_shopping_assistant.showcase_template', $config['showcase']['template']);
         $container->setParameter('odiseo_shopping_assistant.search_notes', $config['search_notes']);
+        $container->setParameter('odiseo_shopping_assistant.widget.new_chat_button', $config['widget']['new_chat_button']);
+        $container->setParameter('odiseo_shopping_assistant.widget.link_hosts', $config['widget']['link_hosts']);
+        $container->setParameter('odiseo_shopping_assistant.contact.email', $config['contact']['email']);
+        $container->setParameter('odiseo_shopping_assistant.contact.whatsapp_url', $config['contact']['whatsapp_url']);
+        foreach ($config['access'] as $key => $value) {
+            $container->setParameter('odiseo_shopping_assistant.access.' . $key, $value);
+        }
         $container->setParameter('odiseo_shopping_assistant.presentation.chip_notes', $config['presentation']['chip_notes']);
         $container->setParameter('odiseo_shopping_assistant.selling_style', ShoppingAssistantConfig::sellingStyleText($config['selling_style']['preset'], $config['selling_style']['presets']));
         $container->setParameter('odiseo_shopping_assistant.selling_style.preset', $config['selling_style']['preset']);
@@ -38,6 +45,7 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
             $container->setParameter('odiseo_shopping_assistant.limits.' . $key, $value);
         }
         $container->setParameter('odiseo_shopping_assistant.catalog.sort_descriptions', []);
+        $container->setParameter('odiseo_shopping_assistant.catalog.range_descriptions', []);
 
         $loader = new YamlFileLoader($container, new FileLocator(\dirname(__DIR__, 2) . '/config'));
         $loader->load('services.yaml');

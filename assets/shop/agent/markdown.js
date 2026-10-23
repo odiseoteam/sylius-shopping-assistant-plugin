@@ -1,7 +1,9 @@
 // Renders the assistant's Markdown to DOM nodes, never raw HTML: all text goes through textContent.
 // It re-renders fully on each delta; at this size that is cheaper than parsing incrementally.
 
-const INLINE = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)\s]+\)|\*[^*\s][^*]*\*|_[^_\s][^_]*_)/g;
+const INLINE = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)\s]+\)|https?:\/\/[^\s<>()]+|\*[^*\s][^*]*\*|_[^_\s][^_]*_)/g;
+// Sentence punctuation after a bare URL is not part of it.
+const URL_TRAIL = /[.,;:!?]+$/;
 const BULLET = /^\s*[-*•]\s+/;
 const ORDERED = /^\s*\d+[.)]\s+/;
 const HEADING = /^\s*(#{1,4})\s+(.*)$/;
@@ -17,14 +19,39 @@ function node(tag, text, className) {
   return element;
 }
 
-// Only links to the shop: relative paths or the same origin.
-function isSafeLink(url) {
-  if (url.startsWith('/') && !url.startsWith('//')) return true;
+// Links to the shop (a relative path or the same origin), mailto: and tel:, and the hosts the
+// store allows, subdomains included. Anything else stays text: a link injected through a product
+// description or a page never becomes clickable.
+let linkHosts = [];
+
+function linkTarget(url) {
+  if (url.startsWith('/') && !url.startsWith('//')) return 'shop';
+  let parsed;
   try {
-    return new URL(url).origin === window.location.origin;
+    parsed = new URL(url);
   } catch {
-    return false;
+    return null;
   }
+  if (parsed.origin === window.location.origin) return 'shop';
+  if (parsed.protocol === 'mailto:' || parsed.protocol === 'tel:') return 'contact';
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+  const host = parsed.hostname.toLowerCase();
+  return linkHosts.some((allowed) => host === allowed || host.endsWith(`.${allowed}`)) ? 'external' : null;
+}
+
+function appendLink(target, label, url) {
+  const kind = linkTarget(url);
+  if (!kind) {
+    target.append(document.createTextNode(label));
+    return;
+  }
+  const link = node('a', label);
+  link.href = url;
+  if (kind === 'external') {
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+  }
+  target.append(link);
 }
 
 function inline(text, target) {
@@ -37,15 +64,12 @@ function inline(text, target) {
       target.append(node('code', part.slice(1, -1)));
     } else if (part.startsWith('[') && part.endsWith(')')) {
       const close = part.indexOf('](');
-      const label = part.slice(1, close);
-      const url = part.slice(close + 2, -1);
-      if (isSafeLink(url)) {
-        const link = node('a', label);
-        link.href = url;
-        target.append(link);
-      } else {
-        target.append(document.createTextNode(label));
-      }
+      appendLink(target, part.slice(1, close), part.slice(close + 2, -1));
+    } else if (/^https?:\/\//.test(part)) {
+      const trail = part.match(URL_TRAIL)?.[0] ?? '';
+      const url = part.slice(0, part.length - trail.length);
+      appendLink(target, url, url);
+      if (trail) target.append(document.createTextNode(trail));
     } else if ((part.startsWith('*') && part.endsWith('*')) || (part.startsWith('_') && part.endsWith('_'))) {
       target.append(node('em', part.slice(1, -1)));
     } else {
@@ -90,7 +114,9 @@ function table(rows) {
   return wrapper;
 }
 
-export function renderMarkdown(text, root) {
+/** $options.linkHosts: the hosts, besides the shop's, whose links are kept. */
+export function renderMarkdown(text, root, options = {}) {
+  linkHosts = (options.linkHosts ?? []).map((host) => String(host).toLowerCase());
   root.replaceChildren();
 
   let paragraph = [];

@@ -76,6 +76,14 @@ export const FALLBACK = {
   'error.js.unavailable': "The assistant isn't available right now.",
   'error.js.session_expired': 'This chat expired. Send a message to start a new one.',
   'error.js.add_refused': "Couldn't add it. Ask the assistant.",
+  'error.limit.session': 'This conversation has reached its limit.',
+  'error.limit.client': "You have reached today's limit of questions.",
+  'error.limit.day': 'The assistant is not available for the rest of the day.',
+  'error.limit.month': 'The assistant is not available for now.',
+  'error.contact.both': 'You can reach us by email at %email% and on our WhatsApp:',
+  'error.contact.email_only': 'You can reach us by email at %email%.',
+  'error.contact.whatsapp_only': 'You can reach us on our WhatsApp:',
+  'error.contact.whatsapp': 'WhatsApp',
 };
 
 /** @param {Record<string, string>} dictionary the translated strings handed over by the template */

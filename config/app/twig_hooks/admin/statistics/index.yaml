@@ -48,3 +48,6 @@ sylius_twig_hooks:
             spend:
                 template: '@OdiseoSyliusShoppingAssistantPlugin/admin/statistics/content/statistics/spend.html.twig'
                 priority: 0
+            spend_by_model:
+                template: '@OdiseoSyliusShoppingAssistantPlugin/admin/statistics/content/statistics/spend_by_model.html.twig'
+                priority: -100

@@ -1,0 +1,8 @@
+{# The models that answered and extracted memory in this conversation, from its spend. #}
+{% set activity = odiseo_shopping_assistant_conversation_activity(hookable_metadata.context.resource) %}
+<div>
+    <strong>{{ 'odiseo_shopping_assistant.ui.models_used'|trans }}:</strong>
+</div>
+<div class="text-secondary small">
+    {{ activity.models is empty ? '-' : activity.models|join(', ') }}
+</div>

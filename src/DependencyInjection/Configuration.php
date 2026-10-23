@@ -138,6 +138,27 @@ final class Configuration implements ConfigurationInterface
         $children->scalarNode('knowledge_dir')
             ->info('Markdown policies and guides for search_knowledge; forwarded to odiseo_ai_conversational_agent.knowledge_dir. Null leaves the files out.')
             ->defaultValue('%kernel.project_dir%/config/shopping_assistant/knowledge');
+        $children->arrayNode('widget')->addDefaultsIfNotSet()->children()
+            ->booleanNode('new_chat_button')
+                ->info('Shows the button that starts a new conversation in the widget\'s header; false leaves it out.')
+                ->defaultTrue()
+            ->end()
+            ->arrayNode('link_hosts')
+                ->info('Hosts, besides the shop\'s, whose links in a reply are clickable (subdomains included), such as wa.me. Any other link stays text.')
+                ->scalarPrototype();
+        $contact = $children->arrayNode('contact')
+            ->info('Where the widget sends a person when the assistant cannot answer (a reached cap, an outage). Empty takes the channel\'s contact email and phone number.')
+            ->addDefaultsIfNotSet()
+            ->children();
+        $contact->scalarNode('email')->defaultValue('');
+        $contact->scalarNode('whatsapp_url')->info('Full link, such as https://wa.me/5491100000000; empty builds it from the channel\'s phone number.')->defaultValue('');
+        $access = $children->arrayNode('access')
+            ->info('Restricted access, for a launch: only a session that came in with ?<query_parameter>=<token> sees the assistant.')
+            ->addDefaultsIfNotSet()
+            ->children();
+        $access->booleanNode('restricted')->info('False opens the assistant to everyone.')->defaultFalse();
+        $access->scalarNode('token')->info('Secret that opens access; empty keeps the assistant closed while restricted.')->defaultValue('');
+        $access->scalarNode('query_parameter')->cannotBeEmpty()->defaultValue('agent');
 
         $this->addResourcesSection($root);
 

@@ -22,7 +22,14 @@ export default class extends Controller {
     principal: String, sessionUrl: String, chatUrl: String, cartAddUrl: String, cartUrl: String, cartCountUrl: String, showcase: Object,
     // Strings translated by Symfony, plus the channel's locale and currency for prices.
     i18n: Object, locale: { type: String, default: 'en' }, currency: { type: String, default: 'USD' },
+    // Where the person can go on when the assistant cannot answer: the channel's contact.
+    contactEmail: String, contactWhatsapp: String,
+    // Hosts, besides the shop's, whose links in a reply are kept.
+    linkHosts: Array,
   };
+
+  // Errors that come with the store's contact; a reached cap would fail again, so it has no retry.
+  static CONTACT_ERRORS = ['budget_exceeded', 'too_many_messages', 'turn_failed', 'not_configured', 'unavailable'];
 
   static STORAGE_KEY = 'shopping_assistant.session';
   static STICK_PX = 96;
@@ -262,7 +269,7 @@ export default class extends Controller {
       await this.stream(message);
     } catch (error) {
       // A refused session start (429) carries the server's reason; anything else is the network.
-      this.appendError(this.errorText(error?.data, this.t('error.js.connection_lost')));
+      this.appendError(this.errorText(error?.data, this.t('error.js.connection_lost')), this.errorOptions(error?.data));
     } finally {
       this.closeTurn();
       this.setBusy(false);
@@ -321,12 +328,13 @@ export default class extends Controller {
 
   async consume(response) {
     if (response.status === 429 || response.status === 400) {
-      this.appendError(this.errorText(await response.json().catch(() => ({}))));
+      const data = await response.json().catch(() => ({}));
+      this.appendError(this.errorText(data), this.errorOptions(data));
       return;
     }
 
     if (!response.ok || !response.body) {
-      this.appendError(this.t('error.js.unavailable'));
+      this.appendError(this.t('error.js.unavailable'), this.errorOptions({ code: 'unavailable' }));
       return;
     }
 
@@ -394,7 +402,7 @@ export default class extends Controller {
         this.clearActivity();
         break;
       case 'error':
-        this.appendError(this.errorText(data));
+        this.appendError(this.errorText(data), this.errorOptions(data));
         break;
       default:
         break;
@@ -538,7 +546,7 @@ export default class extends Controller {
     for (const segment of item.segments ?? []) {
       if (segment.type === 'text') {
         const text = this.element('div', undefined, 'agent-text');
-        renderMarkdown(segment.text, text);
+        renderMarkdown(segment.text, text, { linkHosts: this.linkHostsValue });
         segments.append(text);
       } else if (segment.type === 'ui') {
         const card = this.card(segment.component, segment.payload);
@@ -546,7 +554,7 @@ export default class extends Controller {
         card.dataset.component = segment.component;
         segments.append(card);
       } else if (segment.type === 'error') {
-        segments.append(this.errorNode(segment.text));
+        segments.append(this.errorNode(segment.text, segment));
       }
     }
     node.append(segments);
@@ -1141,36 +1149,77 @@ export default class extends Controller {
     this.turn.afterTool = false;
     this.turn.raw += text;
     this.turn.textRecord.text = this.turn.raw;
-    renderMarkdown(this.turn.raw, this.turn.text);
+    renderMarkdown(this.turn.raw, this.turn.text, { linkHosts: this.linkHostsValue });
     this.clearActivity();
     this.scroll();
   }
 
-  // Server errors come as `{code, message}`: translate the code, or show `message`.
+  // Server errors come as `{code, message}`, a reached cap also as `limit`: translate the limit
+  // or the code, or show `message`.
   errorText(data, fallback = this.t('error.js.unavailable')) {
-    const key = data?.code ? `error.http.${data.code}` : null;
-    if (key && this.t(key) !== key) return this.t(key);
+    for (const key of [data?.limit ? `error.limit.${data.limit}` : null, data?.code ? `error.http.${data.code}` : null]) {
+      if (key && this.t(key) !== key) return this.t(key);
+    }
     return data?.message ?? fallback;
   }
 
-  appendError(message) {
+  errorOptions(data) {
+    const code = data?.code ?? null;
+    return {
+      contacts: this.constructor.CONTACT_ERRORS.includes(code),
+      retry: code !== 'budget_exceeded',
+    };
+  }
+
+  appendError(message, { contacts = false, retry = true } = {}) {
     if (!this.turn) this.openTurn();
-    this.turn.record.segments.push({ type: 'error', text: message });
-    this.turn.segments.append(this.errorNode(message));
+    this.turn.record.segments.push({ type: 'error', text: message, contacts, retry });
+    this.turn.segments.append(this.errorNode(message, { contacts, retry }));
     this.turn.text = null;
     this.clearActivity();
     this.scroll();
   }
 
-  errorNode(message) {
+  errorNode(message, { contacts = false, retry = true } = {}) {
     const node = this.element('div', undefined, 'agent-error');
     node.setAttribute('role', 'alert');
-    node.append(this.element('span', message));
-    const retry = this.element('button', this.t('card.retry'), 'agent-error__retry');
-    retry.type = 'button';
-    retry.addEventListener('click', () => this.retry());
-    node.append(retry);
+    const body = this.element('div', undefined, 'agent-error__body');
+    body.append(this.element('span', message));
+    const contact = contacts ? this.contactLine() : null;
+    if (contact) {
+      node.classList.add('agent-error--contact');
+      body.append(contact);
+    }
+    node.append(body);
+    if (retry) {
+      const button = this.element('button', this.t('card.retry'), 'agent-error__retry');
+      button.type = 'button';
+      button.addEventListener('click', () => this.retry());
+      node.append(button);
+    }
     return node;
+  }
+
+  // "Reach us by email at <email> and on our WhatsApp: [WhatsApp]", with what the channel has:
+  // the email as text anyone can copy, WhatsApp as a button. Null when the channel has neither.
+  contactLine() {
+    const email = this.contactEmailValue;
+    const whatsapp = this.contactWhatsappValue;
+    if (!email && !whatsapp) return null;
+
+    const key = email && whatsapp ? 'error.contact.both' : (email ? 'error.contact.email_only' : 'error.contact.whatsapp_only');
+    const line = this.element('p', undefined, 'agent-error__contact-line');
+    const [before, after = ''] = this.t(key).split('%email%');
+    line.append(before);
+    if (email) line.append(this.element('strong', email, 'agent-error__email'), after);
+    if (whatsapp) {
+      const link = this.element('a', this.t('error.contact.whatsapp'), 'agent-error__contact');
+      link.href = whatsapp;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      line.append(' ', link);
+    }
+    return line;
   }
 
   clearChips() {

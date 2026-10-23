@@ -53,6 +53,9 @@ sylius_twig_hooks:
             last_activity:
                 template: '@OdiseoSyliusShoppingAssistantPlugin/admin/conversation/show/content/sections/general/last_activity.html.twig'
                 priority: 100
+            models:
+                template: '@OdiseoSyliusShoppingAssistantPlugin/admin/conversation/show/content/sections/general/models.html.twig'
+                priority: 50
             session:
                 template: '@OdiseoSyliusShoppingAssistantPlugin/admin/conversation/show/content/sections/general/session.html.twig'
                 priority: 0

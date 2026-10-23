@@ -74,7 +74,7 @@ final class CatalogCapability implements ScopedCapabilityInterface
                                     'enum' => [...SearchFilters::SORTS, ...array_keys($this->config->searchSorts)],
                                     'description' => $this->sortDescription(),
                                 ],
-                            ],
+                            ] + $this->rangesProperty(),
                             'additionalProperties' => false,
                         ],
                         'limit' => ['type' => 'integer', 'minimum' => 1, 'maximum' => $this->config->maxSearchResults, 'description' => 'Maximum results to return.'],
@@ -181,7 +181,7 @@ final class CatalogCapability implements ScopedCapabilityInterface
     private function search(array $input, ToolContext $context): ToolOutcome
     {
         $query = $context->sanitize($input['query'] ?? '', 300);
-        $filters = SearchFilters::fromToolInput(Scalar::keyed($input['filters'] ?? null), array_keys($this->config->searchSorts));
+        $filters = SearchFilters::fromToolInput(Scalar::keyed($input['filters'] ?? null), array_keys($this->config->searchSorts), array_keys($this->config->searchRanges));
         $ceiling = min($this->config->maxSearchResults, $context->limits->maxResultsPerCall);
         $limit = $context->clampLimit($input['limit'] ?? null, $ceiling, $ceiling);
 
@@ -214,6 +214,35 @@ final class CatalogCapability implements ScopedCapabilityInterface
         ShopProvenance::remember($context->state, $details->product, ...$details->variants);
 
         return new ToolOutcome($context->fenced($details->toPayload()));
+    }
+
+    /**
+     * The store's numeric ranges, offered only when it declares one.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private function rangesProperty(): array
+    {
+        if ([] === $this->config->searchRanges) {
+            return [];
+        }
+
+        $properties = [];
+        foreach ($this->config->searchRanges as $name => $description) {
+            $properties[$name] = [
+                'type' => 'object',
+                'description' => $description,
+                'properties' => ['min' => ['type' => 'number'], 'max' => ['type' => 'number']],
+                'additionalProperties' => false,
+            ];
+        }
+
+        return ['ranges' => [
+            'type' => 'object',
+            'description' => 'Numeric bounds, inclusive, for a measure the customer stated; put the measure here, not in the query. Products without the value are left out.',
+            'properties' => $properties,
+            'additionalProperties' => false,
+        ]];
     }
 
     private function sortDescription(): string

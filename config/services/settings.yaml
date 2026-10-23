@@ -16,11 +16,40 @@ services:
 
     Odiseo\SyliusShoppingAssistantPlugin\Settings\SellingStyle: '@odiseo_shopping_assistant.settings.selling_style'
 
-    # A channel with the assistant off shows no widget and its agent routes answer 404.
+    # The widget is not rendered while the day or month cap is reached; checked once a minute.
+    odiseo_shopping_assistant.settings.shared_cap:
+        class: Odiseo\SyliusShoppingAssistantPlugin\Settings\SharedCapGate
+        arguments:
+            - '@odiseo_ai_conversational_agent.budget.policy'
+            - '@sylius.context.channel'
+            - '@cache.app'
+            - '%odiseo_ai_conversational_agent.timezone%'
+
+    odiseo_shopping_assistant.settings.access:
+        class: Odiseo\SyliusShoppingAssistantPlugin\Settings\AssistantAccess
+        arguments:
+            - '@request_stack'
+            - '%odiseo_shopping_assistant.access.restricted%'
+            - '%odiseo_shopping_assistant.access.token%'
+            - '%odiseo_shopping_assistant.access.query_parameter%'
+
+    # After the session listener (128) and before the availability check (8); the response one runs
+    # after the session listener's own headers.
+    odiseo_shopping_assistant.listener.access:
+        class: Odiseo\SyliusShoppingAssistantPlugin\EventListener\AssistantAccessListener
+        arguments:
+            - '@odiseo_shopping_assistant.settings.access'
+        tags:
+            - { name: kernel.event_listener, event: kernel.request, method: onKernelRequest, priority: 9 }
+            - { name: kernel.event_listener, event: kernel.response, method: onKernelResponse, priority: -1024 }
+
+    # A channel with the assistant off, or a session restricted access keeps out, shows no widget
+    # and the agent routes answer 404.
     odiseo_shopping_assistant.listener.availability:
         class: Odiseo\SyliusShoppingAssistantPlugin\EventListener\AssistantAvailabilityListener
         arguments:
             - '@Odiseo\SyliusShoppingAssistantPlugin\Settings\ChannelPreferencesInterface'
+            - '@odiseo_shopping_assistant.settings.access'
         tags:
             - { name: kernel.event_listener, event: kernel.request, method: onKernelRequest, priority: 8 }
 
@@ -28,4 +57,11 @@ services:
         class: Odiseo\SyliusShoppingAssistantPlugin\Twig\AssistantExtension
         arguments:
             - '@Odiseo\SyliusShoppingAssistantPlugin\Settings\ChannelPreferencesInterface'
+            - '@odiseo_shopping_assistant.settings.access'
+            - '@odiseo_shopping_assistant.settings.shared_cap'
+            - '@sylius.context.channel'
+            - '%odiseo_shopping_assistant.widget.new_chat_button%'
+            - '%odiseo_shopping_assistant.contact.email%'
+            - '%odiseo_shopping_assistant.contact.whatsapp_url%'
+            - '%odiseo_shopping_assistant.widget.link_hosts%'
         tags: [twig.extension]

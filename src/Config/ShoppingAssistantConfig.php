@@ -45,6 +45,7 @@ final readonly class ShoppingAssistantConfig
      * @param array<string, string> $searchSorts store result orders, by name, with the description the model sees
      * @param array<string, string> $chipNotes   by component; an empty note is left out
      * @param string                $sellingStyle empty leaves it out
+     * @param array<string, string> $searchRanges store numeric ranges, by name, with the description the model sees
      */
     public function __construct(
         public string $domainSearchNotes = '',
@@ -59,6 +60,7 @@ final readonly class ShoppingAssistantConfig
         public array $searchSorts = [],
         public array $chipNotes = self::CHIP_NOTES,
         public string $sellingStyle = self::SELLING_STYLES['educational'],
+        public array $searchRanges = [],
     ) {
     }
 

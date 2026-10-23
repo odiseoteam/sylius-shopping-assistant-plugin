@@ -9,6 +9,7 @@ use Doctrine\ORM\QueryBuilder;
 use Odiseo\AiConversationalAgentBundle\Bridge\Doctrine\Model\SpendEntryInterface;
 use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentConversationInterface;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\ConversationStage;
+use Odiseo\SyliusShoppingAssistantPlugin\Settings\ModelChoices;
 use Sylius\Component\Channel\Model\ChannelInterface;
 use Sylius\Component\Core\Model\OrderInterface;
 
@@ -66,12 +67,27 @@ final class ConversationStatisticsProvider
             ->getQuery()
             ->getSingleScalarResult();
 
+        /** @var list<array{model: ?string, usd: int|string|float|null, calls: int|string}> $byModel */
+        $byModel = $this->withParameters($this->em->createQueryBuilder()
+            ->select('SUM(e.usd) AS usd', 'COUNT(e.id) AS calls', 'e.model AS model')
+            ->from($this->spendEntryClass, 'e')
+            ->where(\sprintf('e.sessionId IN (%s)', $this->started('s.sessionId', $period, $channel)->getDQL()))
+            ->groupBy('e.model'), $period, $channel)
+            ->getQuery()
+            ->getArrayResult();
+        $models = [];
+        foreach ($byModel as $row) {
+            $models[] = ['model' => ModelChoices::describe($row['model'] ?? '-'), 'calls' => (int) $row['calls'], 'usd' => (float) $row['usd']];
+        }
+        usort($models, static fn (array $a, array $b): int => $b['usd'] <=> $a['usd']);
+
         return new ConversationStatistics(
             (int) $counts['conversations'],
             (int) $counts['carted'],
             (int) $counts['ordered'],
             $sales,
             (float) $spend,
+            $models,
         );
     }
 

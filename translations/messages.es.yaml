@@ -35,6 +35,11 @@ odiseo_shopping_assistant:
         usage: 'Uso'
         messages_count: '{0} Sin mensajes|{1} 1 mensaje|]1,Inf[ %count% mensajes'
         ai_spend_amount: '%amount% de IA'
+        models_used: 'Modelos'
+        stat_spend_by_model: 'Gasto por modelo'
+        stat_model: 'Modelo'
+        stat_calls: 'Llamadas'
+        stat_no_spend: 'Sin gasto en el período.'
         session: 'Sesión'
         stage: 'Etapa'
         stage_browsing: 'Navegando'
@@ -163,6 +168,17 @@ odiseo_shopping_assistant:
                 unavailable: 'El asistente no está disponible en este momento.'
                 session_expired: 'La conversación expiró. Envía un mensaje para empezar otra.'
                 add_refused: 'No se pudo agregar. Pídeselo al asistente.'
+
+            limit:
+                session: 'Esta conversación llegó a su límite.'
+                client: 'Llegaste al límite de consultas por hoy.'
+                day: 'El asistente no está disponible por hoy.'
+                month: 'El asistente no está disponible por ahora.'
+            contact:
+                both: 'Puedes contactarte con nosotros por email a %email% y por nuestro WhatsApp:'
+                email_only: 'Puedes contactarte con nosotros por email a %email%.'
+                whatsapp_only: 'Puedes contactarte con nosotros por nuestro WhatsApp:'
+                whatsapp: 'WhatsApp'
 
             http:
                 too_many_sessions: 'Demasiadas conversaciones desde esta conexión. Inténtalo más tarde.'

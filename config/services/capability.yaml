@@ -15,6 +15,7 @@ services:
             - '%odiseo_shopping_assistant.catalog.sort_descriptions%'
             - '%odiseo_shopping_assistant.presentation.chip_notes%'
             - '%odiseo_shopping_assistant.selling_style%'
+            - '%odiseo_shopping_assistant.catalog.range_descriptions%'
 
     Odiseo\SyliusShoppingAssistantPlugin\Config\ShoppingAssistantConfig: '@odiseo_shopping_assistant.config'
 

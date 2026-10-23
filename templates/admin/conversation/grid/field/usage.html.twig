@@ -1,3 +1,6 @@
 {% set activity = odiseo_shopping_assistant_conversation_activity(data) %}
 <div class="text-nowrap">{{ 'odiseo_shopping_assistant.ui.messages_count'|trans({ '%count%': activity.messages }) }}</div>
 <div class="text-secondary small text-nowrap">{{ 'odiseo_shopping_assistant.ui.ai_spend_amount'|trans({ '%amount%': activity.spendUsd|format_currency('USD') }) }}</div>
+{% if activity.models is not empty %}
+    <div class="text-secondary small text-nowrap">{{ activity.models|join(', ') }}</div>
+{% endif %}

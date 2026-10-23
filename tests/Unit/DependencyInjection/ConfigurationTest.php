@@ -65,6 +65,29 @@ final class ConfigurationTest extends TestCase
         self::assertSame(ShoppingAssistantConfig::CHIP_NOTES['products'], Dig::value($store, 'presentation', 'chip_notes', 'products'));
     }
 
+    public function testAccessIsOpenUnlessTheStoreRestrictsIt(): void
+    {
+        self::assertSame(['restricted' => false, 'token' => '', 'query_parameter' => 'agent'], $this->process([])['access']);
+        self::assertSame(
+            ['restricted' => true, 'token' => 'secret', 'query_parameter' => 'asistente'],
+            $this->process(['access' => ['restricted' => true, 'token' => 'secret', 'query_parameter' => 'asistente']])['access'],
+        );
+    }
+
+    public function testTheContactIsTheChannelsUnlessTheStoreSetsOne(): void
+    {
+        self::assertSame(['email' => '', 'whatsapp_url' => ''], $this->process([])['contact']);
+        self::assertSame('https://wa.me/5491100000000', $this->process(['contact' => ['whatsapp_url' => 'https://wa.me/5491100000000']])['contact']['whatsapp_url']);
+    }
+
+    public function testTheNewChatButtonIsShownUnlessTheStoreTurnsItOff(): void
+    {
+        self::assertTrue($this->process([])['widget']['new_chat_button']);
+        self::assertSame([], $this->process([])['widget']['link_hosts']);
+        self::assertSame(['wa.me'], $this->process(['widget' => ['link_hosts' => ['wa.me']]])['widget']['link_hosts']);
+        self::assertFalse($this->process(['widget' => ['new_chat_button' => false]])['widget']['new_chat_button']);
+    }
+
     public function testAStoreCannotSetWhoTheAssistantTalksWith(): void
     {
         $this->expectException(InvalidConfigurationException::class);

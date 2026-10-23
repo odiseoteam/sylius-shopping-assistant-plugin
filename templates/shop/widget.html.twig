@@ -86,6 +86,14 @@
     'error.http.not_configured',
     'error.http.turn_failed',
     'error.http.budget_exceeded',
+    'error.limit.session',
+    'error.limit.client',
+    'error.limit.day',
+    'error.limit.month',
+    'error.contact.both',
+    'error.contact.email_only',
+    'error.contact.whatsapp_only',
+    'error.contact.whatsapp',
     'error.http.too_many_cart_changes',
     'error.http.missing_product',
     'error.http.out_of_stock',
@@ -103,6 +111,9 @@
      data-agent-chat-locale-value="{{ app.request.locale|replace({'_': '-'}) }}"
      data-agent-chat-currency-value="{{ sylius.channel.baseCurrency.code }}"
      data-agent-chat-principal-value="{{ principal }}"
+     data-agent-chat-contact-email-value="{{ texts.contact_email }}"
+     data-agent-chat-contact-whatsapp-value="{{ texts.contact_whatsapp }}"
+     data-agent-chat-link-hosts-value="{{ texts.link_hosts|json_encode }}"
      data-agent-chat-session-url-value="{{ path('odiseo_ai_conversational_agent_session_start') }}"
      data-agent-chat-chat-url-value="{{ path('odiseo_ai_conversational_agent_chat') }}"
      data-agent-chat-cart-add-url-value="{{ path('odiseo_shopping_assistant_cart_add') }}"
@@ -141,13 +152,15 @@
             <strong class="agent-widget__title">{{ texts.assistant_name ?: (prefix ~ 'widget.title')|trans({'%channel%': sylius.channel.name}) }}</strong>
 
             <div class="agent-widget__actions">
-                {# Shown once the thread has a message; starts over with a new session. #}
-                <button type="button" class="agent-widget__icon" data-agent-chat-target="newChat"
-                        data-action="agent-chat#startOver" hidden
-                        aria-label="{{ (prefix ~ 'widget.new_chat')|trans }}" title="{{ (prefix ~ 'widget.new_chat')|trans }}">
-                    {# Material Icons add_comment (Apache 2.0). #}
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 4c0-1.1-.9-2-2-2H4c-1.1 0-1.99.9-1.99 2L2 16c0 1.1.9 2 2 2h14l4 4V4zm-2 13.17L18.83 16H4V4h16v13.17zM13 5h-2v4H7v2h4v4h2v-4h4V9h-4z"/></svg>
-                </button>
+                {% if texts.new_chat_button %}
+                    {# Shown once the thread has a message; starts over with a new session. #}
+                    <button type="button" class="agent-widget__icon" data-agent-chat-target="newChat"
+                            data-action="agent-chat#startOver" hidden
+                            aria-label="{{ (prefix ~ 'widget.new_chat')|trans }}" title="{{ (prefix ~ 'widget.new_chat')|trans }}">
+                        {# Material Icons add_comment (Apache 2.0). #}
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 4c0-1.1-.9-2-2-2H4c-1.1 0-1.99.9-1.99 2L2 16c0 1.1.9 2 2 2h14l4 4V4zm-2 13.17L18.83 16H4V4h16v13.17zM13 5h-2v4H7v2h4v4h2v-4h4V9h-4z"/></svg>
+                    </button>
+                {% endif %}
 
                 <button type="button" class="agent-widget__icon agent-widget__cart" data-action="agent-chat#openCart"
                         aria-label="{{ (prefix ~ 'widget.cart')|trans }}">

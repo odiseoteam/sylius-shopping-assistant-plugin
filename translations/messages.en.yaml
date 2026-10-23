@@ -37,6 +37,11 @@ odiseo_shopping_assistant:
         usage: 'Usage'
         messages_count: '{0} No messages|{1} 1 message|]1,Inf[ %count% messages'
         ai_spend_amount: '%amount% AI'
+        models_used: 'Models'
+        stat_spend_by_model: 'Spend by model'
+        stat_model: 'Model'
+        stat_calls: 'Calls'
+        stat_no_spend: 'No spend in this period.'
         session: 'Session'
         stage: 'Stage'
         stage_browsing: 'Browsing'
@@ -169,6 +174,17 @@ odiseo_shopping_assistant:
                 add_refused: "Couldn't add it. Ask the assistant."
 
             # Codes the routes return as `{code, message}`. Without a key here, the widget shows `message`.
+            limit:
+                session: 'This conversation has reached its limit.'
+                client: "You have reached today's limit of questions."
+                day: 'The assistant is not available for the rest of the day.'
+                month: 'The assistant is not available for now.'
+            contact:
+                both: 'You can reach us by email at %email% and on our WhatsApp:'
+                email_only: 'You can reach us by email at %email%.'
+                whatsapp_only: 'You can reach us on our WhatsApp:'
+                whatsapp: 'WhatsApp'
+
             http:
                 too_many_sessions: 'Too many chats from this connection. Try again later.'
                 too_many_messages: "You're sending messages too fast. Wait a moment."
