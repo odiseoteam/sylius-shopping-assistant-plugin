@@ -79,7 +79,7 @@ final class ConfigurationTest extends TestCase
         self::assertSame(['links' => []], $this->process([])['contact']);
         self::assertSame(
             ['whatsapp' => ['label' => 'WhatsApp', 'url' => 'https://wa.me/5491100000000']],
-            $this->process(['contact' => ['links' => ['whatsapp' => ['label' => 'WhatsApp', 'url' => 'https://wa.me/5491100000000']]]])['contact']['links'],
+            Dig::value($this->process(['contact' => ['links' => ['whatsapp' => ['label' => 'WhatsApp', 'url' => 'https://wa.me/5491100000000']]]]), 'contact', 'links'),
         );
     }
 
@@ -99,10 +99,10 @@ final class ConfigurationTest extends TestCase
 
     public function testTheNewChatButtonIsShownUnlessTheStoreTurnsItOff(): void
     {
-        self::assertTrue($this->process([])['widget']['new_chat_button']);
-        self::assertSame([], $this->process([])['widget']['link_hosts']);
-        self::assertSame(['wa.me'], $this->process(['widget' => ['link_hosts' => ['wa.me']]])['widget']['link_hosts']);
-        self::assertFalse($this->process(['widget' => ['new_chat_button' => false]])['widget']['new_chat_button']);
+        self::assertTrue(Dig::value($this->process([]), 'widget', 'new_chat_button'));
+        self::assertSame([], Dig::value($this->process([]), 'widget', 'link_hosts'));
+        self::assertSame(['wa.me'], Dig::value($this->process(['widget' => ['link_hosts' => ['wa.me']]]), 'widget', 'link_hosts'));
+        self::assertFalse(Dig::value($this->process(['widget' => ['new_chat_button' => false]]), 'widget', 'new_chat_button'));
     }
 
     public function testAStoreCannotSetWhoTheAssistantTalksWith(): void
