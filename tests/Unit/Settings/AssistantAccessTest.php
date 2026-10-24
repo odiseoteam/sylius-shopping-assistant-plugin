@@ -36,7 +36,7 @@ final class AssistantAccessTest extends TestCase
 
         $redirect = $event->getResponse();
         self::assertNotNull($redirect);
-        self::assertSame('http://localhost/products/tree?page=2', $redirect->headers->get('Location'));
+        self::assertSame('/products/tree?page=2', $redirect->headers->get('Location'));
         self::assertTrue($redirect->headers->hasCacheControlDirective('no-store'));
         self::assertTrue($redirect->headers->hasCacheControlDirective('private'));
         self::assertTrue($access->isOpen());
@@ -50,8 +50,31 @@ final class AssistantAccessTest extends TestCase
         $event = $this->requestEvent($request);
         $listener->onKernelRequest($event);
 
-        self::assertSame('http://localhost/', $event->getResponse()?->headers->get('Location'));
+        self::assertSame('/', $event->getResponse()?->headers->get('Location'));
         self::assertFalse($access->isOpen());
+    }
+
+    public function testTheRedirectStaysOnTheShop(): void
+    {
+        $request = $this->request('http://localhost//evil.test/x?asistente=secret');
+        [, $listener] = $this->access(true, 'secret', $request);
+
+        $event = $this->requestEvent($request);
+        $listener->onKernelRequest($event);
+
+        self::assertSame('/evil.test/x', $event->getResponse()?->headers->get('Location'));
+    }
+
+    public function testANewTokenClosesTheSessionsTheOldOneOpened(): void
+    {
+        $request = $this->request('/');
+        [$old] = $this->access(true, 'old', $request);
+        $old->grant($request->getSession());
+        self::assertTrue($old->isOpen());
+
+        [$new] = $this->access(true, 'new', $request);
+
+        self::assertFalse($new->isOpen());
     }
 
     public function testAnEmptyTokenKeepsTheAssistantClosed(): void
@@ -65,10 +88,11 @@ final class AssistantAccessTest extends TestCase
         self::assertFalse($access->isOpen());
     }
 
-    public function testEveryResponseIsPrivateAndNotStorableWhileRestricted(): void
+    public function testAResponseToASessionWithAccessIsPrivateAndNotStorable(): void
     {
         $request = $this->request('/');
-        [, $listener] = $this->access(true, 'secret', $request);
+        [$access, $listener] = $this->access(true, 'secret', $request);
+        $access->grant($request->getSession());
         $response = new Response();
         $response->setPublic();
         $response->setMaxAge(600);
@@ -78,6 +102,20 @@ final class AssistantAccessTest extends TestCase
         self::assertTrue($response->headers->hasCacheControlDirective('private'));
         self::assertFalse($response->headers->hasCacheControlDirective('public'));
         self::assertTrue($response->headers->hasCacheControlDirective('no-store'));
+    }
+
+    public function testAResponseToASessionWithoutAccessKeepsItsHeaders(): void
+    {
+        $request = $this->request('/');
+        [, $listener] = $this->access(true, 'secret', $request);
+        $response = new Response();
+        $response->setPublic();
+        $response->setMaxAge(600);
+
+        $listener->onKernelResponse(new ResponseEvent($this->createMock(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST, $response));
+
+        self::assertTrue($response->headers->hasCacheControlDirective('public'));
+        self::assertFalse($response->headers->hasCacheControlDirective('no-store'));
     }
 
     public function testAnUnrestrictedStoreKeepsItsHeaders(): void

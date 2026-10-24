@@ -9,7 +9,8 @@ use Symfony\Component\HttpFoundation\Session\SessionInterface;
 
 /**
  * Restricted access: while it is on, the assistant is open only to a session that came in with
- * the token. An empty token keeps it closed for everyone.
+ * the token. The session keeps the token's hash, so a new token closes every earlier grant. An
+ * empty token keeps it closed for everyone.
  */
 final class AssistantAccess
 {
@@ -40,7 +41,7 @@ final class AssistantAccess
 
     public function grant(SessionInterface $session): void
     {
-        $session->set(self::SESSION_KEY, true);
+        $session->set(self::SESSION_KEY, $this->tokenHash());
     }
 
     public function isOpen(): bool
@@ -51,10 +52,16 @@ final class AssistantAccess
 
         // Without a session cookie there is no grant to read, and reading would start a session.
         $request = $this->requests->getMainRequest();
-        if (null === $request || !$request->hasPreviousSession()) {
+        if ('' === $this->token || null === $request || !$request->hasPreviousSession()) {
             return false;
         }
+        $grant = $request->getSession()->get(self::SESSION_KEY);
 
-        return true === $request->getSession()->get(self::SESSION_KEY);
+        return \is_string($grant) && hash_equals($this->tokenHash(), $grant);
+    }
+
+    private function tokenHash(): string
+    {
+        return hash('sha256', $this->token);
     }
 }

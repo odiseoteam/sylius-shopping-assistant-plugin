@@ -13,8 +13,9 @@ use Symfony\Component\HttpKernel\Event\ResponseEvent;
 
 /**
  * While access is restricted: the token in the query string opens the assistant for the session
- * and the page is reloaded without it, so the token stays out of history and shared links. Every
- * response is marked private and not storable, so no cache serves one visitor's page to another.
+ * and the page is reloaded without it, so the token stays out of history and shared links. A
+ * response to a session with access is marked private and not storable, so no cache serves its
+ * widget to another visitor; every other response keeps its own headers.
  */
 final class AssistantAccessListener
 {
@@ -43,7 +44,7 @@ final class AssistantAccessListener
 
     public function onKernelResponse(ResponseEvent $event): void
     {
-        if ($event->isMainRequest() && $this->access->restricted()) {
+        if ($event->isMainRequest() && $this->access->restricted() && $this->access->isOpen()) {
             $this->markPrivate($event->getResponse());
         }
     }
@@ -54,12 +55,14 @@ final class AssistantAccessListener
         $response->headers->addCacheControlDirective('no-store');
     }
 
+    // Relative, so a proxy that hides the scheme or the public host does not change where it goes;
+    // one leading slash, or "//host" would send the browser to another site.
     private function withoutParameter(Request $request, string $parameter): string
     {
         $query = $request->query->all();
         unset($query[$parameter]);
+        $path = '/' . ltrim($request->getBaseUrl() . $request->getPathInfo(), '/\\');
 
-        return $request->getSchemeAndHttpHost() . $request->getBaseUrl() . $request->getPathInfo()
-            . ([] === $query ? '' : '?' . http_build_query($query));
+        return $path . ([] === $query ? '' : '?' . http_build_query($query));
     }
 }
