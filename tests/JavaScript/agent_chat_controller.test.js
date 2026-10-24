@@ -6,7 +6,7 @@ const STORAGE_KEY = 'shopping_assistant.session';
 
 const widget = (principal, extra = '') => `
   <div data-controller="agent-chat" ${extra}
-       data-agent-chat-i18n-value='{"card.add":"Add","card.retry":"Retry","error.limit.month":"Not available for now.","error.http.turn_failed":"Something went wrong.","error.contact.both":"Mail %email% or WhatsApp:","error.contact.whatsapp":"WhatsApp"}'
+       data-agent-chat-i18n-value='{"card.add":"Add","card.retry":"Retry","error.limit.month":"Not available for now.","error.http.turn_failed":"Something went wrong.","error.contact.text":"Write to %whatsapp% or %email% %instagram%."}'
        data-agent-chat-principal-value="${principal}"
        data-agent-chat-session-url-value="/agent/session"
        data-agent-chat-chat-url-value="/agent/chat"
@@ -70,7 +70,7 @@ afterEach(() => {
   delete window.bootstrap;
 });
 
-const CONTACT = 'data-agent-chat-contact-email-value="info@shop.test" data-agent-chat-contact-whatsapp-value="https://wa.me/5491100000000"';
+const CONTACT = `data-agent-chat-contact-links-value='{"email":{"label":"info@shop.test","url":"mailto:info@shop.test"},"whatsapp":{"label":"WhatsApp","url":"https://wa.me/5491100000000"},"phone":{"label":"Call","url":"tel:+5491100000000"}}'`;
 
 const failWith = (error) => {
   globalThis.fetch = vi.fn(async (url) => {
@@ -82,6 +82,7 @@ const failWith = (error) => {
 
 describe('agent chat widget', () => {
   it('offers the store contact and no retry when a shared cap is reached', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     failWith({ code: 'budget_exceeded', message: 'limit', limit: 'month' });
     await mount('guest', CONTACT);
     await send('Trees');
@@ -89,10 +90,13 @@ describe('agent chat widget', () => {
     await vi.waitFor(() => expect(document.querySelector('.agent-error')).not.toBeNull());
     const error = document.querySelector('.agent-error');
     expect(error.textContent).toContain('Not available for now.');
-    expect(error.querySelector('.agent-error__contact-line')?.textContent).toBe('Mail info@shop.test or WhatsApp: WhatsApp');
-    expect(error.querySelector('.agent-error__email')?.textContent).toBe('info@shop.test');
-    const link = error.querySelector('.agent-error__contact');
-    expect([link?.textContent, link?.getAttribute('href'), link?.rel]).toEqual(['WhatsApp', 'https://wa.me/5491100000000', 'noopener noreferrer']);
+    expect(error.querySelector('.agent-error__contact-line')?.textContent).toBe('Write to WhatsApp or info@shop.test . Call');
+    const [whatsapp, email, call] = error.querySelectorAll('.agent-error__contact');
+    expect([whatsapp?.textContent, whatsapp?.getAttribute('href'), whatsapp?.rel]).toEqual(['WhatsApp', 'https://wa.me/5491100000000', 'noopener noreferrer']);
+    expect([email?.getAttribute('href'), email?.target]).toEqual(['mailto:info@shop.test', '']);
+    expect([call?.textContent, call?.getAttribute('href')]).toEqual(['Call', 'tel:+5491100000000']);
+    expect(warn).toHaveBeenCalledWith('Contact link %instagram% is not configured.');
+    warn.mockRestore();
     expect(error.querySelector('.agent-error__retry')).toBeNull();
   });
 
@@ -103,8 +107,22 @@ describe('agent chat widget', () => {
 
     await vi.waitFor(() => expect(document.querySelector('.agent-error')).not.toBeNull());
     expect(document.querySelector('.agent-error').textContent).toContain('Something went wrong.');
-    expect(document.querySelectorAll('.agent-error__contact')).toHaveLength(1);
+    expect(document.querySelectorAll('.agent-error__contact')).toHaveLength(3);
     expect(document.querySelector('.agent-error__retry')).not.toBeNull();
+  });
+
+  it('keeps the contact links in a reply clickable', async () => {
+    globalThis.fetch = vi.fn(async (url) => {
+      if (url === '/agent/session') return Response.json({ session_id: 'session-1', guest: true }, { status: 201 });
+
+      return sse(['text_delta', { text: '[Chat](https://wa.me/5491100000000), [call](tel:11-0000-0000) or [other](https://wa.me.evil.test/x)' }], ['turn_complete', {}]);
+    });
+    await mount('guest', CONTACT);
+    await send('Help');
+
+    await vi.waitFor(() => expect(document.querySelectorAll('[data-agent-chat-target="thread"] a')).toHaveLength(2));
+    const links = [...document.querySelectorAll('[data-agent-chat-target="thread"] a')].map((a) => a.getAttribute('href'));
+    expect(links).toEqual(['https://wa.me/5491100000000', 'tel:11-0000-0000']);
   });
 
   it('shows the error alone when the channel has no contact', async () => {

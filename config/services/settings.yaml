@@ -61,7 +61,6 @@ services:
             - '@odiseo_shopping_assistant.settings.shared_cap'
             - '@sylius.context.channel'
             - '%odiseo_shopping_assistant.widget.new_chat_button%'
-            - '%odiseo_shopping_assistant.contact.email%'
-            - '%odiseo_shopping_assistant.contact.whatsapp_url%'
+            - '%odiseo_shopping_assistant.contact.links%'
             - '%odiseo_shopping_assistant.widget.link_hosts%'
         tags: [twig.extension]

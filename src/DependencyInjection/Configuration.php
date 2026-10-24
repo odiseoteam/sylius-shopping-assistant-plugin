@@ -147,11 +147,27 @@ final class Configuration implements ConfigurationInterface
                 ->info('Hosts, besides the shop\'s, whose links in a reply are clickable (subdomains included), such as wa.me. Any other link stays text.')
                 ->scalarPrototype();
         $contact = $children->arrayNode('contact')
-            ->info('Where the widget sends a person when the assistant cannot answer (a reached cap, an outage). Empty takes the channel\'s contact email and phone number.')
+            ->info('Where the widget sends a person when the assistant cannot answer (a reached cap, an outage).')
             ->addDefaultsIfNotSet()
             ->children();
-        $contact->scalarNode('email')->defaultValue('');
-        $contact->scalarNode('whatsapp_url')->info('Full link, such as https://wa.me/5491100000000; empty builds it from the channel\'s phone number.')->defaultValue('');
+        $contact->arrayNode('links')
+            ->info('Buttons by name, such as whatsapp: { label: WhatsApp, url: \'https://wa.me/5491100000000\' }; https:, mailto: or tel:. The translation error.contact.text places them with %name%. Empty takes the channel\'s email and phone number, as email and phone.')
+            ->useAttributeAsKey('name')
+            ->validate()
+                ->ifTrue(static fn (array $links): bool => [] !== array_filter(array_keys($links), static fn (int|string $name): bool => 1 !== preg_match('/^[a-z0-9_]+$/', (string) $name)))
+                ->thenInvalid('A contact link name takes only lowercase letters, digits and underscores.')
+            ->end()
+            ->arrayPrototype()
+                ->children()
+                    ->scalarNode('label')->isRequired()->cannotBeEmpty()->end()
+                    ->scalarNode('url')->isRequired()->cannotBeEmpty()
+                        ->validate()
+                            ->ifTrue(static fn (mixed $url): bool => !\is_string($url) || 1 !== preg_match('/^(https:\/\/|mailto:|tel:)/i', $url))
+                            ->thenInvalid('A contact link must start with https://, mailto: or tel:; got %s.')
+                        ->end()
+                    ->end()
+                ->end()
+            ->end();
         $access = $children->arrayNode('access')
             ->info('Restricted access, for a launch: only a session that came in with ?<query_parameter>=<token> sees the assistant.')
             ->addDefaultsIfNotSet()

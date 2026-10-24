@@ -46,7 +46,7 @@ describe('renderMarkdown', () => {
   it('keeps a labelled link to an allowed host and links to the store contact', () => {
     const root = render('[WhatsApp](https://wa.me/5491100000000), [mail](mailto:Info@shop.test), [call](tel:11-0000-0000), [x](javascript:alert(1))', {
       linkHosts: ['wa.me'],
-      contacts: ['info@shop.test', 'https://wa.me/5491100000000'],
+      contacts: ['info@shop.test', '+5491100000000'],
     });
 
     const links = [...root.querySelectorAll('a')].map((a) => a.getAttribute('href'));
@@ -54,7 +54,7 @@ describe('renderMarkdown', () => {
   });
 
   it('leaves an email or a phone that is not the store contact as text', () => {
-    const root = render('[mail](mailto:help@scam.test) or [call](tel:+5491199999999)', { contacts: ['info@shop.test', 'https://wa.me/5491100000000'] });
+    const root = render('[mail](mailto:help@scam.test) or [call](tel:+5491199999999)', { contacts: ['info@shop.test', '+5491100000000'] });
 
     expect(root.querySelector('a')).toBeNull();
     expect(root.textContent).toBe('mail or call');

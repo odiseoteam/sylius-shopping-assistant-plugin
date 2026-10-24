@@ -175,10 +175,7 @@ odiseo_shopping_assistant:
                 day: 'El asistente no está disponible por hoy.'
                 month: 'El asistente no está disponible por ahora.'
             contact:
-                both: 'Puedes contactarte con nosotros por email a %email% y por nuestro WhatsApp:'
-                email_only: 'Puedes contactarte con nosotros por email a %email%.'
-                whatsapp_only: 'Puedes contactarte con nosotros por nuestro WhatsApp:'
-                whatsapp: 'WhatsApp'
+                text: 'Puedes contactarte con nosotros por aquí:'
 
             http:
                 too_many_sessions: 'Demasiadas conversaciones desde esta conexión. Inténtalo más tarde.'

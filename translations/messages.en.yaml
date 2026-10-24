@@ -180,10 +180,8 @@ odiseo_shopping_assistant:
                 day: 'The assistant is not available for the rest of the day.'
                 month: 'The assistant is not available for now.'
             contact:
-                both: 'You can reach us by email at %email% and on our WhatsApp:'
-                email_only: 'You can reach us by email at %email%.'
-                whatsapp_only: 'You can reach us on our WhatsApp:'
-                whatsapp: 'WhatsApp'
+                # %name% places the contact link of that name; the ones it leaves out follow.
+                text: 'You can reach us here:'
 
             http:
                 too_many_sessions: 'Too many chats from this connection. Try again later.'

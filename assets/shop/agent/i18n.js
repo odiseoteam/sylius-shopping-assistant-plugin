@@ -80,10 +80,7 @@ export const FALLBACK = {
   'error.limit.client': "You have reached today's limit of questions.",
   'error.limit.day': 'The assistant is not available for the rest of the day.',
   'error.limit.month': 'The assistant is not available for now.',
-  'error.contact.both': 'You can reach us by email at %email% and on our WhatsApp:',
-  'error.contact.email_only': 'You can reach us by email at %email%.',
-  'error.contact.whatsapp_only': 'You can reach us on our WhatsApp:',
-  'error.contact.whatsapp': 'WhatsApp',
+  'error.contact.text': 'You can reach us here:',
 };
 
 /** @param {Record<string, string>} dictionary the translated strings handed over by the template */

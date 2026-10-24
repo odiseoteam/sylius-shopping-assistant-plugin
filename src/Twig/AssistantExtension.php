@@ -18,9 +18,9 @@ use Twig\TwigFunction;
  * off, for a session restricted access keeps out, and while a cap every visitor shares (day or
  * month) is reached: the store shows its fallback instead. `odiseo_shopping_assistant_widget()`:
  * the texts the channel sets for the widget; a null or empty entry keeps the plugin's text.
- * `new_chat_button` and `link_hosts` come from the plugin's configuration. `contact_email` and
- * `contact_whatsapp` are where the widget sends a person it cannot answer: the configured ones, or
- * the channel's contact email and phone number.
+ * `new_chat_button` and `link_hosts` come from the plugin's configuration. `contact_links` are
+ * where the widget sends a person it cannot answer, by name: the configured ones, or the channel's
+ * contact email and phone number as `email` and `phone`.
  */
 final class AssistantExtension extends AbstractExtension
 {
@@ -30,8 +30,8 @@ final class AssistantExtension extends AbstractExtension
         private readonly SharedCapGate $sharedCap,
         private readonly ChannelContextInterface $channels,
         private readonly bool $newChatButton = true,
-        private readonly string $contactEmail = '',
-        private readonly string $contactWhatsappUrl = '',
+        /** @var array<string, array{label: string, url: string}> */
+        private readonly array $contactLinks = [],
         /** @var list<string> */
         private readonly array $linkHosts = [],
     ) {
@@ -45,7 +45,7 @@ final class AssistantExtension extends AbstractExtension
         ];
     }
 
-    /** @return array{contact_email: string, contact_whatsapp: string} */
+    /** @return array{contact_links: array<string, array{label: string, url: string}>} */
     private function contact(): array
     {
         try {
@@ -53,13 +53,21 @@ final class AssistantExtension extends AbstractExtension
         } catch (ChannelNotFoundException) {
             $channel = null;
         }
-        $email = '' !== $this->contactEmail ? $this->contactEmail : ($channel instanceof ChannelInterface ? (string) $channel->getContactEmail() : '');
-        $phone = $channel instanceof ChannelInterface ? preg_replace('/\D+/', '', (string) $channel->getContactPhoneNumber()) : '';
+        if ([] !== $this->contactLinks || !$channel instanceof ChannelInterface) {
+            return ['contact_links' => $this->contactLinks];
+        }
 
-        return [
-            'contact_email' => $email,
-            'contact_whatsapp' => '' !== $this->contactWhatsappUrl ? $this->contactWhatsappUrl : ('' === $phone ? '' : 'https://wa.me/' . $phone),
-        ];
+        $links = [];
+        $email = trim((string) $channel->getContactEmail());
+        if ('' !== $email) {
+            $links['email'] = ['label' => $email, 'url' => 'mailto:' . $email];
+        }
+        $phone = trim((string) $channel->getContactPhoneNumber());
+        if ('' !== $phone) {
+            $links['phone'] = ['label' => $phone, 'url' => 'tel:' . preg_replace('/[^\d+]+/', '', $phone)];
+        }
+
+        return ['contact_links' => $links];
     }
 
     public function enabled(): bool
@@ -67,7 +75,7 @@ final class AssistantExtension extends AbstractExtension
         return $this->preferences->enabled() && $this->access->isOpen() && !$this->sharedCap->isReached();
     }
 
-    /** @return array{assistant_name: ?string, welcome_title: ?string, welcome_body: ?string, starter_chips: list<string>, new_chat_button: bool, link_hosts: list<string>, contact_email: string, contact_whatsapp: string} */
+    /** @return array{assistant_name: ?string, welcome_title: ?string, welcome_body: ?string, starter_chips: list<string>, new_chat_button: bool, link_hosts: list<string>, contact_links: array<string, array{label: string, url: string}>} */
     public function widget(): array
     {
         $texts = $this->preferences->widgetTexts() + ['new_chat_button' => $this->newChatButton, 'link_hosts' => $this->linkHosts] + $this->contact();

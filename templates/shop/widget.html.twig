@@ -90,10 +90,7 @@
     'error.limit.client',
     'error.limit.day',
     'error.limit.month',
-    'error.contact.both',
-    'error.contact.email_only',
-    'error.contact.whatsapp_only',
-    'error.contact.whatsapp',
+    'error.contact.text',
     'error.http.too_many_cart_changes',
     'error.http.missing_product',
     'error.http.out_of_stock',
@@ -111,8 +108,7 @@
      data-agent-chat-locale-value="{{ app.request.locale|replace({'_': '-'}) }}"
      data-agent-chat-currency-value="{{ sylius.channel.baseCurrency.code }}"
      data-agent-chat-principal-value="{{ principal }}"
-     data-agent-chat-contact-email-value="{{ texts.contact_email }}"
-     data-agent-chat-contact-whatsapp-value="{{ texts.contact_whatsapp }}"
+     data-agent-chat-contact-links-value="{{ texts.contact_links|json_encode(constant('JSON_FORCE_OBJECT')) }}"
      data-agent-chat-link-hosts-value="{{ texts.link_hosts|json_encode }}"
      data-agent-chat-session-url-value="{{ path('odiseo_ai_conversational_agent_session_start') }}"
      data-agent-chat-chat-url-value="{{ path('odiseo_ai_conversational_agent_chat') }}"

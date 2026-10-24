@@ -395,11 +395,6 @@ $agent-mobile: 767.98px;
   line-height: 1.8;
 }
 
-.agent-error__email {
-  user-select: all;
-  word-break: break-all;
-}
-
 .agent-error__contact {
   display: inline-block;
   padding: 2px 12px;
@@ -408,6 +403,7 @@ $agent-mobile: 767.98px;
   color: inherit;
   font-weight: 600;
   text-decoration: none;
+  overflow-wrap: anywhere;
 
   &:hover { background: var(--sa-primary); border-color: var(--sa-primary); color: #fff; }
 }

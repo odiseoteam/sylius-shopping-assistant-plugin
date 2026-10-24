@@ -22,8 +22,8 @@ export default class extends Controller {
     principal: String, sessionUrl: String, chatUrl: String, cartAddUrl: String, cartUrl: String, cartCountUrl: String, showcase: Object,
     // Strings translated by Symfony, plus the channel's locale and currency for prices.
     i18n: Object, locale: { type: String, default: 'en' }, currency: { type: String, default: 'USD' },
-    // Where the person can go on when the assistant cannot answer: the channel's contact.
-    contactEmail: String, contactWhatsapp: String,
+    // Where the person can go on when the assistant cannot answer: links ({label, url}) by name.
+    contactLinks: Object,
     // Hosts, besides the shop's, whose links in a reply are kept.
     linkHosts: Array,
   };
@@ -1200,31 +1200,56 @@ export default class extends Controller {
     return node;
   }
 
-  // The links a reply may keep: the allowed hosts, and mailto:/tel: only to the channel's contact.
+  // The links a reply may keep: the allowed hosts plus the contact links' hosts, and mailto:/tel:
+  // only to the contact links' addresses and numbers.
   markdownOptions() {
-    return { linkHosts: this.linkHostsValue, contacts: [this.contactEmailValue, this.contactWhatsappValue] };
+    const hosts = [...this.linkHostsValue];
+    const contacts = [];
+    for (const { url } of Object.values(this.contactLinksValue)) {
+      try {
+        const parsed = new URL(url);
+        if (parsed.protocol === 'https:') hosts.push(parsed.hostname);
+        else contacts.push(decodeURIComponent(parsed.pathname));
+      } catch {
+        // A malformed link adds nothing.
+      }
+    }
+    return { linkHosts: hosts, contacts };
   }
 
-  // "Reach us by email at <email> and on our WhatsApp: [WhatsApp]", with what the channel has:
-  // the email as text anyone can copy, WhatsApp as a button. Null when the channel has neither.
+  // The translated sentence with each %name% as that contact link's button; the links it leaves
+  // out follow it. An unknown %name% is dropped. Null when the channel has no contact.
   contactLine() {
-    const email = this.contactEmailValue;
-    const whatsapp = this.contactWhatsappValue;
-    if (!email && !whatsapp) return null;
+    const links = this.contactLinksValue;
+    if (Object.keys(links).length === 0) return null;
 
-    const key = email && whatsapp ? 'error.contact.both' : (email ? 'error.contact.email_only' : 'error.contact.whatsapp_only');
     const line = this.element('p', undefined, 'agent-error__contact-line');
-    const [before, after = ''] = this.t(key).split('%email%');
-    line.append(before);
-    if (email) line.append(this.element('strong', email, 'agent-error__email'), after);
-    if (whatsapp) {
-      const link = this.element('a', this.t('error.contact.whatsapp'), 'agent-error__contact');
-      link.href = whatsapp;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      line.append(' ', link);
+    const placed = new Set();
+    for (const part of this.t('error.contact.text').split(/(%[a-z0-9_]+%)/)) {
+      const name = /^%([a-z0-9_]+)%$/.exec(part)?.[1];
+      if (!name) {
+        line.append(part);
+      } else if (Object.hasOwn(links, name)) {
+        line.append(this.contactLink(links[name]));
+        placed.add(name);
+      } else {
+        console.warn(`Contact link %${name}% is not configured.`);
+      }
+    }
+    for (const [name, link] of Object.entries(links)) {
+      if (!placed.has(name)) line.append(' ', this.contactLink(link));
     }
     return line;
+  }
+
+  contactLink({ label, url }) {
+    const link = this.element('a', label, 'agent-error__contact');
+    link.href = url;
+    if (url.startsWith('https:')) {
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+    }
+    return link;
   }
 
   clearChips() {

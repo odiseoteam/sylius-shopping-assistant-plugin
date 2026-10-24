@@ -76,8 +76,25 @@ final class ConfigurationTest extends TestCase
 
     public function testTheContactIsTheChannelsUnlessTheStoreSetsOne(): void
     {
-        self::assertSame(['email' => '', 'whatsapp_url' => ''], $this->process([])['contact']);
-        self::assertSame('https://wa.me/5491100000000', $this->process(['contact' => ['whatsapp_url' => 'https://wa.me/5491100000000']])['contact']['whatsapp_url']);
+        self::assertSame(['links' => []], $this->process([])['contact']);
+        self::assertSame(
+            ['whatsapp' => ['label' => 'WhatsApp', 'url' => 'https://wa.me/5491100000000']],
+            $this->process(['contact' => ['links' => ['whatsapp' => ['label' => 'WhatsApp', 'url' => 'https://wa.me/5491100000000']]]])['contact']['links'],
+        );
+    }
+
+    public function testAContactLinkIsHttpsMailtoOrTel(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->process(['contact' => ['links' => ['shop' => ['label' => 'Shop', 'url' => 'javascript:alert(1)']]]]);
+    }
+
+    public function testAContactLinkNameFitsAPlaceholder(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->process(['contact' => ['links' => ['Whats App' => ['label' => 'WhatsApp', 'url' => 'https://wa.me/5491100000000']]]]);
     }
 
     public function testTheNewChatButtonIsShownUnlessTheStoreTurnsItOff(): void
