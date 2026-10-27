@@ -65,12 +65,12 @@ odiseo_shopping_assistant:
         widget:
             launcher: 'Asistente'
             dialog_label: 'Asistente de compras'
-            title: 'Asistente de %channel%'
             close: 'Cerrar'
             expand: 'Ampliar'
             collapse: 'Reducir'
             cart: 'Ver el carrito'
             new_chat: 'Nueva conversación'
+            jump: 'Ir al final'
             welcome:
                 title: '¿Qué estás buscando?'
                 body: 'Dime qué necesitas y para quién es, o pregúntame por un pedido.'
@@ -160,26 +160,27 @@ odiseo_shopping_assistant:
 
         error:
             js:
-                connection_lost: 'Se perdió la conexión. Inténtalo de nuevo.'
+                connection_lost: 'Se cortó la conexión.'
                 unavailable: 'El asistente no está disponible en este momento.'
                 session_expired: 'La conversación expiró. Envía un mensaje para empezar otra.'
                 add_refused: 'No se pudo agregar. Pídeselo al asistente.'
+                unanswered: 'No llegué a responder este mensaje.'
 
             limit:
                 session: 'Esta conversación llegó a su límite.'
                 client: 'Llegaste al límite de consultas por hoy.'
                 day: 'El asistente no está disponible por hoy.'
                 month: 'El asistente no está disponible por ahora.'
-            contact:
-                text: 'Puedes contactarte con nosotros por aquí:'
+            closed:
+                text: 'Escríbenos y te atiende alguien del equipo.'
 
             http:
                 too_many_sessions: 'Demasiadas conversaciones desde esta conexión. Inténtalo más tarde.'
-                too_many_messages: 'Estás enviando mensajes muy rápido. Espera un momento.'
+                too_many_messages: 'Estás escribiendo muy rápido. Espera unos segundos y vuelve a enviar.'
                 empty_message: 'Escribe un mensaje.'
-                not_configured: 'El asistente todavía no está configurado.'
-                turn_failed: 'Algo salió mal. Inténtalo de nuevo en un momento.'
-                budget_exceeded: 'Esta conversación llegó a su límite. Inténtalo más tarde.'
+                not_configured: 'El asistente no está disponible en este momento.'
+                turn_failed: 'No pude responder esta vez.'
+                budget_exceeded: 'Esta conversación llegó a su límite.'
                 too_many_cart_changes: 'Demasiados cambios en el carrito. Espera un momento.'
                 missing_product: 'No se eligió ningún producto.'
                 out_of_stock: 'No hay stock suficiente.'

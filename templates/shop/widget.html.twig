@@ -90,7 +90,8 @@
     'error.limit.client',
     'error.limit.day',
     'error.limit.month',
-    'error.contact.text',
+    'error.js.unanswered',
+    'error.closed.text',
     'error.http.too_many_cart_changes',
     'error.http.missing_product',
     'error.http.out_of_stock',
@@ -118,25 +119,15 @@
 
     <button type="button" class="agent-widget__launcher" data-agent-chat-target="launcher"
             data-action="agent-chat#toggle" aria-expanded="false" aria-controls="agent-chat-panel">
-        <svg class="agent-widget__launcher-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M9.5 3a.6.6 0 0 1 .57.42l.93 2.86a4.2 4.2 0 0 0 2.72 2.72l2.86.93a.6.6 0 0 1 0 1.14l-2.86.93a4.2 4.2 0 0 0-2.72 2.72l-.93 2.86a.6.6 0 0 1-1.14 0l-.93-2.86a4.2 4.2 0 0 0-2.72-2.72l-2.86-.93a.6.6 0 0 1 0-1.14l2.86-.93A4.2 4.2 0 0 0 8 6.28L8.93 3.42A.6.6 0 0 1 9.5 3Z"/>
-            <path class="agent-widget__launcher-spark" d="M18 2a.5.5 0 0 1 .48.35l.35 1.1a1.8 1.8 0 0 0 1.16 1.16l1.1.35a.5.5 0 0 1 0 .96l-1.1.35a1.8 1.8 0 0 0-1.16 1.16l-.35 1.1a.5.5 0 0 1-.96 0l-.35-1.1a1.8 1.8 0 0 0-1.16-1.16l-1.1-.35a.5.5 0 0 1 0-.96l1.1-.35A1.8 1.8 0 0 0 16.67 3.4l.35-1.1A.5.5 0 0 1 18 2Z"/>
-            <path class="agent-widget__launcher-spark" d="M17.25 14.5a.5.5 0 0 1 .47.33l.3.87c.1.3.34.53.63.63l.87.3a.5.5 0 0 1 0 .94l-.87.3c-.3.1-.53.34-.63.63l-.3.87a.5.5 0 0 1-.94 0l-.3-.87a1 1 0 0 0-.63-.63l-.87-.3a.5.5 0 0 1 0-.94l.87-.3c.3-.1.53-.34.63-.63l.3-.87a.5.5 0 0 1 .47-.33Z"/>
-        </svg>
-        <span>{{ (prefix ~ 'widget.launcher')|trans }}</span>
+        <span class="agent-widget__launcher-icon">{% include '@OdiseoSyliusShoppingAssistantPlugin/shop/launcher_icon.html.twig' %}</span>
+        <span class="agent-widget__launcher-label"><span>{{ (prefix ~ 'widget.launcher')|trans }}</span></span>
     </button>
 
-    {# Only shown behind the wide panel; clicking it goes back to the rail. #}
-    <button type="button" class="agent-widget__veil" data-agent-chat-target="veil" tabindex="-1"
-            data-action="agent-chat#toggleWide" aria-hidden="true"></button>
-
+    {# The assistant's name only names the dialog: the thread opens with the store's logo. #}
     <section id="agent-chat-panel" class="agent-widget__panel" data-agent-chat-target="panel" hidden
-             role="dialog" aria-label="{{ (prefix ~ 'widget.dialog_label')|trans }}">
-        {# Grab handle for the mobile sheet; decorative, the header buttons do the work. #}
-        <span class="agent-widget__grip" aria-hidden="true"></span>
-
+             role="dialog" aria-label="{{ texts.assistant_name ?: (prefix ~ 'widget.dialog_label')|trans }}">
         <header class="agent-widget__head">
-            {# Hidden on mobile, where the sheet already fills the screen. #}
+            {# Hidden on mobile, where the panel already fills the screen. #}
             <button type="button" class="agent-widget__icon agent-widget__expand" data-agent-chat-target="expand"
                     data-action="agent-chat#toggleWide" aria-pressed="false"
                     aria-label="{{ (prefix ~ 'widget.expand')|trans }}">
@@ -144,8 +135,6 @@
                 <svg class="agent-widget__expand-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21v-8h2v4.6L17.6 5H13V3h8v8h-2V6.4L6.4 19H11v2H3Z"/></svg>
                 <svg class="agent-widget__expand-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 22 2 20.6 8.6 14H4v-2h8v8h-2v-4.6L3.4 22ZM12 12V4h2v4.6L20.6 2 22 3.4 15.4 10H20v2h-8Z"/></svg>
             </button>
-
-            <strong class="agent-widget__title">{{ texts.assistant_name ?: (prefix ~ 'widget.title')|trans({'%channel%': sylius.channel.name}) }}</strong>
 
             <div class="agent-widget__actions">
                 {% if texts.new_chat_button %}
@@ -175,39 +164,51 @@
         <template data-agent-chat-target="indicator">{% include '@OdiseoSyliusShoppingAssistantPlugin/shop/activity_indicator.html.twig' %}</template>
 
         <div class="agent-widget__thread" data-agent-chat-target="thread" data-action="scroll->agent-chat#trackScroll" aria-live="polite">
+            {# The store's own logo, the same template as its header. It stays when the welcome goes. #}
+            <div class="agent-widget__brand" data-agent-chat-target="brand">{% include '@SyliusShop/shared/logo.html.twig' %}</div>
+
             <div class="agent-widget__welcome" data-agent-chat-target="welcome">
                 <p class="agent-widget__welcome-title">{{ texts.welcome_title ?: (prefix ~ 'widget.welcome.title')|trans }}</p>
                 <p>{{ texts.welcome_body ?: (prefix ~ 'widget.welcome.body')|trans }}</p>
             </div>
-        </div>
 
-        {# Starter chips: the channel's when it set any, else from the translations; each turn
-           replaces them. A chip without a translation is skipped, so `fifth` is optional. #}
-        <div class="agent-widget__chips" data-agent-chat-target="chips" data-action="click->agent-chat#pick">
-            {% if texts.starter_chips is not empty %}
-                {% for label in texts.starter_chips %}
-                    <button type="button" class="agent-chip">{{ label }}</button>
-                {% endfor %}
-            {% else %}
-                {% for chip in ['first', 'second', 'third', 'fourth', 'fifth'] %}
-                    {% set chip_key = prefix ~ 'widget.chips.' ~ chip %}
-                    {% set label = chip_key|trans %}
-                    {% if label != chip_key %}
+            {# Starter chips: the channel's when it set any, else from the translations. Each turn
+               replaces them and moves them below its answer. A chip without a translation is
+               skipped, so `fifth` is optional. #}
+            <div class="agent-widget__chips" data-agent-chat-target="chips" data-action="click->agent-chat#pick">
+                {% if texts.starter_chips is not empty %}
+                    {% for label in texts.starter_chips %}
                         <button type="button" class="agent-chip">{{ label }}</button>
-                    {% endif %}
-                {% endfor %}
-            {% endif %}
+                    {% endfor %}
+                {% else %}
+                    {% for chip in ['first', 'second', 'third', 'fourth', 'fifth'] %}
+                        {% set chip_key = prefix ~ 'widget.chips.' ~ chip %}
+                        {% set label = chip_key|trans %}
+                        {% if label != chip_key %}
+                            <button type="button" class="agent-chip">{{ label }}</button>
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+            </div>
         </div>
 
-        <form class="agent-widget__composer" data-agent-chat-target="form" data-action="agent-chat#send">
-            <label class="visually-hidden" for="agent-chat-input">{{ (prefix ~ 'widget.input.label')|trans }}</label>
-            <textarea id="agent-chat-input" rows="1" maxlength="1000" autocomplete="off"
-                      placeholder="{{ (prefix ~ 'widget.input.placeholder')|trans }}"
-                      data-agent-chat-target="input"
-                      data-action="keydown->agent-chat#keydown input->agent-chat#draft"></textarea>
-            <button type="submit" class="agent-widget__send" data-agent-chat-target="submit" aria-label="{{ (prefix ~ 'widget.send')|trans }}" disabled>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        <div class="agent-widget__foot">
+            {# Back to the latest message, shown once the reader scrolled up. #}
+            <button type="button" class="agent-widget__jump" data-agent-chat-target="jump" data-action="agent-chat#jump"
+                    aria-label="{{ (prefix ~ 'widget.jump')|trans }}" title="{{ (prefix ~ 'widget.jump')|trans }}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
             </button>
-        </form>
+
+            <form class="agent-widget__composer" data-agent-chat-target="form" data-action="agent-chat#send">
+                <label class="visually-hidden" for="agent-chat-input">{{ (prefix ~ 'widget.input.label')|trans }}</label>
+                <textarea id="agent-chat-input" rows="1" maxlength="1000" autocomplete="off"
+                          placeholder="{{ (prefix ~ 'widget.input.placeholder')|trans }}"
+                          data-agent-chat-target="input"
+                          data-action="keydown->agent-chat#keydown input->agent-chat#draft"></textarea>
+                <button type="submit" class="agent-widget__send" data-agent-chat-target="submit" aria-label="{{ (prefix ~ 'widget.send')|trans }}" disabled>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+                </button>
+            </form>
+        </div>
     </section>
 </div>

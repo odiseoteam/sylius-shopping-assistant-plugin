@@ -17,7 +17,7 @@ import { clearTranscript, loadTranscript, rememberPanelOpen, rememberPanelWide, 
  * each turn and restored on the next page load, since the shop is not a SPA.
  */
 export default class extends Controller {
-  static targets = ['panel', 'launcher', 'thread', 'welcome', 'chips', 'form', 'input', 'submit', 'indicator', 'expand', 'cartCount', 'veil', 'newChat'];
+  static targets = ['panel', 'launcher', 'thread', 'brand', 'welcome', 'chips', 'form', 'input', 'submit', 'indicator', 'expand', 'cartCount', 'newChat', 'jump'];
   static values = {
     principal: String, sessionUrl: String, chatUrl: String, cartAddUrl: String, cartUrl: String, cartCountUrl: String, showcase: Object,
     // Strings translated by Symfony, plus the channel's locale and currency for prices.
@@ -28,11 +28,29 @@ export default class extends Controller {
     linkHosts: Array,
   };
 
-  // Errors that come with the store's contact; a reached cap would fail again, so it has no retry.
-  static CONTACT_ERRORS = ['budget_exceeded', 'too_many_messages', 'turn_failed', 'not_configured', 'unavailable'];
+  // Errors after which the chat cannot go on here: the composer gives way to the store's contact.
+  static CLOSING_ERRORS = ['budget_exceeded', 'not_configured'];
+  // Errors that pass by waiting, so they have no retry.
+  static WAIT_ERRORS = ['too_many_messages', 'too_many_sessions', 'too_many_cart_changes'];
+  static ERROR_ICONS = { retry: 'retry', wait: 'clock', offline: 'offline' };
+  // 24×24 stroke paths; the ones in FILLED_ICONS are filled brand marks.
+  static FILLED_ICONS = ['whatsapp'];
+  static ICONS = {
+    retry: 'M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5',
+    clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',
+    offline: 'M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01M3 3l18 18',
+    // WhatsApp's mark, from Simple Icons (CC0).
+    whatsapp: 'M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z',
+    mail: 'M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 7l9 6 9-6',
+    phone: 'M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z',
+    link: 'M7 17 17 7M8 7h9v9',
+  };
 
   static STORAGE_KEY = 'shopping_assistant.session';
   static STICK_PX = 96;
+  static JUMP_MS = 600;
+  static LAUNCHER_FOLD_MS = 8000;
+  static LAUNCHER_FOLD_PX = 100;
   static INPUT_MAX_LINES = 6;
   static SHOP_CART_EVENTS = ['sylius:shop:cart_changed', 'sylius:shop:cart_cleared'];
 
@@ -41,9 +59,10 @@ export default class extends Controller {
     this.sessionId = null;
     this.open = false;
     this.wide = wasPanelWide();
-    this.stick = true;
+    this.setStick(true);
     this.lastMessage = null;
     this.turn = null;
+    this.closedNode = null;
     this.items = [];
     // What a new conversation starts from: the welcome and the starter chips, before a turn removes them.
     this.blankThread = this.hasWelcomeTarget ? this.welcomeTarget.cloneNode(true) : null;
@@ -56,6 +75,7 @@ export default class extends Controller {
     this.onShopCartChanged = () => this.refreshCartCount();
     document.addEventListener('agent:cart-updated', this.onCartUpdated);
     this.constructor.SHOP_CART_EVENTS.forEach((name) => document.addEventListener(name, this.onShopCartChanged));
+    this.watchLauncherFold();
     if ((this.showcaseValue.cards ?? []).length > 0) {
       this.mountShowcase();
       return;
@@ -66,8 +86,37 @@ export default class extends Controller {
   disconnect() {
     document.removeEventListener('agent:cart-updated', this.onCartUpdated);
     this.constructor.SHOP_CART_EVENTS.forEach((name) => document.removeEventListener(name, this.onShopCartChanged));
+    this.stopLauncherFold();
     clearTimeout(this.draftTimer);
     clearTimeout(this.leaveTimer);
+  }
+
+  // The launcher folds to its icon (on mobile, see the styles) once the page scrolls or after a
+  // while, and stays folded until the next page.
+  watchLauncherFold() {
+    if (!this.hasLauncherTarget) return;
+    let lastY = window.scrollY;
+    let travelled = 0;
+    this.onPageScroll = () => {
+      const delta = Math.abs(window.scrollY - lastY);
+      lastY = window.scrollY;
+      // A jump of more than a screen is the browser restoring the position, not the reader.
+      if (delta > window.innerHeight) return;
+      travelled += delta;
+      if (travelled > this.constructor.LAUNCHER_FOLD_PX) this.foldLauncher();
+    };
+    window.addEventListener('scroll', this.onPageScroll, { passive: true });
+    this.foldTimer = setTimeout(() => this.foldLauncher(), this.constructor.LAUNCHER_FOLD_MS);
+  }
+
+  foldLauncher() {
+    this.launcherTarget.classList.add('is-folded');
+    this.stopLauncherFold();
+  }
+
+  stopLauncherFold() {
+    window.removeEventListener('scroll', this.onPageScroll);
+    clearTimeout(this.foldTimer);
   }
 
   // Showcase page (dev): every card with a ready payload, no session or turn. Read-only:
@@ -76,6 +125,7 @@ export default class extends Controller {
     this.readonly = true;
     document.body.classList.add('agent-showcase');
     if (this.hasWelcomeTarget) this.welcomeTarget.remove();
+    if (this.hasBrandTarget) this.brandTarget.remove();
     this.threadTarget.append(this.element('p', 'activity', 'agent-showcase__label'));
     const busy = this.activityLine();
     busy.message.textContent = this.t('tool.search_products');
@@ -134,7 +184,6 @@ export default class extends Controller {
   // instead of shrinking and sliding at once; the classes reset once it is out of sight.
   leave() {
     const panel = this.panelTarget;
-    if (this.hasVeilTarget) this.veilTarget.classList.remove('is-shown');
     panel.classList.add('is-leaving', 'is-entering');
     clearTimeout(this.leaveTimer);
     this.leaveTimer = setTimeout(() => {
@@ -164,7 +213,6 @@ export default class extends Controller {
   renderWide() {
     const wide = this.open && this.wide === true;
     this.panelTarget.classList.toggle('is-wide', wide);
-    if (this.hasVeilTarget) this.veilTarget.classList.toggle('is-shown', wide);
     if (!this.hasExpandTarget) return;
     this.expandTarget.setAttribute('aria-pressed', String(wide));
     this.expandTarget.setAttribute('aria-label', this.t(wide ? 'widget.collapse' : 'widget.expand'));
@@ -247,7 +295,7 @@ export default class extends Controller {
 
   async submit(text) {
     const message = text.trim();
-    if (message === '' || this.busy) return;
+    if (message === '' || this.busy || this.closedNode) return;
     if (this.readonly) {
       this.showPrefill(message);
       return;
@@ -256,20 +304,27 @@ export default class extends Controller {
     this.inputTarget.value = '';
     this.draft();
     this.clearChips();
-    this.lastMessage = message;
-    this.stick = true;
     if (this.hasWelcomeTarget) this.welcomeTarget.remove();
+    // A new message leaves the earlier errors behind: only the last reply can be retried.
+    for (const button of this.threadTarget.querySelectorAll('.agent-error__retry')) button.remove();
     this.items.push({ kind: 'user', text: message });
     this.refreshNewChat();
     this.appendUser(message);
+    await this.ask(message);
+  }
+
+  async ask(message, retry = false) {
+    this.lastMessage = message;
+    this.setStick(true);
     this.openTurn();
     this.setBusy(true);
 
     try {
-      await this.stream(message);
+      await this.stream(message, retry);
     } catch (error) {
       // A refused session start (429) carries the server's reason; anything else is the network.
-      this.appendError(this.errorText(error?.data, this.t('error.js.connection_lost')), this.errorOptions(error?.data));
+      const data = error?.data?.code ? error.data : null;
+      this.appendError(this.errorText(data, this.t('error.js.connection_lost')), data ? this.errorOptions(data) : { kind: 'offline' });
     } finally {
       this.closeTurn();
       this.setBusy(false);
@@ -277,22 +332,34 @@ export default class extends Controller {
     }
   }
 
+  // The failed reply goes and the same question is answered again under it; the server does not
+  // store it twice.
   retry() {
-    if (this.lastMessage) this.submit(this.lastMessage);
+    if (!this.lastMessage || this.busy || this.closedNode) return;
+    if (this.items[this.items.length - 1]?.kind === 'assistant') {
+      this.items.pop();
+      [...this.threadTarget.querySelectorAll(':scope > .agent-turn')].pop()?.remove();
+    }
+    this.ask(this.lastMessage, true);
   }
 
   // A new conversation: the thread and the session are dropped, the cart stays. The old
-  // conversation is still on the server.
+  // conversation is still on the server. The store's logo stays at the top.
   startOver() {
     if (this.busy) return;
     this.forgetSession();
     this.items = [];
     this.lastMessage = null;
     this.turn = null;
-    this.threadTarget.replaceChildren(...(this.blankThread ? [this.blankThread.cloneNode(true)] : []));
+    this.reopen();
+    this.threadTarget.replaceChildren(
+      ...(this.hasBrandTarget ? [this.brandTarget] : []),
+      ...(this.blankThread ? [this.blankThread.cloneNode(true)] : []),
+      this.chipsTarget,
+    );
     this.chipsTarget.replaceChildren(...this.starterChips.map((chip) => chip.cloneNode(true)));
     this.refreshNewChat();
-    this.stick = true;
+    this.setStick(true);
     this.inputTarget.focus();
   }
 
@@ -304,9 +371,9 @@ export default class extends Controller {
 
   // -- transport ----------------------------------------------------------------
 
-  async stream(message) {
+  async stream(message, retry = false) {
     const sessionId = await this.session();
-    let response = await this.post(sessionId, message);
+    let response = await this.post(sessionId, message, retry);
 
     if (response.status === 401) {
       // Expired session or new principal: open another one and retry once.
@@ -317,12 +384,12 @@ export default class extends Controller {
     return this.consume(response);
   }
 
-  post(sessionId, message) {
+  post(sessionId, message, retry = false) {
     return fetch(this.chatUrlValue, {
       method: 'POST',
       credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json', 'X-Session-Id': sessionId },
-      body: JSON.stringify({ message, page: this.page() }),
+      body: JSON.stringify({ message, page: this.page(), ...(retry ? { retry: true } : {}) }),
     });
   }
 
@@ -525,7 +592,8 @@ export default class extends Controller {
     this.items = items;
     this.refreshNewChat();
     if (this.hasWelcomeTarget) this.welcomeTarget.remove();
-    for (const item of items) this.replay(item);
+    this.clearChips();
+    items.forEach((item, index) => this.replay(item, index === items.length - 1));
 
     const last = items[items.length - 1];
     if (last.kind === 'assistant' && (last.chips ?? []).length > 0) this.renderChips(last.chips);
@@ -535,7 +603,7 @@ export default class extends Controller {
     this.scroll(true);
   }
 
-  replay(item) {
+  replay(item, last = false) {
     if (item.kind === 'user') {
       this.appendUser(item.text);
       return;
@@ -554,7 +622,9 @@ export default class extends Controller {
         card.dataset.component = segment.component;
         segments.append(card);
       } else if (segment.type === 'error') {
-        segments.append(this.errorNode(segment.text, segment));
+        // The chat closed there; the server decides again whether it goes on now.
+        const kind = segment.kind ?? (segment.retry === false ? 'closing' : 'retry');
+        segments.append(kind === 'closing' ? this.errorNode(this.t('error.js.unanswered'), 'retry', last) : this.errorNode(segment.text, kind, last));
       }
     }
     node.append(segments);
@@ -1115,6 +1185,7 @@ export default class extends Controller {
     node.append(this.element('p', this.t('card.checkout.footnote'), 'agent-checkout__foot'));
   }
 
+  // Below the latest answer, so they scroll away with it.
   renderChips(chips) {
     this.clearChips();
     chips.forEach((chip, index) => {
@@ -1123,6 +1194,8 @@ export default class extends Controller {
       button.style.animationDelay = `${index * 70}ms`;
       this.chipsTarget.append(button);
     });
+    this.threadTarget.append(this.chipsTarget);
+    this.scroll();
   }
 
   // -- thread ------------------------------------------------------------------
@@ -1165,39 +1238,103 @@ export default class extends Controller {
 
   errorOptions(data) {
     const code = data?.code ?? null;
-    return {
-      contacts: this.constructor.CONTACT_ERRORS.includes(code),
-      retry: code !== 'budget_exceeded',
-    };
+    if (this.constructor.CLOSING_ERRORS.includes(code)) return { kind: 'closing' };
+    if (this.constructor.WAIT_ERRORS.includes(code)) return { kind: 'wait' };
+    return { kind: 'retry' };
   }
 
-  appendError(message, { contacts = false, retry = true } = {}) {
+  appendError(message, { kind = 'retry' } = {}) {
     if (!this.turn) this.openTurn();
-    this.turn.record.segments.push({ type: 'error', text: message, contacts, retry });
-    this.turn.segments.append(this.errorNode(message, { contacts, retry }));
+    this.turn.record.segments.push({ type: 'error', text: message, kind });
+    if (kind === 'closing') {
+      this.close(message);
+    } else {
+      this.turn.segments.append(this.errorNode(message, kind));
+    }
     this.turn.text = null;
     this.clearActivity();
     this.scroll();
   }
 
-  errorNode(message, { contacts = false, retry = true } = {}) {
-    const node = this.element('div', undefined, 'agent-error');
+  // A line in the turn: retry, wait, or offline (the connection dropped).
+  errorNode(message, kind = 'retry', retry = true) {
+    const node = this.element('div', undefined, `agent-error agent-error--${kind}`);
     node.setAttribute('role', 'alert');
-    const body = this.element('div', undefined, 'agent-error__body');
-    body.append(this.element('span', message));
-    const contact = contacts ? this.contactLine() : null;
-    if (contact) {
-      node.classList.add('agent-error--contact');
-      body.append(contact);
-    }
-    node.append(body);
-    if (retry) {
+    const text = this.element('span', message, 'agent-error__text');
+    if (retry && kind !== 'wait') {
       const button = this.element('button', this.t('card.retry'), 'agent-error__retry');
       button.type = 'button';
       button.addEventListener('click', () => this.retry());
-      node.append(button);
+      text.append(' ', button);
     }
+    node.append(this.icon(this.constructor.ERROR_ICONS[kind] ?? 'retry'), text);
     return node;
+  }
+
+  // The composer gives way to the store's contact until the page reloads: by then the cap may
+  // have lifted, and the next message asks the server again.
+  close(reason) {
+    if (this.closedNode) return;
+    this.clearChips();
+    this.closedNode = this.closedCard(reason);
+    this.formTarget.hidden = true;
+    this.formTarget.after(this.closedNode);
+  }
+
+  reopen() {
+    this.closedNode?.remove();
+    this.closedNode = null;
+    this.formTarget.hidden = false;
+  }
+
+  // What happened as the title, the way on below it; the first contact link is the main button.
+  closedCard(reason) {
+    const node = this.element('div', undefined, 'agent-closed');
+    node.setAttribute('role', 'status');
+    node.append(
+      this.element('p', reason, 'agent-closed__title'),
+      this.element('p', this.t('error.closed.text'), 'agent-closed__text'),
+    );
+    Object.entries(this.contactLinksValue).forEach(([name, link], index) => node.append(this.contactLink(name, link, index === 0)));
+    return node;
+  }
+
+  contactLink(name, { label, url, detail }, primary) {
+    const item = this.element('div', undefined, 'agent-closed__contact');
+    const link = this.element('a', undefined, primary ? 'agent-closed__link agent-closed__link--primary' : 'agent-closed__link');
+    link.href = url;
+    link.dataset.contact = name;
+    if (url.startsWith('https:')) {
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+    }
+    link.append(this.icon(this.contactIcon(url)), this.element('span', label));
+    item.append(link);
+    if (detail) item.append(this.element('span', detail, 'agent-closed__detail'));
+    return item;
+  }
+
+  contactIcon(url) {
+    if (url.startsWith('mailto:')) return 'mail';
+    if (url.startsWith('tel:')) return 'phone';
+    try {
+      if (/(^|\.)(wa\.me|whatsapp\.com)$/.test(new URL(url).hostname)) return 'whatsapp';
+    } catch {
+      // A malformed link gets the generic icon.
+    }
+    return 'link';
+  }
+
+  icon(name) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.classList.add('agent-icon');
+    if (this.constructor.FILLED_ICONS.includes(name)) svg.classList.add('agent-icon--filled');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', this.constructor.ICONS[name]);
+    svg.append(path);
+    return svg;
   }
 
   // The links a reply may keep: the allowed hosts plus the contact links' hosts, and mailto:/tel:
@@ -1217,41 +1354,6 @@ export default class extends Controller {
     return { linkHosts: hosts, contacts };
   }
 
-  // The translated sentence with each %name% as that contact link's button; the links it leaves
-  // out follow it. An unknown %name% is dropped. Null when the channel has no contact.
-  contactLine() {
-    const links = this.contactLinksValue;
-    if (Object.keys(links).length === 0) return null;
-
-    const line = this.element('p', undefined, 'agent-error__contact-line');
-    const placed = new Set();
-    for (const part of this.t('error.contact.text').split(/(%[a-z0-9_]+%)/)) {
-      const name = /^%([a-z0-9_]+)%$/.exec(part)?.[1];
-      if (!name) {
-        line.append(part);
-      } else if (Object.hasOwn(links, name)) {
-        line.append(this.contactLink(links[name]));
-        placed.add(name);
-      } else {
-        console.warn(`Contact link %${name}% is not configured.`);
-      }
-    }
-    for (const [name, link] of Object.entries(links)) {
-      if (!placed.has(name)) line.append(' ', this.contactLink(link));
-    }
-    return line;
-  }
-
-  contactLink({ label, url }) {
-    const link = this.element('a', label, 'agent-error__contact');
-    link.href = url;
-    if (url.startsWith('https:')) {
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-    }
-    return link;
-  }
-
   clearChips() {
     this.chipsTarget.replaceChildren();
   }
@@ -1267,8 +1369,25 @@ export default class extends Controller {
 
   // Follow the answer while the reader is at the bottom; stay put if they scrolled up.
   trackScroll() {
+    if (this.jumping) return;
     const node = this.threadTarget;
-    this.stick = node.scrollHeight - node.scrollTop - node.clientHeight < this.constructor.STICK_PX;
+    this.setStick(node.scrollHeight - node.scrollTop - node.clientHeight < this.constructor.STICK_PX);
+  }
+
+  // The jump button shows while the reader is away from the bottom.
+  setStick(stick) {
+    this.stick = stick;
+    if (this.hasJumpTarget) this.jumpTarget.classList.toggle('is-shown', !stick);
+  }
+
+  // Back to the latest message. The smooth scroll's own events would show the button again.
+  jump() {
+    this.setStick(true);
+    this.jumping = true;
+    clearTimeout(this.jumpTimer);
+    this.jumpTimer = setTimeout(() => { this.jumping = false; }, this.constructor.JUMP_MS);
+    const smooth = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    this.threadTarget.scrollTo({ top: this.threadTarget.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
   }
 
   scroll(force = false) {

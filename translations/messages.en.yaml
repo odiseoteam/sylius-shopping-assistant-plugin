@@ -67,12 +67,12 @@ odiseo_shopping_assistant:
         widget:
             launcher: 'Ask the assistant'
             dialog_label: 'Shopping assistant'
-            title: '%channel% assistant'
             close: 'Close'
             expand: 'Expand'
             collapse: 'Collapse'
             cart: 'View cart'
             new_chat: 'New conversation'
+            jump: 'Go to the latest message'
             welcome:
                 title: 'What are you looking for?'
                 body: "Tell me what you need and who it's for, or ask about an order."
@@ -164,28 +164,31 @@ odiseo_shopping_assistant:
         error:
             # Raised by the widget itself.
             js:
-                connection_lost: 'Connection lost. Try again.'
+                connection_lost: 'The connection dropped.'
                 unavailable: "The assistant isn't available right now."
                 session_expired: 'This chat expired. Send a message to start a new one.'
                 add_refused: "Couldn't add it. Ask the assistant."
+                # A message whose turn hit a cap, seen again after a reload.
+                unanswered: "I didn't get to answer this message."
 
-            # Codes the routes return as `{code, message}`. Without a key here, the widget shows `message`.
+            # The title of the card that replaces the composer, one per cap.
             limit:
                 session: 'This conversation has reached its limit.'
                 client: "You have reached today's limit of questions."
                 day: 'The assistant is not available for the rest of the day.'
                 month: 'The assistant is not available for now.'
-            contact:
-                # %name% places the contact link of that name; the ones it leaves out follow.
-                text: 'You can reach us here:'
+            # Below that title, above the contact links.
+            closed:
+                text: 'Write to us and someone from the team will help you.'
 
+            # Codes the routes return as `{code, message}`. Without a key here, the widget shows `message`.
             http:
                 too_many_sessions: 'Too many chats from this connection. Try again later.'
-                too_many_messages: "You're sending messages too fast. Wait a moment."
+                too_many_messages: "You're typing too fast. Wait a few seconds and send it again."
                 empty_message: 'Write a message first.'
-                not_configured: "The assistant isn't set up yet."
-                turn_failed: 'Something went wrong. Try again in a moment.'
-                budget_exceeded: 'This chat reached its limit. Try again later.'
+                not_configured: "The assistant isn't available right now."
+                turn_failed: "I couldn't answer this time."
+                budget_exceeded: 'This conversation has reached its limit.'
                 too_many_cart_changes: 'Too many cart changes. Wait a moment.'
                 missing_product: 'No product selected.'
                 out_of_stock: 'Not enough stock.'

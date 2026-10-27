@@ -6,7 +6,7 @@ const STORAGE_KEY = 'shopping_assistant.session';
 
 const widget = (principal, extra = '') => `
   <div data-controller="agent-chat" ${extra}
-       data-agent-chat-i18n-value='{"card.add":"Add","card.retry":"Retry","error.limit.month":"Not available for now.","error.http.turn_failed":"Something went wrong.","error.contact.text":"Write to %whatsapp% or %email% %instagram%."}'
+       data-agent-chat-i18n-value='{"card.add":"Add","card.retry":"Retry","error.http.turn_failed":"Something went wrong.","error.http.too_many_messages":"Too fast.","error.js.unanswered":"Unanswered.","error.limit.month":"Not available for now.","error.closed.text":"Write to us."}'
        data-agent-chat-principal-value="${principal}"
        data-agent-chat-session-url-value="/agent/session"
        data-agent-chat-chat-url-value="/agent/chat"
@@ -16,8 +16,12 @@ const widget = (principal, extra = '') => `
       <button data-agent-chat-target="newChat" data-action="agent-chat#startOver" hidden></button>
       <span data-agent-chat-target="status"></span>
       <template data-agent-chat-target="indicator"><i></i></template>
-      <div data-agent-chat-target="thread"><div data-agent-chat-target="welcome">Welcome</div></div>
-      <div data-agent-chat-target="chips" data-action="click->agent-chat#pick"><button type="button" class="agent-chip">Track my order</button></div>
+      <div data-agent-chat-target="thread" data-action="scroll->agent-chat#trackScroll">
+        <div data-agent-chat-target="brand">Logo</div>
+        <div data-agent-chat-target="welcome">Welcome</div>
+        <div data-agent-chat-target="chips" data-action="click->agent-chat#pick"><button type="button" class="agent-chip">Track my order</button></div>
+      </div>
+      <button type="button" data-agent-chat-target="jump" data-action="agent-chat#jump"></button>
       <form data-agent-chat-target="form" data-action="agent-chat#send">
         <textarea data-agent-chat-target="input"></textarea>
         <button type="submit" data-agent-chat-target="submit"></button>
@@ -70,7 +74,7 @@ afterEach(() => {
   delete window.bootstrap;
 });
 
-const CONTACT = `data-agent-chat-contact-links-value='{"email":{"label":"info@shop.test","url":"mailto:info@shop.test"},"whatsapp":{"label":"WhatsApp","url":"https://wa.me/5491100000000"},"phone":{"label":"Call","url":"tel:+5491100000000"}}'`;
+const CONTACT = `data-agent-chat-contact-links-value='{"email":{"label":"info@shop.test","url":"mailto:info@shop.test"},"whatsapp":{"label":"WhatsApp","url":"https://wa.me/5491100000000"},"phone":{"label":"Call","url":"tel:+5491100000000","detail":"Mon to Fri"}}'`;
 
 const failWith = (error) => {
   globalThis.fetch = vi.fn(async (url) => {
@@ -81,33 +85,118 @@ const failWith = (error) => {
 };
 
 describe('agent chat widget', () => {
-  it('offers the store contact and no retry when a shared cap is reached', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  it('closes the chat with the store contact when a cap is reached', async () => {
     failWith({ code: 'budget_exceeded', message: 'limit', limit: 'month' });
     await mount('guest', CONTACT);
     await send('Trees');
 
-    await vi.waitFor(() => expect(document.querySelector('.agent-error')).not.toBeNull());
-    const error = document.querySelector('.agent-error');
-    expect(error.textContent).toContain('Not available for now.');
-    expect(error.querySelector('.agent-error__contact-line')?.textContent).toBe('Write to WhatsApp or info@shop.test . Call');
-    const [whatsapp, email, call] = error.querySelectorAll('.agent-error__contact');
-    expect([whatsapp?.textContent, whatsapp?.getAttribute('href'), whatsapp?.rel]).toEqual(['WhatsApp', 'https://wa.me/5491100000000', 'noopener noreferrer']);
-    expect([email?.getAttribute('href'), email?.target]).toEqual(['mailto:info@shop.test', '']);
-    expect([call?.textContent, call?.getAttribute('href')]).toEqual(['Call', 'tel:+5491100000000']);
-    expect(warn).toHaveBeenCalledWith('Contact link %instagram% is not configured.');
-    warn.mockRestore();
-    expect(error.querySelector('.agent-error__retry')).toBeNull();
+    await vi.waitFor(() => expect(document.querySelector('.agent-closed')).not.toBeNull());
+    const closed = document.querySelector('.agent-closed');
+    expect(document.querySelector('form').hidden).toBe(true);
+    expect(closed.querySelector('.agent-closed__title').textContent).toBe('Not available for now.');
+    expect(closed.querySelector('.agent-closed__text').textContent).toBe('Write to us.');
+    const [email, whatsapp, call] = closed.querySelectorAll('.agent-closed__link');
+    expect([email.textContent, email.getAttribute('href'), email.target, email.dataset.contact]).toEqual(['info@shop.test', 'mailto:info@shop.test', '', 'email']);
+    expect(email.classList.contains('agent-closed__link--primary')).toBe(true);
+    expect([whatsapp.getAttribute('href'), whatsapp.rel]).toEqual(['https://wa.me/5491100000000', 'noopener noreferrer']);
+    expect(whatsapp.classList.contains('agent-closed__link--primary')).toBe(false);
+    expect([call.textContent, call.getAttribute('href')]).toEqual(['Call', 'tel:+5491100000000']);
+    expect(closed.querySelector('.agent-closed__detail').textContent).toBe('Mon to Fri');
+    expect(document.querySelector('.agent-error')).toBeNull();
+
+    globalThis.fetch.mockClear();
+    await send('Again');
+    expect(globalThis.fetch).not.toHaveBeenCalled();
   });
 
-  it('keeps the retry beside the contact when the turn failed', async () => {
+  it('asks the server again after a reload instead of staying closed', async () => {
+    failWith({ code: 'budget_exceeded', message: 'limit', limit: 'session' });
+    await mount('guest', CONTACT);
+    await send('Trees');
+    await vi.waitFor(() => expect(document.querySelector('.agent-closed')).not.toBeNull());
+
+    application.stop();
+    await mount('guest', CONTACT);
+
+    await vi.waitFor(() => expect(document.querySelector('.agent-error')).not.toBeNull());
+    expect(document.querySelector('.agent-closed')).toBeNull();
+    expect(document.querySelector('form').hidden).toBe(false);
+    expect(document.querySelector('.agent-error__text').textContent).toBe('Unanswered. Retry');
+    expect(document.querySelector('.agent-error__retry')).not.toBeNull();
+  });
+
+  it('keeps the retry and the composer when the turn failed', async () => {
     failWith({ code: 'turn_failed', message: 'failed' });
     await mount('guest', CONTACT);
     await send('Trees');
 
     await vi.waitFor(() => expect(document.querySelector('.agent-error')).not.toBeNull());
-    expect(document.querySelector('.agent-error').textContent).toContain('Something went wrong.');
-    expect(document.querySelectorAll('.agent-error__contact')).toHaveLength(3);
+    const error = document.querySelector('.agent-error');
+    expect(error.classList.contains('agent-error--retry')).toBe(true);
+    expect(error.textContent).toContain('Something went wrong.');
+    expect(error.querySelector('.agent-error__retry')).not.toBeNull();
+    expect(document.querySelector('.agent-closed')).toBeNull();
+    expect(document.querySelector('form').hidden).toBe(false);
+  });
+
+  it('retries in place, without repeating the question', async () => {
+    const bodies = [];
+    let calls = 0;
+    globalThis.fetch = vi.fn(async (url, init) => {
+      if (url === '/agent/session') return Response.json({ session_id: 'session-1', guest: true }, { status: 201 });
+      bodies.push(JSON.parse(init.body));
+      calls += 1;
+
+      return calls === 1
+        ? sse(['error', { code: 'turn_failed', message: 'failed' }], ['turn_complete', {}])
+        : sse(['text_delta', { text: 'Cheaper ones.' }], ['turn_complete', {}]);
+    });
+    await mount('guest');
+    await send('Cheaper ones');
+    await vi.waitFor(() => expect(document.querySelector('.agent-error__retry')).not.toBeNull());
+
+    document.querySelector('.agent-error__retry').click();
+
+    await vi.waitFor(() => expect(document.querySelector('.agent-text')?.textContent).toBe('Cheaper ones.'));
+    expect(document.querySelectorAll('.agent-user')).toHaveLength(1);
+    expect(document.querySelector('.agent-error')).toBeNull();
+    expect(bodies.map((body) => body.retry ?? false)).toEqual([false, true]);
+    expect(bodies[1].message).toBe('Cheaper ones');
+  });
+
+  it('keeps the retry only on the last reply', async () => {
+    failWith({ code: 'turn_failed', message: 'failed' });
+    await mount('guest');
+    await send('Trees');
+    await vi.waitFor(() => expect(document.querySelectorAll('.agent-error')).toHaveLength(1));
+    await send('Lights');
+
+    await vi.waitFor(() => expect(document.querySelectorAll('.agent-error')).toHaveLength(2));
+    const [first, second] = document.querySelectorAll('.agent-error');
+    expect(first.querySelector('.agent-error__retry')).toBeNull();
+    expect(second.querySelector('.agent-error__retry')).not.toBeNull();
+  });
+
+  it('asks to wait, with no retry, when messages come too fast', async () => {
+    failWith({ code: 'too_many_messages', message: 'slow down' });
+    await mount('guest');
+    await send('Trees');
+
+    await vi.waitFor(() => expect(document.querySelector('.agent-error--wait')).not.toBeNull());
+    expect(document.querySelector('.agent-error').textContent).toBe('Too fast.');
+    expect(document.querySelector('.agent-error__retry')).toBeNull();
+  });
+
+  it('marks a dropped connection apart', async () => {
+    globalThis.fetch = vi.fn(async (url) => {
+      if (url === '/agent/session') return Response.json({ session_id: 'session-1', guest: true }, { status: 201 });
+
+      throw new TypeError('Failed to fetch');
+    });
+    await mount('guest');
+    await send('Trees');
+
+    await vi.waitFor(() => expect(document.querySelector('.agent-error--offline')).not.toBeNull());
     expect(document.querySelector('.agent-error__retry')).not.toBeNull();
   });
 
@@ -125,14 +214,14 @@ describe('agent chat widget', () => {
     expect(links).toEqual(['https://wa.me/5491100000000', 'tel:11-0000-0000']);
   });
 
-  it('shows the error alone when the channel has no contact', async () => {
+  it('closes without buttons when the channel has no contact', async () => {
     failWith({ code: 'budget_exceeded', message: 'limit', limit: 'month' });
     await mount('guest');
     await send('Trees');
 
-    await vi.waitFor(() => expect(document.querySelector('.agent-error')).not.toBeNull());
-    expect(document.querySelector('.agent-error__contact-line')).toBeNull();
-    expect(document.querySelector('.agent-error--contact')).toBeNull();
+    await vi.waitFor(() => expect(document.querySelector('.agent-closed')).not.toBeNull());
+    expect(document.querySelector('.agent-closed__text').textContent).toBe('Write to us.');
+    expect(document.querySelector('.agent-closed__link')).toBeNull();
   });
 
   it('opens a session, streams the reply and renders the card', async () => {
@@ -168,6 +257,91 @@ describe('agent chat widget', () => {
     expect(document.querySelectorAll('.agent-user')).toHaveLength(1);
   });
 
+  it('shows the suggestions below the latest answer', async () => {
+    globalThis.fetch.mockImplementation(async (url) => {
+      if (url === '/agent/session') return Response.json({ session_id: 'session-1', guest: true }, { status: 201 });
+
+      return sse(
+        ['text_delta', { text: 'Here is a tee.' }],
+        ['ui', { component: 'suggestions', payload: { suggestions: ['In red?', 'Shipping cost'] } }],
+        ['turn_complete', {}],
+      );
+    });
+    await mount('guest');
+    await send('A tee');
+
+    await vi.waitFor(() => expect(document.querySelectorAll('.agent-chip')).toHaveLength(2));
+    const thread = document.querySelector('[data-agent-chat-target="thread"]');
+    expect(thread.lastElementChild).toBe(document.querySelector('[data-agent-chat-target="chips"]'));
+    expect(thread.firstElementChild.textContent).toBe('Logo');
+  });
+
+  it('keeps the logo when a new conversation starts', async () => {
+    await mount('guest');
+    await send('A navy tee');
+    await vi.waitFor(() => expect(document.querySelector('.agent-product')).not.toBeNull());
+
+    document.querySelector('[data-agent-chat-target="newChat"]').click();
+
+    const thread = document.querySelector('[data-agent-chat-target="thread"]');
+    expect([...thread.children].map((node) => node.dataset.agentChatTarget)).toEqual(['brand', 'welcome', 'chips']);
+  });
+
+  it('folds the launcher once the reader scrolls', async () => {
+    await mount('guest');
+    const launcher = document.querySelector('[data-agent-chat-target="launcher"]');
+    const scrollTo = (y) => {
+      Object.defineProperty(window, 'scrollY', { value: y, configurable: true });
+      window.dispatchEvent(new Event('scroll'));
+    };
+
+    // The browser restoring the position is no reader.
+    scrollTo(5000);
+    scrollTo(5060);
+    expect(launcher.classList.contains('is-folded')).toBe(false);
+
+    scrollTo(5120);
+    expect(launcher.classList.contains('is-folded')).toBe(true);
+
+    // It stays folded, even back at the top.
+    scrollTo(0);
+    expect(launcher.classList.contains('is-folded')).toBe(true);
+    Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
+  });
+
+  it('folds the launcher after a while without scrolling', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    await mount('guest');
+    const launcher = document.querySelector('[data-agent-chat-target="launcher"]');
+
+    vi.advanceTimersByTime(7000);
+    expect(launcher.classList.contains('is-folded')).toBe(false);
+    vi.advanceTimersByTime(1000);
+    expect(launcher.classList.contains('is-folded')).toBe(true);
+    vi.useRealTimers();
+  });
+
+  it('shows the jump button while the reader is above the latest message', async () => {
+    await mount('guest');
+    const thread = document.querySelector('[data-agent-chat-target="thread"]');
+    const jump = document.querySelector('[data-agent-chat-target="jump"]');
+    Object.defineProperty(thread, 'scrollHeight', { value: 1000 });
+    Object.defineProperty(thread, 'clientHeight', { value: 400 });
+    thread.scrollTo = vi.fn();
+
+    Object.defineProperty(thread, 'scrollTop', { value: 100, writable: true });
+    thread.dispatchEvent(new Event('scroll'));
+    expect(jump.classList.contains('is-shown')).toBe(true);
+
+    jump.click();
+    expect(jump.classList.contains('is-shown')).toBe(false);
+    expect(thread.scrollTo).toHaveBeenCalledWith(expect.objectContaining({ top: 1000 }));
+
+    // The smooth scroll passes through the middle: the button stays hidden.
+    thread.dispatchEvent(new Event('scroll'));
+    expect(jump.classList.contains('is-shown')).toBe(false);
+  });
+
   it('restores the thread on the next page', async () => {
     await mount('guest');
     await send('A navy tee');
@@ -178,6 +352,7 @@ describe('agent chat widget', () => {
 
     expect(document.querySelector('.agent-product')?.textContent).toContain('Navy tee');
     expect(document.querySelector('[data-agent-chat-target="welcome"]')).toBeNull();
+    expect(document.querySelector('.agent-chip')).toBeNull();
   });
 
   it('adopts the guest session after sign-in', async () => {

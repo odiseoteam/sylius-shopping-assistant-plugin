@@ -151,7 +151,7 @@ final class Configuration implements ConfigurationInterface
             ->addDefaultsIfNotSet()
             ->children();
         $contact->arrayNode('links')
-            ->info('Buttons by name, such as whatsapp: { label: WhatsApp, url: \'https://wa.me/5491100000000\' }; https:, mailto: or tel:. The translation error.contact.text places them with %name%. Empty takes the channel\'s email and phone number, as email and phone.')
+            ->info('Buttons by name, such as whatsapp: { label: WhatsApp, url: \'https://wa.me/5491100000000\' }; https:, mailto: or tel:. The first one is the main button; detail is a line under its button. Empty takes the channel\'s email and phone number, as email and phone.')
             ->useAttributeAsKey('name')
             ->validate()
                 ->ifTrue(static fn (array $links): bool => [] !== array_filter(array_keys($links), static fn (int|string $name): bool => 1 !== preg_match('/^[a-z0-9_]+$/', (string) $name)))
@@ -166,6 +166,7 @@ final class Configuration implements ConfigurationInterface
                             ->thenInvalid('A contact link must start with https://, mailto: or tel:; got %s.')
                         ->end()
                     ->end()
+                    ->scalarNode('detail')->info('A line under the button, such as the address of a mailto: link.')->defaultNull()->end()
                 ->end()
             ->end();
         $access = $children->arrayNode('access')

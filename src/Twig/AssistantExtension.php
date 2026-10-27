@@ -30,7 +30,7 @@ final class AssistantExtension extends AbstractExtension
         private readonly SharedCapGate $sharedCap,
         private readonly ChannelContextInterface $channels,
         private readonly bool $newChatButton = true,
-        /** @var array<string, array{label: string, url: string}> */
+        /** @var array<string, array{label: string, url: string, detail?: ?string}> */
         private readonly array $contactLinks = [],
         /** @var list<string> */
         private readonly array $linkHosts = [],
@@ -45,7 +45,7 @@ final class AssistantExtension extends AbstractExtension
         ];
     }
 
-    /** @return array{contact_links: array<string, array{label: string, url: string}>} */
+    /** @return array{contact_links: array<string, array{label: string, url: string, detail?: ?string}>} */
     private function contact(): array
     {
         try {
@@ -75,7 +75,7 @@ final class AssistantExtension extends AbstractExtension
         return $this->preferences->enabled() && $this->access->isOpen() && !$this->sharedCap->isReached();
     }
 
-    /** @return array{assistant_name: ?string, welcome_title: ?string, welcome_body: ?string, starter_chips: list<string>, new_chat_button: bool, link_hosts: list<string>, contact_links: array<string, array{label: string, url: string}>} */
+    /** @return array{assistant_name: ?string, welcome_title: ?string, welcome_body: ?string, starter_chips: list<string>, new_chat_button: bool, link_hosts: list<string>, contact_links: array<string, array{label: string, url: string, detail?: ?string}>} */
     public function widget(): array
     {
         $texts = $this->preferences->widgetTexts() + ['new_chat_button' => $this->newChatButton, 'link_hosts' => $this->linkHosts] + $this->contact();

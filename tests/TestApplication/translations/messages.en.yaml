@@ -1,0 +1,9 @@
+odiseo_shopping_assistant:
+    shop:
+        widget:
+            chips:
+                first: 'Help me pick jeans'
+                second: 'An outfit for a summer weekend'
+                third: 'A gift for my dad under $50'
+                fourth: 'Can I exchange for another size?'
+                fifth: "Where's my order?"

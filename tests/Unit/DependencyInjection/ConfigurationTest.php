@@ -78,8 +78,12 @@ final class ConfigurationTest extends TestCase
     {
         self::assertSame(['links' => []], $this->process([])['contact']);
         self::assertSame(
-            ['whatsapp' => ['label' => 'WhatsApp', 'url' => 'https://wa.me/5491100000000']],
+            ['whatsapp' => ['label' => 'WhatsApp', 'url' => 'https://wa.me/5491100000000', 'detail' => null]],
             Dig::value($this->process(['contact' => ['links' => ['whatsapp' => ['label' => 'WhatsApp', 'url' => 'https://wa.me/5491100000000']]]]), 'contact', 'links'),
+        );
+        self::assertSame(
+            'info@shop.test',
+            $this->process(['contact' => ['links' => ['email' => ['label' => 'Email us', 'url' => 'mailto:info@shop.test', 'detail' => 'info@shop.test']]]])['contact']['links']['email']['detail'],
         );
     }
 
