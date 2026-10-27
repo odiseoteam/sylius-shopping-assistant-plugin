@@ -207,9 +207,13 @@ final class ProductMapper
     /** @return array<string, string> */
     private function attributes(ProductInterface $product, string $locale, int $max): array
     {
+        /** @var list<AttributeValueInterface> $values */
+        $values = $product->getAttributesByLocale($locale, $locale)->getValues();
+        // In the product page's order, so the store picks which ones come first.
+        usort($values, static fn (AttributeValueInterface $a, AttributeValueInterface $b): int => ($a->getAttribute()?->getPosition() ?? \PHP_INT_MAX) <=> ($b->getAttribute()?->getPosition() ?? \PHP_INT_MAX));
+
         $attributes = [];
-        /** @var AttributeValueInterface $value */
-        foreach ($product->getAttributesByLocale($locale, $locale) as $value) {
+        foreach ($values as $value) {
             $text = $this->attributeText($value, $locale);
             if (null === $text || '' === $text) {
                 continue;

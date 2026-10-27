@@ -33,7 +33,11 @@ final readonly class ShoppingAssistantConfig
      */
     public const SELLING_STYLES = [
         'off' => '',
-        'educational' => 'When someone asks for a category listed under Guides without saying what they need, list two or three of its criteria in the text, each with all its options, the first one included (for example, "Size: S, M, L or XL"), and put the answers to the first one in the chips, before showing products. When you suggest what goes with something, search the catalog for it and show it. When you say how much of something is needed, take the amount from a guide or the product\'s details, never from memory, and show the product.',
+        'educational' => <<<'TEXT'
+            - When someone asks for a category listed under Guides without saying what they need, list up to three of its criteria as bullets before showing products, each with all the options the guide gives (the example shows only the format: "- **Size:** S, M, L or XL"), and put the answers to the first one in the chips, grouped when there are more than four.
+            - Then ask one criterion per turn, in the order you listed them, until you have them all, with a way out such as "Show me options" in the chips. Do not show products until you have them all, unless the customer asks to see them.
+            - When you suggest what goes with something, search the catalog for it and show it. When you say how much of something is needed, take the amount from a guide or the product's details, never from memory, and show the product.
+            TEXT,
     ];
 
     /**

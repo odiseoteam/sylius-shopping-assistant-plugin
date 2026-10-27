@@ -8,9 +8,9 @@
         "expected": {
             "calls_tool": ["search_knowledge", "search_products"],
             "ui_components": ["products"],
-            "rubric": "PASS if the agent says what goes with jeans as the search_knowledge results state it, and shows or recommends those items from the search_products results. FAIL if it suggests items that are not in the tool results, or answers without showing any."
+            "rubric": "PASS if the products the agent shows include at least one of every kind of item the search_knowledge results name as going with jeans (a T-shirt and a cap), taken from the search_products results. FAIL if any of those kinds is missing from the products shown, even when the text names it, if it suggests items that are not in the tool results, or if it answers without showing any."
         },
-        "notes": "The jeans guide lists what goes with them; the show-what-is-needed rule makes the agent show it."
+        "notes": "The jeans guide lists what goes with them; the show-what-is-needed rule makes the agent show every one. It searches for both and sometimes shows only the T-shirts."
     },
     {
         "id": "guides-002-jeans-asks-first",

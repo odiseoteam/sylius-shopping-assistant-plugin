@@ -10,13 +10,14 @@ use Sylius\Component\Core\Model\ProductInterface;
 use Sylius\Component\Core\Model\ProductVariantInterface;
 use Sylius\Component\Core\Repository\ProductRepositoryInterface;
 use Sylius\Component\Core\Repository\ProductVariantRepositoryInterface;
+use Sylius\Component\Product\Model\ProductAttributeInterface;
 use Sylius\Component\Taxonomy\Model\TaxonInterface;
 use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Cache\ItemInterface;
 
 /**
  * Shared by the catalog readers, whatever ranks the results: details by id, resolving the
- * model's category to a taxon, and the catalog's category list.
+ * model's category to a taxon and its attribute names to codes, and the catalog's category list.
  */
 final class ProductLookup
 {
@@ -124,6 +125,38 @@ final class ProductLookup
             ?: ((($b->getRight() ?? 0) - ($b->getLeft() ?? 0)) <=> (($a->getRight() ?? 0) - ($a->getLeft() ?? 0))));
 
         return $matches[0] ?? null;
+    }
+
+    /**
+     * An attribute's code by its name on the product page (ignoring case, accents and
+     * punctuation) or by its code; null if none. Cached for an hour, like the categories.
+     */
+    public function attributeCode(string $name): ?string
+    {
+        $locale = $this->mapper->locale();
+        /** @var array<string, string> $codes */
+        $codes = $this->cache->get('shopping_assistant.attribute_codes.' . $locale, function (ItemInterface $item) use ($locale): array {
+            $item->expiresAfter(self::CATEGORIES_TTL);
+
+            /** @var list<ProductAttributeInterface> $attributes */
+            $attributes = $this->entityManager->createQueryBuilder()
+                ->select('o', 't')
+                ->from(ProductAttributeInterface::class, 'o')
+                ->leftJoin('o.translations', 't')
+                ->getQuery()
+                ->getResult();
+
+            $codes = [];
+            foreach ($attributes as $attribute) {
+                $code = (string) $attribute->getCode();
+                $codes[$this->text->fold((string) $attribute->getTranslation($locale)->getName())] ??= $code;
+                $codes[$this->text->fold($code)] = $code;
+            }
+
+            return $codes;
+        });
+
+        return $codes[$this->text->fold($name)] ?? null;
     }
 
     /** @return list<TaxonInterface> */

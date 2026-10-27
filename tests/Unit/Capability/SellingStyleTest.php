@@ -15,12 +15,12 @@ final class SellingStyleTest extends TestCase
 {
     public function testTheStyleIsAddedEvenWithoutGuides(): void
     {
-        self::assertContains('- ' . ShoppingAssistantConfig::SELLING_STYLES['educational'], $this->fragments(new ShoppingAssistantConfig()));
+        self::assertContains(ShoppingAssistantConfig::SELLING_STYLES['educational'], $this->fragments(new ShoppingAssistantConfig()));
     }
 
     public function testItsGuideInstructionOnlyAppliesToTheGuidesListed(): void
     {
-        self::assertStringContainsString('a category listed under Guides', ShoppingAssistantConfig::SELLING_STYLES['educational']);
+        self::assertStringStartsWith('- When someone asks for a category listed under Guides', ShoppingAssistantConfig::SELLING_STYLES['educational']);
         self::assertStringContainsString('never from memory', ShoppingAssistantConfig::SELLING_STYLES['educational']);
     }
 

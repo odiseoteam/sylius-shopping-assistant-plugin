@@ -52,7 +52,7 @@ final class CatalogCapability implements ScopedCapabilityInterface
         return [
             new ToolSpec(
                 self::SEARCH,
-                'Search the catalog; returns products with id, title, brand, price, and availability; a product with options shows its lowest in-stock price and its options. Use a specific query and put stated constraints in filters. Run one search per distinct item a request names. When total_matches is above result_count the results are a sample: do not claim catalog extremes (the tallest, the cheapest, the only one) and narrow with filters or a more specific query when it matters.',
+                'Search the catalog; returns products with id, title, brand, price, and availability; a product with options shows its lowest in-stock price and its options. A result is a summary, not the whole record: a spec missing from it may still be in the product\'s details (attributes or description), so check get_product_details before saying a product lacks it. Use a specific query and put stated constraints in filters. Run one search per distinct item a request names. When total_matches is above result_count the results are a sample: do not claim catalog extremes (the tallest, the cheapest, the only one) and narrow with filters or a more specific query when it matters.',
                 [
                     'type' => 'object',
                     'properties' => [
