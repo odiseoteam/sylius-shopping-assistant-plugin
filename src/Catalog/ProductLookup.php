@@ -52,7 +52,7 @@ final class ProductLookup
         /** @var ProductInterface $family */
         $family = $variant->getProduct();
         $familyDetails = $this->mapper->details($family);
-        if ($family->isSimple()) {
+        if ($this->mapper->isEffectivelySimple($family)) {
             return $familyDetails;
         }
 

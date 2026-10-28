@@ -70,7 +70,7 @@ final class OrderReader implements OrderReaderInterface
         foreach ($order->getItems() as $item) {
             $variant = $item->getVariant();
             $product = $variant?->getProduct();
-            $isSimple = $product instanceof ProductInterface && $product->isSimple();
+            $effectivelySimple = $product instanceof ProductInterface && $this->mapper->isEffectivelySimple($product);
             $optionValues = [];
             if (null !== $variant) {
                 /** @var ProductOptionValueInterface $value */
@@ -79,12 +79,12 @@ final class OrderReader implements OrderReaderInterface
                 }
             }
             $lines[] = new OrderLine(
-                productId: $isSimple ? (string) $product->getCode() : (string) $variant?->getCode(),
-                title: (string) $item->getProductName() . (!$isSimple && null !== $item->getVariantName() ? ' — ' . $item->getVariantName() : ''),
+                productId: $effectivelySimple ? (string) $product->getCode() : (string) $variant?->getCode(),
+                title: (string) $item->getProductName() . (!$effectivelySimple && null !== $item->getVariantName() ? ' — ' . $item->getVariantName() : ''),
                 quantity: $item->getQuantity(),
                 unitPrice: $item->getUnitPrice() / 100,
                 optionValues: $optionValues,
-                variantOf: $isSimple ? null : (string) $product?->getCode(),
+                variantOf: $effectivelySimple ? null : (string) $product?->getCode(),
             );
         }
 

@@ -150,15 +150,15 @@ final class CartOperator implements CartOperatorInterface
     }
 
     /**
-     * The model's id is a simple product's code or a variant's; a family can't be bought as
-     * such (the options gate stops it before this point).
+     * The model's id is an effectively simple product's code or a variant's; a family can't be
+     * bought as such (the options gate stops it before this point).
      */
     private function purchasableVariant(string $productId): ProductVariantInterface
     {
         $product = $this->products->findOneByCode($productId);
         if ($product instanceof ProductInterface) {
             $variants = $this->mapper->enabledVariants($product);
-            if (!$product->isSimple()) {
+            if (!$this->mapper->isEffectivelySimple($product)) {
                 // Imported catalogs often give a variant the product's code; that id names the
                 // variant, not the family.
                 foreach ($variants as $variant) {
@@ -234,12 +234,12 @@ final class CartOperator implements CartOperatorInterface
         return null;
     }
 
-    /** A line's id is the record that bought it: the product if simple, otherwise the variant. */
+    /** A line's id is the record that bought it: the product if effectively simple, otherwise the variant. */
     private function lineId(OrderItemInterface $item): string
     {
         $variant = $item->getVariant();
         $product = $variant?->getProduct();
-        if ($product instanceof ProductInterface && $product->isSimple()) {
+        if ($product instanceof ProductInterface && $this->mapper->isEffectivelySimple($product)) {
             return (string) $product->getCode();
         }
 
@@ -261,17 +261,17 @@ final class CartOperator implements CartOperatorInterface
                     $optionValues[(string) $value->getOption()?->getTranslation($locale)->getName()] = (string) $value->getTranslation($locale)->getValue();
                 }
             }
-            $isSimple = $product instanceof ProductInterface && $product->isSimple();
+            $effectivelySimple = $product instanceof ProductInterface && $this->mapper->isEffectivelySimple($product);
 
             $lines[] = new CartLine(
                 productId: $this->lineId($item),
-                title: (string) $item->getProductName() . (!$isSimple && null !== $item->getVariantName() ? ' — ' . $item->getVariantName() : ''),
+                title: (string) $item->getProductName() . (!$effectivelySimple && null !== $item->getVariantName() ? ' — ' . $item->getVariantName() : ''),
                 unitPrice: $item->getUnitPrice() / 100,
                 quantity: $item->getQuantity(),
                 lineTotal: $item->getTotal() / 100,
                 imageUrl: $product instanceof ProductInterface ? $this->mapper->summary($product)->imageUrl : null,
                 optionValues: $optionValues,
-                variantOf: $isSimple ? null : (string) $product?->getCode(),
+                variantOf: $effectivelySimple ? null : (string) $product?->getCode(),
             );
         }
 

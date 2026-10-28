@@ -21,9 +21,9 @@ use Sylius\Component\Taxonomy\Model\TaxonInterface;
 use Symfony\Component\Routing\RouterInterface;
 
 /**
- * Maps Sylius entities to the records the model sees. A simple product is its only variant and
- * uses the product code as id; a family has `options` and variants (variant code as id,
- * `variantOf` = product code). Price and stock come from the current channel, which is
+ * Maps Sylius entities to the records the model sees. An effectively simple product (simple, or a
+ * family with a single enabled variant) uses the product code as id; a family has `options` and
+ * variants (variant code as id, `variantOf` = product code). Price and stock come from the current channel, which is
  * canonical even when the search index lags.
  */
 final class ProductMapper
@@ -48,6 +48,7 @@ final class ProductMapper
         $translation = $product->getTranslation($locale);
         $variants = $this->enabledVariants($product);
         [$price, $original, $inStock] = $this->familyFigures($variants);
+        $effectivelySimple = $this->isEffectivelySimple($product);
 
         return new Product(
             productId: (string) $product->getCode(),
@@ -62,7 +63,9 @@ final class ProductMapper
             attributes: $this->attributes($product, $locale, 6),
             inStock: $inStock,
             shortDescription: $this->clip($translation->getShortDescription(), 240),
-            options: $product->isSimple() ? [] : $this->options($product, $variants, $locale),
+            options: $effectivelySimple ? [] : $this->options($product, $variants, $locale),
+            // The only variant's values, so the model can tell them without asking.
+            optionValues: $effectivelySimple && isset($variants[0]) ? $this->optionValues($variants[0], $locale) : [],
         );
     }
 
@@ -73,7 +76,7 @@ final class ProductMapper
         $summary = $this->summary($product);
 
         $variants = [];
-        if (!$product->isSimple()) {
+        if (!$this->isEffectivelySimple($product)) {
             foreach ($this->enabledVariants($product) as $variant) {
                 $variants[] = $this->variant($variant, $summary, $locale);
             }
@@ -93,12 +96,7 @@ final class ProductMapper
         $locale ??= $this->locale();
         $channel = $this->channel();
 
-        $optionValues = [];
-        /** @var ProductOptionValueInterface $value */
-        foreach ($variant->getOptionValues() as $value) {
-            $optionValues[(string) $value->getOption()?->getTranslation($locale)->getName()] = (string) $value->getTranslation($locale)->getValue();
-        }
-
+        $optionValues = $this->optionValues($variant, $locale);
         $name = $variant->getTranslation($locale)->getName();
 
         return new Product(
@@ -115,6 +113,24 @@ final class ProductMapper
             optionValues: $optionValues,
             variantOf: $family->productId,
         );
+    }
+
+    /** Simple, or a family with a single enabled variant: there is nothing to choose. */
+    public function isEffectivelySimple(ProductInterface $product): bool
+    {
+        return $product->isSimple() || 1 === \count($this->enabledVariants($product));
+    }
+
+    /** @return array<string, string> */
+    public function optionValues(ProductVariantInterface $variant, string $locale): array
+    {
+        $values = [];
+        /** @var ProductOptionValueInterface $value */
+        foreach ($variant->getOptionValues() as $value) {
+            $values[(string) $value->getOption()?->getTranslation($locale)->getName()] = (string) $value->getTranslation($locale)->getValue();
+        }
+
+        return $values;
     }
 
     /** @return list<ProductVariantInterface> */
