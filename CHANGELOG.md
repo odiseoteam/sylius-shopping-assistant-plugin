@@ -23,6 +23,89 @@ All notable changes to this project are documented here. The format is based on
   from the migrations table.
 - `RegisterDefaultAdaptersPass` binds a port only when no alias is set before it.
 
+## [0.4.0] - 2026-10-29
+
+### Added
+
+- Product cards show the average of the accepted reviews and how many there are, and the model
+  gets them as `rating` and `review_count` in search results and details.
+- A bubble over the folded launcher offers help (`widget.nudge.text`), once per visit: opening
+  the chat or its X hides it until the next one.
+- `odiseo_shopping_assistant.shop.widget.foot` hook under the composer, empty, for the store's notes.
+- `--sa-launcher-right` and `--sa-launcher-bottom` to move the launcher, e.g. over a fixed bar.
+- Restricted access for a launch (`access.*`): the token in the query string opens the assistant
+  for that session. A new token closes the sessions the old one opened, and only a response to a
+  session with access is `private, no-store`.
+- Monthly spend cap (`budgets.monthly_usd`).
+- While the day or month cap is reached the widget is not rendered, so the store can show its own
+  chat with `odiseo_shopping_assistant_enabled()`.
+- Once a cap is reached the composer gives way to a card: the cap's message (`error.limit.*`) as
+  its title, `error.closed.text` and the store's contact, `contact.links`, buttons by name, the
+  first one the main button, with an optional `detail` line and an icon taken from the link.
+  Without links, the channel's email and phone number. A reload shows the composer again and the
+  next message asks the server again.
+- Errors that pass are a line in the turn: a retry, a wait with no retry (too many messages) or a
+  dropped connection, apart in red.
+- A retry answers the same question in place: the failed reply goes, no second bubble, and the
+  request says `retry: true` so the server does not store the question twice. Only the last reply
+  keeps its retry.
+- `widget.link_hosts`: links in a reply to those hosts are clickable, bare URLs too, and `mailto:`
+  and `tel:` only to the contact links.
+- `widget.new_chat_button` to leave out the header button that starts a new conversation.
+- The models each conversation used, in the conversation grid and detail.
+- A round button above the composer that scrolls back to the latest message, shown while the
+  reader is above it.
+- `shop/launcher_icon.html.twig`: the launcher's icon, a chat bubble by default, for a store to
+  override with its mark.
+- The conversation opens with the shop's logo (`@SyliusShop/shared/logo.html.twig`). It stays when
+  the welcome goes and when a new conversation starts.
+- `--sa-on-primary` (text on a primary fill), `--sa-bubble`, `--sa-foot`, `--sa-line-strong` and
+  `--sa-height`.
+
+### Changed
+
+- On mobile a carousel of products stacks as rows, with a thumbnail beside the name and price. In
+  the wide window its grid has three columns.
+- The launcher folds to its icon on desktop too, not only on mobile.
+- A long answer stops scrolling once its start reaches the top of the thread, so it is read from
+  its start; the jump button takes the reader to its end.
+- Requires `odiseoteam/ai-conversational-agent-bundle` 0.4.
+- One schema baseline per platform: `Version20261021120000` (MySQL) and `Version20261021120001`
+  (PostgreSQL) create the whole schema.
+- The widget is a window of 480 px in the corner instead of a 630 px rail at full height, so the
+  shop stays in sight. Widened it is 880 px, the shop is not dimmed, and products show as a grid.
+  On mobile it fills the screen, without the handle.
+- The header shows every button, smaller and flat, and no title: the assistant's name now labels
+  the dialog for screen readers.
+- The launcher is white with the store's icon. `--sa-primary` follows the shop's `--bs-primary`
+  and falls back to Sylius' green; `--sa-primary-deep`, `--sa-primary-soft` and the focus ring are
+  derived from it.
+- The starter chips and each turn's suggestions sit below the latest answer, stacked on the
+  customer's side, and scroll with the conversation. A restored conversation shows its last turn's
+  suggestions and no starter chips.
+- The customer's messages are grey, so the primary color is left to actions.
+- A product carousel has no frame around it and runs to the window's edges.
+- The composer sits in its own band, with a round send button in the primary color.
+- A product's attributes reach the model in their `position` order, as on the product page, so the
+  store picks the ones a search result carries. `search_products` says a result is a summary, and
+  to check `get_product_details` (attributes and description) before saying a product lacks a spec.
+- The `educational` selling style is a list: it shows up to three of the guide's criteria as
+  bullets with a format example, asks one per turn with a way out in the chips, and shows products
+  once it has them all or the customer asks.
+
+### Fixed
+
+- A product with options and a single enabled variant is treated as a simple product: no options
+  to choose, its only variant's values in `option_values`, "Add" on the card, and the cart and
+  orders under the product's code. Before, `add_to_cart` held it to ask an option with one value.
+- The schema migrations do nothing on the other platform instead of skipping, so
+  `doctrine:migrations:migrate --all-or-nothing` commits.
+
+### Removed
+
+- The wide panel's veil and the mobile sheet's handle; the
+  `odiseo_shopping_assistant.shop.widget.title` translation.
+
 ## [0.3.0] - 2026-10-21
 
 ### Added

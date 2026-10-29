@@ -56,7 +56,7 @@ Sylius commerce layer.
 
 | Plugin | Sylius                | PHP             | Symfony | Database           |
 | ------ | --------------------- | --------------- | ------- | ------------------ |
-| `^0.3` | 2.0 · 2.1 · 2.2 · 2.3 | 8.2 · 8.3 · 8.4 | 7.4     | MySQL · PostgreSQL |
+| `^0.4` | 2.0 · 2.1 · 2.2 · 2.3 | 8.2 · 8.3 · 8.4 | 7.4     | MySQL · PostgreSQL |
 
 Symfony 7.3 or later is required by Symfony AI, which the model adapters use. The model is Claude
 or OpenAI's, per role; the conversation goes to that provider.
