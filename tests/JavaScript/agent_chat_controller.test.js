@@ -6,11 +6,14 @@ const STORAGE_KEY = 'shopping_assistant.session';
 
 const widget = (principal, extra = '') => `
   <div data-controller="agent-chat" ${extra}
-       data-agent-chat-i18n-value='{"card.add":"Add","card.retry":"Retry","error.http.turn_failed":"Something went wrong.","error.http.too_many_messages":"Too fast.","error.js.unanswered":"Unanswered.","error.limit.month":"Not available for now.","error.closed.text":"Write to us."}'
+       data-agent-chat-i18n-value='{"card.add":"Add","card.rating":"%rating% out of 5, %count% reviews","card.retry":"Retry","error.http.turn_failed":"Something went wrong.","error.http.too_many_messages":"Too fast.","error.js.unanswered":"Unanswered.","error.limit.month":"Not available for now.","error.closed.text":"Write to us."}'
        data-agent-chat-principal-value="${principal}"
        data-agent-chat-session-url-value="/agent/session"
        data-agent-chat-chat-url-value="/agent/chat"
        data-agent-chat-cart-add-url-value="/agent/cart/add">
+    <div data-agent-chat-target="nudge" hidden>
+      <button class="nudge-close" data-action="agent-chat#dismissNudge"></button>
+    </div>
     <button data-agent-chat-target="launcher" data-action="agent-chat#toggle"></button>
     <section data-agent-chat-target="panel" hidden>
       <button data-agent-chat-target="newChat" data-action="agent-chat#startOver" hidden></button>
@@ -57,6 +60,7 @@ const send = async (text) => {
 
 beforeEach(() => {
   localStorage.clear();
+  sessionStorage.clear();
   globalThis.fetch = vi.fn(async (url) => {
     if (url === '/agent/session') return Response.json({ session_id: 'session-1', guest: true }, { status: 201 });
 
@@ -72,6 +76,7 @@ afterEach(() => {
   application?.stop();
   document.body.innerHTML = '';
   delete window.bootstrap;
+  vi.restoreAllMocks();
 });
 
 const CONTACT = `data-agent-chat-contact-links-value='{"email":{"label":"info@shop.test","url":"mailto:info@shop.test"},"whatsapp":{"label":"WhatsApp","url":"https://wa.me/5491100000000"},"phone":{"label":"Call","url":"tel:+5491100000000","detail":"Mon to Fri"}}'`;
@@ -321,6 +326,64 @@ describe('agent chat widget', () => {
     vi.useRealTimers();
   });
 
+  it('shows the nudge once the launcher folds, until its X closes it for the visit', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    await mount('guest');
+    const nudge = () => document.querySelector('[data-agent-chat-target="nudge"]');
+
+    expect(nudge().hidden).toBe(true);
+    vi.advanceTimersByTime(8000);
+    expect(nudge().hidden).toBe(false);
+
+    document.querySelector('.nudge-close').click();
+    expect(nudge().hidden).toBe(true);
+
+    // The next page folds the launcher again, without the nudge.
+    application.stop();
+    await mount('guest');
+    vi.advanceTimersByTime(8000);
+    expect(document.querySelector('[data-agent-chat-target="launcher"]').classList.contains('is-folded')).toBe(true);
+    expect(nudge().hidden).toBe(true);
+    vi.useRealTimers();
+  });
+
+  it('hides the nudge for the visit once the chat opens', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    await mount('guest');
+    vi.advanceTimersByTime(8000);
+
+    document.querySelector('[data-agent-chat-target="launcher"]').click();
+    expect(document.querySelector('[data-agent-chat-target="nudge"]').hidden).toBe(true);
+    expect(sessionStorage.getItem('shopping_assistant.nudge_dismissed')).toBe('1');
+    vi.useRealTimers();
+  });
+
+  it('shows the products in a carousel with their rating', async () => {
+    globalThis.fetch = vi.fn(async (url) => {
+      if (url === '/agent/session') return Response.json({ session_id: 'session-1', guest: true }, { status: 201 });
+
+      return sse(
+        ['ui', { component: 'products', payload: { picks: [{ ...product, rating: 4.8, review_count: 126 }, ...['Red_Tee', 'Blue_Tee', 'Green_Tee'].map((id) => ({ ...product, product_id: id }))] }, stream_id: 'tu-1' }],
+        ['turn_complete', {}],
+      );
+    });
+    await mount('guest');
+    await send('Tees');
+    await vi.waitFor(() => expect(document.querySelectorAll('.agent-product')).toHaveLength(4));
+
+    expect(document.querySelector('.agent-carousel .agent-products--carousel')).not.toBeNull();
+    const [rated, ...unrated] = document.querySelectorAll('.agent-product__rating');
+    expect(rated.textContent).toBe('★ 4.8 (126)');
+    expect(rated.getAttribute('aria-label')).toBe('4.8 out of 5, 126 reviews');
+    // The tiles without reviews keep the line, empty, so prices line up; in the wide window's
+    // rows of three, the row without ratings drops it.
+    expect(unrated.map((line) => [line.textContent, line.className])).toEqual([
+      ['', 'agent-product__rating'],
+      ['', 'agent-product__rating'],
+      ['', 'agent-product__rating is-blank-row'],
+    ]);
+  });
+
   it('shows the jump button while the reader is above the latest message', async () => {
     await mount('guest');
     const thread = document.querySelector('[data-agent-chat-target="thread"]');
@@ -340,6 +403,45 @@ describe('agent chat widget', () => {
     // The smooth scroll passes through the middle: the button stays hidden.
     thread.dispatchEvent(new Event('scroll'));
     expect(jump.classList.contains('is-shown')).toBe(false);
+  });
+
+  it('stops following a long answer once its start reaches the top', async () => {
+    let release;
+    globalThis.fetch = vi.fn(async (url) => {
+      if (url === '/agent/session') return Response.json({ session_id: 'session-1', guest: true }, { status: 201 });
+
+      return new Response(new ReadableStream({
+        start(controller) {
+          const frame = (event, data) => controller.enqueue(new TextEncoder().encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
+          frame('text_delta', { text: 'A long answer.' });
+          release = () => {
+            frame('text_delta', { text: ' More of it.' });
+            frame('turn_complete', {});
+            controller.close();
+          };
+        },
+      }), { headers: { 'Content-Type': 'text/event-stream' } });
+    });
+    await mount('guest');
+    const thread = document.querySelector('[data-agent-chat-target="thread"]');
+    const jump = document.querySelector('[data-agent-chat-target="jump"]');
+    Object.defineProperty(thread, 'scrollHeight', { value: 1000 });
+    Object.defineProperty(thread, 'clientHeight', { value: 400 });
+    // The answer starts 300 px down the thread.
+    const rect = Element.prototype.getBoundingClientRect;
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function () {
+      return this.classList.contains('agent-turn') ? { ...rect.call(this), top: 300 - thread.scrollTop } : rect.call(this);
+    });
+
+    await send('Tell me everything');
+    await vi.waitFor(() => expect(release).toBeTypeOf('function'));
+    await vi.waitFor(() => expect(thread.scrollTop).toBe(288));
+    expect(jump.classList.contains('is-shown')).toBe(true);
+
+    // The rest streams below without moving the thread.
+    release();
+    await vi.waitFor(() => expect(document.querySelector('.agent-turn').textContent).toContain('More of it.'));
+    expect(thread.scrollTop).toBe(288);
   });
 
   it('restores the thread on the next page', async () => {

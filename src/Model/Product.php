@@ -37,6 +37,8 @@ final readonly class Product
         public array $options = [],
         public array $optionValues = [],
         public ?string $variantOf = null,
+        public ?float $rating = null,
+        public ?int $reviewCount = null,
     ) {
     }
 
@@ -67,6 +69,8 @@ final readonly class Product
             'variant_of' => $this->variantOf,
             'attributes' => [] !== $this->attributes ? $this->attributes : null,
             'labels' => [] !== $this->labels ? $this->labels : null,
+            'rating' => $this->rating,
+            'review_count' => $this->reviewCount,
         ], static fn (mixed $v): bool => null !== $v);
     }
 
@@ -100,6 +104,8 @@ final readonly class Product
             options: self::options($data['options'] ?? null),
             optionValues: Scalar::stringMap($data['option_values'] ?? null),
             variantOf: Scalar::nullableString($data['variant_of'] ?? null),
+            rating: isset($data['rating']) ? Scalar::float($data['rating']) : null,
+            reviewCount: isset($data['review_count']) ? Scalar::int($data['review_count']) : null,
         );
     }
 

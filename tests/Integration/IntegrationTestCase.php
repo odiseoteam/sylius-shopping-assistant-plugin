@@ -13,6 +13,7 @@ use Sylius\Component\Core\Model\ProductVariantInterface;
 use Sylius\Component\Core\Model\ShopUserInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Tests\Odiseo\SyliusShoppingAssistantPlugin\Double\Dig;
 use Tests\Odiseo\SyliusShoppingAssistantPlugin\Provider\ScriptedModelProvider;
 
 /**
@@ -57,6 +58,24 @@ abstract class IntegrationTestCase extends WebTestCase
         $provider = static::getContainer()->get(ScriptedModelProvider::class);
 
         return $provider->lastRequest();
+    }
+
+    /**
+     * The last tool result the model received, unfenced.
+     *
+     * @return array<string, mixed>
+     */
+    protected function lastToolResult(): array
+    {
+        $messages = $this->lastModelRequest()->messages ?? [];
+        $json = (string) json_encode($messages[\count($messages) - 1] ?? null, \JSON_UNESCAPED_UNICODE);
+        $content = Dig::string(json_decode($json, true, flags: \JSON_THROW_ON_ERROR), 'content', 0, 'content');
+        self::assertSame(1, preg_match('#<storefront_data>\s*(.+?)\s*</storefront_data>#s', $content, $match));
+
+        /** @var array<string, mixed> $result */
+        $result = Dig::array(json_decode($match[1] ?? '', true, flags: \JSON_THROW_ON_ERROR));
+
+        return $result;
     }
 
     protected function startSession(): string

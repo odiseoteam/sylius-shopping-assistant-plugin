@@ -60,15 +60,20 @@
   // The conversation's width. Docked it is the window minus its gutters; widened, the extra
   // width goes to the margins and to the product grid.
   --sa-column: 444px;
+
+  // The launcher's distance to the window's corner. A store raises it over its own fixed bars.
+  --sa-launcher-right: 28px;
+  --sa-launcher-bottom: 28px;
 }
 
 $agent-mobile: 767.98px;
 
 .agent-widget {
   position: fixed;
-  right: 28px;
-  bottom: 28px;
+  right: var(--sa-launcher-right);
+  bottom: var(--sa-launcher-bottom);
   z-index: 1040;
+  transition: bottom var(--sa-dur-slow) var(--sa-ease);
   font-family: var(--sa-font);
   font-size: 14px;
   line-height: 1.5;
@@ -118,6 +123,83 @@ $agent-mobile: 767.98px;
   transition: grid-template-columns var(--sa-dur-slow) var(--sa-ease), opacity var(--sa-dur-slow) var(--sa-ease);
 
   > span { min-width: 0; overflow: hidden; white-space: nowrap; }
+}
+
+// Folded, only the icon: the label would keep covering the shop.
+.agent-widget__launcher.is-folded {
+  gap: 0;
+  padding: 10px;
+
+  .agent-widget__launcher-label { grid-template-columns: 0fr; opacity: 0; }
+}
+
+// -- nudge -------------------------------------------------------------------------
+
+@keyframes agent-nudge-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+// A speech bubble over the launcher, its tail on the folded icon and the X on its corner.
+.agent-widget__nudge {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 14px);
+  transform-origin: 85% 100%;
+  animation: agent-nudge-in var(--sa-dur-slow) var(--sa-ease) both;
+
+  &[hidden] { display: none; }
+
+  &::after {
+    content: '';
+    position: absolute;
+    right: 17px;
+    bottom: -6px;
+    width: 12px;
+    height: 12px;
+    background: var(--sa-paper);
+    transform: rotate(45deg);
+    box-shadow: 3px 3px 4px rgba(27, 27, 27, 0.06);
+  }
+}
+
+.agent-widget__nudge-text {
+  position: relative;
+  z-index: 1;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--sa-paper);
+  color: var(--sa-ink);
+  font: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 10px 28px rgba(27, 27, 27, 0.18), 0 1px 3px rgba(27, 27, 27, 0.08);
+  cursor: pointer;
+
+  &:focus-visible { outline: none; box-shadow: var(--sa-shadow-focus), 0 10px 28px rgba(27, 27, 27, 0.18); }
+}
+
+.agent-widget__nudge-close {
+  position: absolute;
+  top: -10px;
+  left: -10px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--sa-line);
+  border-radius: 50%;
+  background: var(--sa-paper);
+  color: var(--sa-ink-60);
+  box-shadow: var(--sa-shadow-sm);
+  cursor: pointer;
+
+  svg { width: 14px; height: 14px; fill: currentColor; }
+  &:hover { color: var(--sa-ink); }
+  &:focus-visible { outline: none; box-shadow: var(--sa-shadow-focus); }
 }
 
 // -- panel -------------------------------------------------------------------------
@@ -771,7 +853,11 @@ $compact-width: 148px;
 .agent-widget__panel.is-wide {
   .agent-carousel { margin-left: 0; margin-right: 0; }
   .agent-products--carousel { display: grid; grid-template-columns: repeat(auto-fill, minmax($tile-width, 1fr)); padding: 2px 0 8px; overflow: visible; }
+  .agent-card--products .agent-products--carousel { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .agent-carousel::before, .agent-carousel::after, .agent-carousel__nav { display: none; }
+
+  // A row of three without ratings drops their empty line.
+  .agent-product__rating.is-blank-row { display: none; }
 }
 
 .agent-product {
@@ -859,6 +945,16 @@ $compact-width: 148px;
   &:hover { color: var(--sa-primary-deep); }
 }
 
+.agent-product__rating {
+  min-height: 15px;
+  font-size: 11.5px;
+  line-height: 15px;
+  color: var(--sa-ink-60);
+  white-space: nowrap;
+}
+
+.agent-product__star { color: var(--sa-accent); }
+
 .agent-product__options { font-size: 11.5px; line-height: 1.3; color: var(--sa-ink-60); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .agent-product__note {
@@ -929,14 +1025,16 @@ $compact-width: 148px;
 // Mini tile: plan steps with several products and the guide's related products.
 .agent-product--compact {
   .agent-product__body { padding: 8px 10px 10px; gap: 3px; }
-  .agent-product__category { display: none; }
+  .agent-product__category,
+  .agent-product__rating { display: none; }
   .agent-product__name { font-size: 12.5px; }
   .agent-product__price strong { font-size: 14px; }
   .agent-product__add { padding: 6px 8px; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; }
 }
 
-// Row with thumbnail: the `list` layout and plan steps with one product.
-.agent-product--row {
+// Row with thumbnail: the `list` layout, plan steps with one product and, on a phone, every
+// carousel of products.
+@mixin agent-product-row {
   flex-direction: row;
   align-items: stretch;
 
@@ -946,6 +1044,8 @@ $compact-width: 148px;
   .agent-product__note { height: auto; }
   .agent-product__foot { flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; }
 }
+
+.agent-product--row { @include agent-product-row; }
 
 // -- comparison ------------------------------------------------------------------
 
@@ -1301,14 +1401,9 @@ $compact-width: 148px;
 // -- mobile: full screen ------------------------------------------------------
 
 @media (max-width: $agent-mobile) {
-  .agent-widget { right: 16px; bottom: 16px; }
-
-  // Folded, only the icon: the label would keep covering the shop.
-  .agent-widget__launcher.is-folded {
-    gap: 0;
-    padding: 10px;
-
-    .agent-widget__launcher-label { grid-template-columns: 0fr; opacity: 0; }
+  :root {
+    --sa-launcher-right: 16px;
+    --sa-launcher-bottom: 16px;
   }
 
   // The whole screen: there is no shop left to see beside it. It rises from the bottom edge.
@@ -1334,10 +1429,23 @@ $compact-width: 148px;
   .agent-widget__composer textarea { font-size: 16px; } // prevents iOS zoom on focus
   .agent-user { max-width: 86%; }
 
+  // A carousel of products stacks as rows: shorter than tiles, and none hidden sideways.
+  .agent-widget__panel .agent-card--products {
+    > .agent-carousel { margin: 0; }
+    > .agent-carousel::before, > .agent-carousel::after, .agent-carousel__nav { display: none; }
+
+    .agent-products.agent-products--carousel { display: flex; flex-direction: column; padding: 0; overflow: visible; scroll-snap-type: none; }
+    .agent-product--tile { @include agent-product-row; flex: none; }
+    .agent-product__rating:empty, .agent-product__note:empty { display: none; }
+    .agent-skeleton--tile { flex: none; width: 100%; height: 90px; }
+  }
+
   body.agent-chat-open { overflow: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .agent-widget,
+  .agent-widget__nudge,
   .agent-widget__launcher,
   .agent-widget__launcher-label,
   .agent-widget__panel,

@@ -66,6 +66,9 @@ odiseo_shopping_assistant:
     shop:
         widget:
             launcher: 'Ask the assistant'
+            nudge:
+                text: 'Can I help you choose?'
+                close: 'Close'
             dialog_label: 'Shopping assistant'
             close: 'Close'
             expand: 'Expand'
@@ -105,6 +108,7 @@ odiseo_shopping_assistant:
             track_shipment: 'Track package'
             retry: 'Try again'
             price_from: 'from'
+            rating: '%rating% out of 5, %count% reviews'
             best_for: 'Best for'
             sources: 'Sources'
             carousel:

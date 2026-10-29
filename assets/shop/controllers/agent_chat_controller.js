@@ -2,7 +2,7 @@ import { Controller } from '@hotwired/stimulus';
 import { describeToolCall, pendingComponent } from '../agent/tool-copy.js';
 import { translator } from '../agent/i18n.js';
 import { renderMarkdown } from '../agent/markdown.js';
-import { clearTranscript, loadTranscript, rememberPanelOpen, rememberPanelWide, saveTranscript, wasPanelOpen, wasPanelWide } from '../agent/transcript-store.js';
+import { clearTranscript, loadTranscript, rememberNudgeDismissed, rememberPanelOpen, rememberPanelWide, saveTranscript, wasNudgeDismissed, wasPanelOpen, wasPanelWide } from '../agent/transcript-store.js';
 
 /**
  * Shopping assistant widget. Each message runs one turn over Server-Sent Events.
@@ -17,7 +17,7 @@ import { clearTranscript, loadTranscript, rememberPanelOpen, rememberPanelWide, 
  * each turn and restored on the next page load, since the shop is not a SPA.
  */
 export default class extends Controller {
-  static targets = ['panel', 'launcher', 'thread', 'brand', 'welcome', 'chips', 'form', 'input', 'submit', 'indicator', 'expand', 'cartCount', 'newChat', 'jump'];
+  static targets = ['panel', 'launcher', 'thread', 'brand', 'welcome', 'chips', 'form', 'input', 'submit', 'indicator', 'expand', 'cartCount', 'newChat', 'jump', 'nudge'];
   static values = {
     principal: String, sessionUrl: String, chatUrl: String, cartAddUrl: String, cartUrl: String, cartCountUrl: String, showcase: Object,
     // Strings translated by Symfony, plus the channel's locale and currency for prices.
@@ -49,6 +49,8 @@ export default class extends Controller {
   static STORAGE_KEY = 'shopping_assistant.session';
   static STICK_PX = 96;
   static JUMP_MS = 600;
+  // Room left above an answer's start once it reaches the top of the thread.
+  static ANSWER_TOP_PX = 12;
   static LAUNCHER_FOLD_MS = 8000;
   static LAUNCHER_FOLD_PX = 100;
   static INPUT_MAX_LINES = 6;
@@ -91,8 +93,8 @@ export default class extends Controller {
     clearTimeout(this.leaveTimer);
   }
 
-  // The launcher folds to its icon (on mobile, see the styles) once the page scrolls or after a
-  // while, and stays folded until the next page.
+  // The launcher folds to its icon once the page scrolls or after a while, and stays folded
+  // until the next page.
   watchLauncherFold() {
     if (!this.hasLauncherTarget) return;
     let lastY = window.scrollY;
@@ -112,6 +114,19 @@ export default class extends Controller {
   foldLauncher() {
     this.launcherTarget.classList.add('is-folded');
     this.stopLauncherFold();
+    this.showNudge();
+  }
+
+  // The nudge takes the folded label's place, once per visit: opening the chat or its X hides it
+  // until the next one.
+  showNudge() {
+    if (!this.hasNudgeTarget || this.open || wasNudgeDismissed()) return;
+    this.nudgeTarget.hidden = false;
+  }
+
+  dismissNudge() {
+    rememberNudgeDismissed();
+    if (this.hasNudgeTarget) this.nudgeTarget.hidden = true;
   }
 
   stopLauncherFold() {
@@ -162,6 +177,7 @@ export default class extends Controller {
       this.leave();
       return;
     }
+    this.dismissNudge();
     this.panelTarget.hidden = false;
     this.renderWide();
     this.enter();
@@ -351,6 +367,7 @@ export default class extends Controller {
     this.items = [];
     this.lastMessage = null;
     this.turn = null;
+    this.answer = null;
     this.reopen();
     this.threadTarget.replaceChildren(
       ...(this.hasBrandTarget ? [this.brandTarget] : []),
@@ -557,6 +574,7 @@ export default class extends Controller {
     const record = { kind: 'assistant', segments: [], chips: [] };
     this.items.push(record);
     this.turn = { node, segments, activity, record, text: null, textRecord: null, raw: '', pending: new Map(), streams: new Map(), afterTool: false, message: null, messageAt: 0, messageTimer: null };
+    this.answer = node;
     this.showThinking();
     this.scroll();
   }
@@ -781,13 +799,19 @@ export default class extends Controller {
     if (payload.title) node.append(this.element('h3', payload.title, 'agent-card__title'));
 
     const picks = payload.picks ?? [];
-    const list = payload.layout === 'list' ? this.element('div', undefined, 'agent-products agent-products--list') : this.carousel();
-    // If any tile has a reason, all reserve its height so prices and buttons line up.
+    const row = payload.layout === 'list';
+    const list = row ? this.element('div', undefined, 'agent-products agent-products--list') : this.carousel();
+    // If any tile has a reason or a rating, all reserve its height so prices and buttons line up.
     const noted = picks.some((pick) => pick.reason);
-    for (const pick of picks) {
-      list.append(this.productCard(pick, { note: pick.reason ?? (noted ? '' : null), variant: payload.layout === 'list' ? 'row' : 'tile' }));
-    }
-    if (partial) list.append(this.skeletonTile(payload.layout === 'list' ? 'row' : 'tile'));
+    const ratings = picks.map((pick) => Boolean(pick.rating));
+    picks.forEach((pick, index) => {
+      const card = this.productCard(pick, { note: pick.reason ?? (noted ? '' : null), rated: !row && ratings.includes(true), variant: row ? 'row' : 'tile' });
+      // The wide window lays the carousel out in rows of three: a row without ratings drops the empty line.
+      const start = index - (index % 3);
+      if (!row && !ratings.slice(start, start + 3).includes(true)) card.querySelector('.agent-product__rating')?.classList.add('is-blank-row');
+      list.append(card);
+    });
+    if (partial) list.append(this.skeletonTile(row ? 'row' : 'tile'));
     node.append(list.closest('.agent-carousel') ?? list);
   }
 
@@ -829,7 +853,7 @@ export default class extends Controller {
   }
 
   // Carousel tile by default; `compact` is the plan's mini tile and `row` a list row.
-  productCard(product, { note = null, variant = 'tile' } = {}) {
+  productCard(product, { note = null, rated = false, variant = 'tile' } = {}) {
     const card = this.element('article', undefined, `agent-product agent-product--${variant}`);
 
     card.append(this.productMedia(product));
@@ -840,6 +864,7 @@ export default class extends Controller {
     link.title = product.title ?? '';
     if (product.url) link.href = product.url;
     body.append(link);
+    if (product.rating || rated) body.append(this.rating(product));
     if (product.option_values) {
       body.append(this.element('span', Object.values(product.option_values).join(' · '), 'agent-product__options'));
     }
@@ -856,6 +881,17 @@ export default class extends Controller {
     card.append(body);
 
     return card;
+  }
+
+  // Stars, average and count; empty when the product has no reviews, to keep the tiles aligned.
+  rating(product) {
+    const line = this.element('span', undefined, 'agent-product__rating');
+    if (!product.rating) return line;
+    const value = new Intl.NumberFormat(this.localeValue, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(product.rating);
+    line.setAttribute('role', 'img');
+    line.setAttribute('aria-label', this.t('card.rating').replace('%rating%', value).replace('%count%', product.review_count ?? 0));
+    line.append(this.element('span', '★', 'agent-product__star'), ` ${value} (${product.review_count ?? 0})`);
+    return line;
   }
 
   productMedia(product, className = 'agent-product__media') {
@@ -1390,9 +1426,22 @@ export default class extends Controller {
     this.threadTarget.scrollTo({ top: this.threadTarget.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
   }
 
+  // Follows the latest answer down until its start reaches the top, then stops: a long one is read
+  // from its start, and the jump button takes the reader to its end.
   scroll(force = false) {
     if (!force && !this.stick) return;
-    this.threadTarget.scrollTop = this.threadTarget.scrollHeight;
+    const thread = this.threadTarget;
+    const start = !force && this.answer?.isConnected
+      ? this.answer.getBoundingClientRect().top - thread.getBoundingClientRect().top + thread.scrollTop - this.constructor.ANSWER_TOP_PX
+      : Infinity;
+    const bottom = thread.scrollHeight - thread.clientHeight;
+    if (bottom > 0 && start < bottom) {
+      thread.scrollTop = Math.max(0, start);
+      this.answer = null;
+      this.setStick(false);
+      return;
+    }
+    thread.scrollTop = thread.scrollHeight;
   }
 
   // -- helpers -----------------------------------------------------------------

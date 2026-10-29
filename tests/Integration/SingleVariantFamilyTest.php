@@ -20,7 +20,7 @@ final class SingleVariantFamilyTest extends IntegrationTestCase
         $variant = $this->leaveOneVariant();
         $this->readProduct();
 
-        $details = $this->details();
+        $details = $this->lastToolResult();
         self::assertArrayNotHasKey('options', $details);
         self::assertArrayNotHasKey('variants', $details);
         self::assertArrayNotHasKey('variant_of', $details);
@@ -69,23 +69,5 @@ final class SingleVariantFamilyTest extends IntegrationTestCase
         $this->chat($sessionId, 'Show me the Ethereal Drift T-shirt');
 
         return $sessionId;
-    }
-
-    /**
-     * The get_product_details result the model received.
-     *
-     * @return array<string, mixed>
-     */
-    private function details(): array
-    {
-        $messages = $this->lastModelRequest()->messages ?? [];
-        $json = (string) json_encode($messages[\count($messages) - 1] ?? null, \JSON_UNESCAPED_UNICODE);
-        $content = Dig::string(json_decode($json, true, flags: \JSON_THROW_ON_ERROR), 'content', 0, 'content');
-        self::assertSame(1, preg_match('#<storefront_data>\s*(.+?)\s*</storefront_data>#s', $content, $match));
-
-        /** @var array<string, mixed> $details */
-        $details = Dig::array(json_decode($match[1] ?? '', true, flags: \JSON_THROW_ON_ERROR));
-
-        return $details;
     }
 }

@@ -49,6 +49,7 @@ final class ProductMapper
         $variants = $this->enabledVariants($product);
         [$price, $original, $inStock] = $this->familyFigures($variants);
         $effectivelySimple = $this->isEffectivelySimple($product);
+        [$rating, $reviewCount] = $this->rating($product);
 
         return new Product(
             productId: (string) $product->getCode(),
@@ -66,6 +67,8 @@ final class ProductMapper
             options: $effectivelySimple ? [] : $this->options($product, $variants, $locale),
             // The only variant's values, so the model can tell them without asking.
             optionValues: $effectivelySimple && isset($variants[0]) ? $this->optionValues($variants[0], $locale) : [],
+            rating: $rating,
+            reviewCount: $reviewCount,
         );
     }
 
@@ -112,7 +115,21 @@ final class ProductMapper
             inStock: $this->availability->isStockAvailable($variant),
             optionValues: $optionValues,
             variantOf: $family->productId,
+            rating: $family->rating,
+            reviewCount: $family->reviewCount,
         );
+    }
+
+    /**
+     * The average of the accepted reviews and how many there are; none without reviews.
+     *
+     * @return array{0: float|null, 1: int|null}
+     */
+    private function rating(ProductInterface $product): array
+    {
+        $count = $product->getAcceptedReviews()->count();
+
+        return 0 === $count ? [null, null] : [round((float) $product->getAverageRating(), 1), $count];
     }
 
     /** Simple, or a family with a single enabled variant: there is nothing to choose. */

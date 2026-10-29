@@ -33,17 +33,6 @@ final class AttributeOrderTest extends IntegrationTestCase
         );
         $this->chat($this->startSession(), 'Show me the Ethereal Drift T-shirt');
 
-        self::assertSame(array_reverse($names), array_keys(Dig::array($this->details(), 'specs')));
-    }
-
-    /** The get_product_details result the model received. */
-    private function details(): mixed
-    {
-        $messages = $this->lastModelRequest()->messages ?? [];
-        $json = (string) json_encode($messages[\count($messages) - 1] ?? null, \JSON_UNESCAPED_UNICODE);
-        $content = Dig::string(json_decode($json, true, flags: \JSON_THROW_ON_ERROR), 'content', 0, 'content');
-        self::assertSame(1, preg_match('#<storefront_data>\s*(.+?)\s*</storefront_data>#s', $content, $match));
-
-        return json_decode($match[1] ?? '', true, flags: \JSON_THROW_ON_ERROR);
+        self::assertSame(array_reverse($names), array_keys(Dig::array($this->lastToolResult(), 'specs')));
     }
 }

@@ -34,6 +34,7 @@
     'card.sources',
     'card.carousel.prev',
     'card.carousel.next',
+    'card.rating',
     'card.comparison.price_difference',
     'card.comparison.compared_on',
     'card.plan.planned_picks',
@@ -116,6 +117,19 @@
      data-agent-chat-cart-add-url-value="{{ path('odiseo_shopping_assistant_cart_add') }}"
      data-agent-chat-cart-url-value="{{ path('sylius_shop_cart_summary') }}"
      data-agent-chat-cart-count-url-value="{{ path('odiseo_shopping_assistant_cart_count') }}">
+
+    {# A prompt over the launcher once it folds, until the chat opens or the X closes it for the
+       visit. An empty translation turns it off. #}
+    {% set nudge = (prefix ~ 'widget.nudge.text')|trans %}
+    {% if nudge is not empty and not showcase %}
+        <div class="agent-widget__nudge" data-agent-chat-target="nudge" hidden>
+            <button type="button" class="agent-widget__nudge-text" data-action="agent-chat#toggle">{{ nudge }}</button>
+            <button type="button" class="agent-widget__nudge-close" data-action="agent-chat#dismissNudge"
+                    aria-label="{{ (prefix ~ 'widget.nudge.close')|trans }}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 19 5 17.6l5.6-5.6L5 6.4 6.4 5l5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19Z"/></svg>
+            </button>
+        </div>
+    {% endif %}
 
     <button type="button" class="agent-widget__launcher" data-agent-chat-target="launcher"
             data-action="agent-chat#toggle" aria-expanded="false" aria-controls="agent-chat-panel">
@@ -209,6 +223,10 @@
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
                 </button>
             </form>
+
+            {# Empty: the store's notes under the composer (a disclaimer, a privacy link). Not
+               prefixed with the hook that renders the widget, so its name is the same everywhere. #}
+            {% hook 'odiseo_shopping_assistant.shop.widget.foot' with { _prefixes: [] } %}
         </div>
     </section>
 </div>

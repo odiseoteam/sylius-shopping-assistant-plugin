@@ -48,6 +48,8 @@ final class ProductCard
             'has_options' => $product->hasOptions() ? true : null,
             'option_values' => [] !== $product->optionValues ? $product->optionValues : null,
             'variant_of' => $product->variantOf,
+            'rating' => $product->rating,
+            'review_count' => $product->reviewCount,
         ], static fn (mixed $v): bool => null !== $v);
     }
 }
