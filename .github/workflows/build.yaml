@@ -70,6 +70,12 @@ jobs:
                 run: composer config --unset repositories.ai-conversational-agent-bundle
 
             -
+                # Every 2.0 release has open security advisories, and Composer won't resolve any of them.
+                name: Allow Sylius 2.0 despite its advisories
+                if: matrix.sylius == '~2.0.0'
+                run: composer config policy.advisories.ignore --json '["sylius/sylius"]'
+
+            -
                 name: Build Sylius Test Application
                 uses: SyliusLabs/BuildTestAppAction@v4
                 with:

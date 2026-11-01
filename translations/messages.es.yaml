@@ -46,6 +46,7 @@ odiseo_shopping_assistant:
         no_cart: 'Sin carrito.'
         transcript: 'Conversación'
         no_messages: 'Sin mensajes.'
+        product_not_found: 'ya no está en el catálogo'
         shopper: 'Cliente'
         assistant: 'Asistente'
         memory: 'Lo que recuerda el asistente'

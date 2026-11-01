@@ -20,6 +20,9 @@ services:
         class: Odiseo\SyliusShoppingAssistantPlugin\Twig\Component\Admin\Conversation\TranscriptComponent
         arguments:
             - '@odiseo_shopping_assistant.repository.message'
+            - '@sylius.repository.product'
+            - '@sylius.repository.product_variant'
+            - '@sylius.repository.order'
         tags:
             - { name: sylius.twig_component, key: 'odiseo_shopping_assistant:admin:conversation:transcript' }
 

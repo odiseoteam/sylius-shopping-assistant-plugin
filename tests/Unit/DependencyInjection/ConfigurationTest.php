@@ -83,7 +83,7 @@ final class ConfigurationTest extends TestCase
         );
         self::assertSame(
             'info@shop.test',
-            $this->process(['contact' => ['links' => ['email' => ['label' => 'Email us', 'url' => 'mailto:info@shop.test', 'detail' => 'info@shop.test']]]])['contact']['links']['email']['detail'],
+            Dig::value($this->process(['contact' => ['links' => ['email' => ['label' => 'Email us', 'url' => 'mailto:info@shop.test', 'detail' => 'info@shop.test']]]]), 'contact', 'links', 'email', 'detail'),
         );
     }
 

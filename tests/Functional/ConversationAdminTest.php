@@ -5,7 +5,13 @@ declare(strict_types=1);
 namespace Tests\Odiseo\SyliusShoppingAssistantPlugin\Functional;
 
 use Odiseo\AiConversationalAgentBundle\Provider\Fake\FakeProvider;
+use Odiseo\AiConversationalAgentBundle\Support\Scalar;
+use Sylius\Component\Core\Model\AdminUserInterface;
 use Sylius\Component\Core\Model\ChannelInterface;
+use Sylius\Component\Core\Model\CustomerInterface;
+use Sylius\Component\Core\Model\OrderInterface;
+use Sylius\Component\Core\Model\ShopUserInterface;
+use Sylius\Component\Core\OrderCheckoutStates;
 
 final class ConversationAdminTest extends AdminTestCase
 {
@@ -46,6 +52,96 @@ final class ConversationAdminTest extends AdminTestCase
         self::assertSelectorTextContains('body', 'Fashion Web Store');
     }
 
+    public function testTheTranscriptShowsTheProductsTheCardsNamed(): void
+    {
+        $code = (string) $this->variantOf('Ethereal_Drift_T_Shirt')->getCode();
+        $this->script(
+            FakeProvider::toolCall('get_product_details', ['product_id' => 'Ethereal_Drift_T_Shirt'], 'tu-1'),
+            FakeProvider::toolCall('present_products', ['picks' => [
+                ['product_id' => 'Ethereal_Drift_T_Shirt', 'reason' => 'Light for summer'],
+                ['product_id' => 'GONE_SKU'],
+            ]], 'tu-2'),
+            FakeProvider::toolCall('add_to_cart', ['product_id' => $code, 'quantity' => 2], 'tu-3'),
+            FakeProvider::text('Here it is.'),
+        );
+        $sessionId = $this->startSession();
+        $this->chat($sessionId, 'Show me a t-shirt');
+        $id = $this->conversation($sessionId)->getId();
+
+        $crawler = $this->client->request('GET', '/admin/conversations/' . $id);
+
+        self::assertResponseIsSuccessful();
+        $pick = $crawler->filter('[data-test-transcript-product="Ethereal_Drift_T_Shirt"]');
+        self::assertCount(1, $pick);
+        self::assertStringContainsString('Ethereal Drift T-Shirt', $pick->text());
+        self::assertStringContainsString('Light for summer', $pick->text());
+        self::assertStringContainsString('/admin/products/', (string) $pick->filter('a')->attr('href'));
+        self::assertStringContainsString('× 2', $crawler->filter(\sprintf('[data-test-transcript-product="%s"]', $code))->text());
+        self::assertSelectorTextContains('[data-test-transcript-product="GONE_SKU"]', 'no longer in the catalog');
+    }
+
+    public function testTheTranscriptShowsThePlanStepsWithTheirProducts(): void
+    {
+        $this->script(
+            FakeProvider::toolCall('get_product_details', ['product_id' => 'Ethereal_Drift_T_Shirt'], 'tu-1'),
+            FakeProvider::toolCall('present_plan', [
+                'title' => 'Summer outfit',
+                'steps' => [
+                    ['label' => 'Pick a top', 'detail' => 'Something light', 'product_ids' => ['Ethereal_Drift_T_Shirt']],
+                    ['label' => 'Add shoes'],
+                ],
+            ], 'tu-2'),
+            FakeProvider::text('Here is the plan.'),
+        );
+        $sessionId = $this->startSession();
+        $this->chat($sessionId, 'Plan a summer outfit');
+        $id = $this->conversation($sessionId)->getId();
+
+        $crawler = $this->client->request('GET', '/admin/conversations/' . $id);
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('body', 'Summer outfit');
+        $steps = $crawler->filter('[data-test-transcript-plan-step]');
+        self::assertCount(2, $steps);
+        self::assertStringContainsString('Something light', $steps->eq(0)->text());
+        self::assertCount(1, $steps->eq(0)->filter('[data-test-transcript-product="Ethereal_Drift_T_Shirt"]'));
+        self::assertStringContainsString('Add shoes', $steps->eq(1)->text());
+    }
+
+    public function testTheTranscriptLinksTheCustomersOrderOnly(): void
+    {
+        $order = $this->completedOrder();
+        $number = (string) $order->getNumber();
+        $customer = $order->getCustomer();
+        self::assertInstanceOf(CustomerInterface::class, $customer);
+        $user = $customer->getUser();
+        self::assertInstanceOf(ShopUserInterface::class, $user);
+        $this->client->loginUser($user, 'shop');
+        $this->script(
+            FakeProvider::toolCall('get_order_status', ['order_id' => $number], 'tu-1'),
+            FakeProvider::toolCall('present_order_status', ['order_id' => $number, 'summary' => 'On its way', 'next_step' => 'Track it'], 'tu-2'),
+            FakeProvider::toolCall('present_order_status', ['order_id' => '#999999', 'summary' => 'Unknown'], 'tu-3'),
+            FakeProvider::text('Your order is on its way.'),
+        );
+        $sessionId = $this->startSession();
+        $this->chat($sessionId, 'Where is my order?');
+        $id = $this->conversation($sessionId)->getId();
+
+        $admin = $this->entityManager()->getRepository(AdminUserInterface::class)->findOneBy(['username' => 'sylius']);
+        self::assertInstanceOf(AdminUserInterface::class, $admin);
+        $this->client->loginUser($admin, 'admin');
+        $crawler = $this->client->request('GET', '/admin/conversations/' . $id);
+
+        self::assertResponseIsSuccessful();
+        $card = $crawler->filter(\sprintf('[data-test-transcript-order="%s"]', $number));
+        self::assertStringContainsString('On its way', $card->text());
+        self::assertStringContainsString('Track it', $card->text());
+        self::assertStringContainsString(\sprintf('/admin/orders/%d', Scalar::int($order->getId())), (string) $card->filter('a')->attr('href'));
+        $unknown = $crawler->filter('[data-test-transcript-order="#999999"]');
+        self::assertStringContainsString('#999999', $unknown->text());
+        self::assertCount(0, $unknown->filter('a'));
+    }
+
     public function testTheStatisticsCountTheConversationForItsChannel(): void
     {
         $this->conversationWithCart();
@@ -55,6 +151,24 @@ final class ConversationAdminTest extends AdminTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('body', 'Assistant statistics');
         self::assertSelectorTextContains('body', 'Added to cart');
+    }
+
+    private function completedOrder(): OrderInterface
+    {
+        /** @var list<OrderInterface> $orders */
+        $orders = $this->entityManager()->createQueryBuilder()
+            ->select('o')
+            ->from(OrderInterface::class, 'o')
+            ->join('o.customer', 'c')
+            ->join('c.user', 'u')
+            ->where('o.checkoutState = :completed')
+            ->setParameter('completed', OrderCheckoutStates::STATE_COMPLETED)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getResult();
+        self::assertNotSame([], $orders, 'The fixtures have a customer with orders.');
+
+        return $orders[0];
     }
 
     private function conversationWithCart(): string

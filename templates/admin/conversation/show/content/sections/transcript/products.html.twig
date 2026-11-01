@@ -1,0 +1,27 @@
+{% from '@SyliusAdmin/shared/helper/product_image.html.twig' import image %}
+
+<div class="d-flex flex-column gap-1 mt-1">
+    {% for line in lines %}
+        <div class="d-flex align-items-center gap-2 bg-body rounded p-1" {{ sylius_test_html_attribute('transcript-product', line.code) }}>
+            {% if line.product is not null %}
+                <span class="avatar avatar-sm flex-shrink-0">{{ image(line.product, { class: 'rounded' }) }}</span>
+                <div class="small text-break">
+                    <a href="{{ path('sylius_admin_product_show', { id: line.product.id }) }}" class="fw-medium">{{ line.product.name|default(line.code) }}</a>
+                    {% if line.variant is not null and line.product.variants|length > 1 %}
+                        <span class="text-secondary">· {{ line.variant.name|default(line.variant.code) }}</span>
+                    {% endif %}
+                    {% if line.quantity is not null %}
+                        <span class="text-secondary">× {{ line.quantity }}</span>
+                    {% endif %}
+                    {% if line.note is not null %}
+                        <div class="text-secondary fst-italic">{{ line.note }}</div>
+                    {% endif %}
+                </div>
+            {% else %}
+                <div class="small text-secondary text-break">
+                    {{ line.code }} · {{ 'odiseo_shopping_assistant.ui.product_not_found'|trans }}
+                </div>
+            {% endif %}
+        </div>
+    {% endfor %}
+</div>

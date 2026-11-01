@@ -1,5 +1,8 @@
 {
     "dependencies": {
         "@odiseoteam/sylius-shopping-assistant-plugin": "file:../../../assets/shop"
+    },
+    "devDependencies": {
+        "@symfony/stimulus-bridge": "^4.0.2"
     }
 }
