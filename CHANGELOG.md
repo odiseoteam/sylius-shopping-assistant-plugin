@@ -23,6 +23,16 @@ All notable changes to this project are documented here. The format is based on
   from the migrations table.
 - `RegisterDefaultAdaptersPass` binds a port only when no alias is set before it.
 
+## [0.4.1] - 2026-11-03
+
+### Added
+
+- The admin transcript lists the products each card and cart change named: thumbnail, name
+  linked to the product, the variant and quantity, and the pick's reason. A product no longer in
+  the catalog shows its code. A plan shows its steps with their products, and an order card its
+  number, linked when the order is the conversation customer's, with the summary and next step.
+- The admin deletes conversations, one at a time or in bulk, with their messages.
+
 ## [0.4.0] - 2026-10-29
 
 ### Added

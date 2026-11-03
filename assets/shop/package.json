@@ -2,7 +2,7 @@
     "name": "@odiseoteam/sylius-shopping-assistant-plugin",
     "description": "Chat widget of the Sylius shopping assistant: Stimulus controller and styles.",
     "license": "MIT",
-    "version": "0.4.0",
+    "version": "0.4.1",
     "type": "module",
     "main": "controllers/agent_chat_controller.js",
     "symfony": {
