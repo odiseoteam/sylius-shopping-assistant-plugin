@@ -6,6 +6,8 @@ namespace Tests\Odiseo\SyliusShoppingAssistantPlugin\Functional;
 
 use Odiseo\AiConversationalAgentBundle\Provider\Fake\FakeProvider;
 use Odiseo\AiConversationalAgentBundle\Support\Scalar;
+use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentConversationInterface;
+use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentMessageInterface;
 use Sylius\Component\Core\Model\AdminUserInterface;
 use Sylius\Component\Core\Model\ChannelInterface;
 use Sylius\Component\Core\Model\CustomerInterface;
@@ -151,6 +153,25 @@ final class ConversationAdminTest extends AdminTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('body', 'Assistant statistics');
         self::assertSelectorTextContains('body', 'Added to cart');
+    }
+
+    public function testDeletingAConversationTakesItsMessagesAndKeepsItsOrder(): void
+    {
+        $conversation = $this->conversation($this->conversationWithCart());
+        $id = $conversation->getId();
+        $orderId = $conversation->getOrder()?->getId();
+        self::assertNotNull($orderId);
+
+        $crawler = $this->client->request('GET', '/admin/conversations/');
+        $form = $crawler->filter(\sprintf('form[action="/admin/conversations/%d"]', $id))->form();
+        $this->client->submit($form);
+
+        self::assertResponseRedirects();
+        $em = $this->entityManager();
+        $em->clear();
+        self::assertNull($em->find(AgentConversationInterface::class, $id));
+        self::assertSame(0, $em->getRepository(AgentMessageInterface::class)->count(['conversation' => $id]));
+        self::assertNotNull($em->find(OrderInterface::class, $orderId));
     }
 
     private function completedOrder(): OrderInterface

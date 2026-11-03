@@ -1,11 +1,11 @@
-# Read-only: a conversation is a record, not something to edit.
+# Not editable: a conversation is a record. It can be deleted, alone or in bulk.
 odiseo_shopping_assistant_admin_conversation:
     resource: |
         alias: odiseo_shopping_assistant.conversation
         section: admin
         templates: "@SyliusAdmin\\shared\\crud"
         grid: odiseo_shopping_assistant_admin_conversation
-        only: ['index', 'show']
+        only: ['index', 'show', 'delete', 'bulkDelete']
         permission: true
         vars:
             all:
