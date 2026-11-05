@@ -1,5 +1,5 @@
 import { Application } from '@hotwired/stimulus';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import AgentChatController from '../../assets/shop/controllers/agent_chat_controller.js';
 
 const STORAGE_KEY = 'shopping_assistant.session';
@@ -488,6 +488,59 @@ describe('agent chat widget', () => {
 
     expect(window.bootstrap.Offcanvas.getOrCreateInstance).toHaveBeenCalledWith(document.getElementById('offcanvasCart'));
     expect(show).toHaveBeenCalled();
+  });
+
+  describe('activity', () => {
+    const listen = () => {
+      const seen = [];
+      const listener = ({ detail }) => seen.push(detail);
+      document.addEventListener('agent:activity', listener);
+      onTestFinished(() => document.removeEventListener('agent:activity', listener));
+
+      return seen;
+    };
+
+    it('announces that the chat opened, not that it closed', async () => {
+      await mount('guest-a');
+      const seen = listen();
+
+      document.querySelector('[data-agent-chat-target="launcher"]').click();
+      document.querySelector('[data-agent-chat-target="launcher"]').click();
+
+      expect(seen).toEqual([{ action: 'open' }]);
+    });
+
+    it('announces a message without its text', async () => {
+      await mount('guest-a');
+      const seen = listen();
+
+      await send('My address is secret');
+      await vi.waitFor(() => expect(document.querySelector('.agent-product')).not.toBeNull());
+
+      expect(seen).toEqual([{ action: 'message', source: 'typed' }]);
+    });
+
+    it('says when the message came from a suggestion', async () => {
+      await mount('guest-a');
+      const seen = listen();
+
+      document.querySelector('.agent-chip').click();
+
+      await vi.waitFor(() => expect(seen).toEqual([{ action: 'message', source: 'chip' }]));
+    });
+
+    it('announces a click on a product with its id', async () => {
+      await mount('guest-a');
+      await send('Navy tee');
+      await vi.waitFor(() => expect(document.querySelector('.agent-product__name')).not.toBeNull());
+      const seen = listen();
+
+      const link = document.querySelector('.agent-product__name');
+      link.addEventListener('click', (event) => event.preventDefault());
+      link.click();
+
+      expect(seen).toEqual([{ action: 'product_click', product_id: 'Navy_Tee' }]);
+    });
   });
 
   it('leaves the cart to a shop that handles the event', async () => {

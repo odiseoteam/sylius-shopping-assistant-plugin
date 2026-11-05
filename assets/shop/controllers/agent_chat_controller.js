@@ -166,7 +166,9 @@ export default class extends Controller {
   toggle() {
     this.setOpen(!this.open);
     rememberPanelOpen(this.open);
-    if (this.open) this.inputTarget.focus();
+    if (!this.open) return;
+    this.inputTarget.focus();
+    this.announce('open');
   }
 
   setOpen(open) {
@@ -301,7 +303,7 @@ export default class extends Controller {
   pick(event) {
     const chip = event.target.closest('.agent-chip');
     if (!chip || this.busy) return;
-    this.submit(chip.textContent.trim());
+    this.submit(chip.textContent.trim(), 'chip');
   }
 
   send(event) {
@@ -309,7 +311,7 @@ export default class extends Controller {
     this.submit(this.inputTarget.value);
   }
 
-  async submit(text) {
+  async submit(text, source = 'typed') {
     const message = text.trim();
     if (message === '' || this.busy || this.closedNode) return;
     if (this.readonly) {
@@ -317,6 +319,7 @@ export default class extends Controller {
       return;
     }
 
+    this.announce('message', { source });
     this.inputTarget.value = '';
     this.draft();
     this.clearChips();
@@ -498,6 +501,13 @@ export default class extends Controller {
   cartChanged(cart, source = 'agent') {
     this.setCartCount(cart?.item_count);
     document.dispatchEvent(new CustomEvent('agent:cart-updated', { detail: { cart, source } }));
+  }
+
+  // The shop listens to this to measure the chat. `action` is 'open', 'message' (with its
+  // `source`: 'typed', 'chip' or 'card') or 'product_click' (with its `product_id`). It never
+  // carries what the person wrote.
+  announce(action, detail = {}) {
+    document.dispatchEvent(new CustomEvent('agent:activity', { detail: { action, ...detail } }));
   }
 
   // -- "Add" button --------------------------------------------------------------
@@ -862,7 +872,7 @@ export default class extends Controller {
     body.append(this.element('span', product.brand ?? product.category ?? '', 'agent-product__category'));
     const link = this.element('a', product.title ?? product.product_id, 'agent-product__name');
     link.title = product.title ?? '';
-    if (product.url) link.href = product.url;
+    this.linkProduct(link, product);
     body.append(link);
     if (product.rating || rated) body.append(this.rating(product));
     if (product.option_values) {
@@ -894,9 +904,15 @@ export default class extends Controller {
     return line;
   }
 
+  linkProduct(link, product) {
+    if (!product.url) return;
+    link.href = product.url;
+    link.addEventListener('click', () => this.announce('product_click', { product_id: product.product_id }));
+  }
+
   productMedia(product, className = 'agent-product__media') {
     const media = this.element('a', undefined, className);
-    if (product.url) media.href = product.url;
+    this.linkProduct(media, product);
     if (product.image_url) {
       const image = document.createElement('img');
       image.src = product.image_url;
@@ -919,7 +935,7 @@ export default class extends Controller {
     add.type = 'button';
     add.dataset.phase = 'idle';
     add.addEventListener('click', () => (product.has_options
-      ? this.submit(this.t('card.choose_options_message').replace('%title%', product.title).replace('%id%', product.product_id))
+      ? this.submit(this.t('card.choose_options_message').replace('%title%', product.title).replace('%id%', product.product_id), 'card')
       : this.addToCart(product, add)));
     return add;
   }
@@ -956,7 +972,7 @@ export default class extends Controller {
       const info = this.element('div', undefined, 'agent-compare__info');
       if (recommended) info.append(this.element('span', this.t('card.recommended'), 'agent-compare__label'));
       const name = this.element('a', entry.title ?? entry.product_id, 'agent-compare__name');
-      if (entry.url) name.href = entry.url;
+      this.linkProduct(name, entry);
       info.append(name, this.price(entry));
       head.append(info);
       card.append(head);
