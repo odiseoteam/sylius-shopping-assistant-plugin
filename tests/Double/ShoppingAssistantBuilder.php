@@ -69,7 +69,7 @@ final class ShoppingAssistantBuilder
         $this->memory = new MemoryRuntime(new InMemoryMemoryStore(), $this->config, $this->fence, 'Return []');
 
         $this->capabilities = new CapabilityRegistry([
-            new SkillCapability($this->skills),
+            new SkillCapability($this->skills, fn (): CapabilityRegistry => $this->capabilities),
             new MemoryCapability($this->memory),
             new SuggestionsCapability($this->config->limits),
             new CatalogCapability($this->store, $this->shopConfig),
