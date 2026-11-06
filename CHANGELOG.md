@@ -23,6 +23,14 @@ All notable changes to this project are documented here. The format is based on
   from the migrations table.
 - `RegisterDefaultAdaptersPass` binds a port only when no alias is set before it.
 
+## [0.4.2] - 2026-11-06
+
+### Added
+
+- The widget announces what the person does in `agent:activity`, so a store can measure the chat:
+  opening it, sending a message, the products shown and a click on one. It never carries what they
+  wrote. `agent:cart-updated` adds `added`, what went in the cart from the button or the assistant.
+
 ## [0.4.1] - 2026-11-03
 
 ### Added
