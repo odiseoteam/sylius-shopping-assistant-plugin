@@ -61,6 +61,13 @@ final class CartGatesTest extends TestCase
         self::assertSame(['6VAL24_GOLD' => 2], $builder->store->cartLines);
         self::assertSame(EventType::StateUpdate, $outcome->events[0]->type);
         self::assertSame('cart', $outcome->events[0]->data['key']);
+
+        $cart = $outcome->events[0]->data['value'];
+        self::assertIsArray($cart);
+        $added = $cart['added'] ?? null;
+        self::assertIsArray($added);
+        self::assertSame('6VAL24_GOLD', $added['product_id']);
+        self::assertSame(2, $added['quantity']);
     }
 
     public function testAnOutOfStockVariantIsReportedWithItsInStockSiblings(): void

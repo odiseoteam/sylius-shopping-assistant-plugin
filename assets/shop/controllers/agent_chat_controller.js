@@ -497,17 +497,33 @@ export default class extends Controller {
   }
 
   // The shop listens to this to react to cart changes (refresh the badge, open the offcanvas).
-  // `source` is 'button' for the card button and 'agent' for a change made in the chat.
+  // `source` is 'button' for the card button and 'agent' for a change made in the chat; `added`
+  // is what went in, when something did.
   cartChanged(cart, source = 'agent') {
     this.setCartCount(cart?.item_count);
-    document.dispatchEvent(new CustomEvent('agent:cart-updated', { detail: { cart, source } }));
+    document.dispatchEvent(new CustomEvent('agent:cart-updated', { detail: { cart, source, added: cart?.added ?? null } }));
   }
 
   // The shop listens to this to measure the chat. `action` is 'open', 'message' (with its
-  // `source`: 'typed', 'chip' or 'card') or 'product_click' (with its `product_id`). It never
-  // carries what the person wrote.
+  // `source`: 'typed', 'chip' or 'card'), 'products_shown' (with its `products`) or
+  // 'product_click' (with the product and its `url`). It never carries what the person wrote.
   announce(action, detail = {}) {
     document.dispatchEvent(new CustomEvent('agent:activity', { detail: { action, ...detail } }));
+  }
+
+  // A store measures by variant, so a product with only one goes by that variant's code.
+  measured(product) {
+    return { product_id: product.variant_code ?? product.product_id, title: product.title };
+  }
+
+  announceShown(component, payload) {
+    const products = {
+      products: payload.picks,
+      comparison: payload.entries,
+      plan: (payload.steps ?? []).flatMap((step) => step.products ?? []),
+      guide: payload.related_products,
+    }[component] ?? [];
+    if (products.length > 0) this.announce('products_shown', { products: products.map((product) => this.measured(product)) });
   }
 
   // -- "Add" button --------------------------------------------------------------
@@ -781,6 +797,7 @@ export default class extends Controller {
     this.turn.text = null;
     this.clearActivity();
     this.scroll();
+    if (!partial) this.announceShown(component, payload);
   }
 
   // A partial frame ends with a skeleton for the item the model is still writing.
@@ -907,7 +924,7 @@ export default class extends Controller {
   linkProduct(link, product) {
     if (!product.url) return;
     link.href = product.url;
-    link.addEventListener('click', () => this.announce('product_click', { product_id: product.product_id }));
+    link.addEventListener('click', () => this.announce('product_click', { ...this.measured(product), url: product.url }));
   }
 
   productMedia(product, className = 'agent-product__media') {

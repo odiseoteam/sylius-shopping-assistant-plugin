@@ -225,7 +225,7 @@ final class CartCapability implements ScopedCapabilityInterface, DomainErrorMapp
         $capped = $allowed < $requested ? \sprintf(' (capped at the per-item limit of %d)', $max) : '';
 
         // Only the id is echoed: titles are catalog text and belong inside the fence.
-        return $this->written(\sprintf('Added %s x%d%s. Cart now has %s.', $productId, $allowed, $capped, $cart->summary()), $cart);
+        return $this->written(\sprintf('Added %s x%d%s. Cart now has %s.', $productId, $allowed, $capped, $cart->summary()), $cart, $cart->line($productId)?->added($allowed));
     }
 
     private function update(string $productId, int $requested, ToolContext $context): ToolOutcome
@@ -283,9 +283,10 @@ final class CartCapability implements ScopedCapabilityInterface, DomainErrorMapp
         return ProvenanceGate::check($context->state, $productId, ShopProvenance::RESOLVE_HINT);
     }
 
-    private function written(string $text, Cart $cart): ToolOutcome
+    /** @param array<string, mixed>|null $added */
+    private function written(string $text, Cart $cart, ?array $added = null): ToolOutcome
     {
-        return new ToolOutcome($text, [AgentEvent::stateUpdate('cart', $cart->toArray())]);
+        return new ToolOutcome($text, [AgentEvent::stateUpdate('cart', $cart->toArray() + (null === $added ? [] : ['added' => $added]))]);
     }
 
     /**

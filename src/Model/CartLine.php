@@ -16,7 +16,23 @@ final readonly class CartLine
         public ?string $imageUrl = null,
         public array $optionValues = [],
         public ?string $variantOf = null,
+        public ?string $variantCode = null,
     ) {
+    }
+
+    /**
+     * What a store measures of an add, by variant. Goes to the browser, never to the model.
+     *
+     * @return array{product_id: string, title: string, price: float, quantity: int}
+     */
+    public function added(int $quantity): array
+    {
+        return [
+            'product_id' => $this->variantCode ?? $this->productId,
+            'title' => $this->title,
+            'price' => $this->unitPrice,
+            'quantity' => $quantity,
+        ];
     }
 
     /** @return array<string, mixed> */

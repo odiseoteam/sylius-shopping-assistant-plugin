@@ -39,6 +39,7 @@ final readonly class Product
         public ?string $variantOf = null,
         public ?float $rating = null,
         public ?int $reviewCount = null,
+        public ?string $variantCode = null,
     ) {
     }
 
@@ -75,13 +76,14 @@ final readonly class Product
     }
 
     /**
-     * What the session keeps to render the card again without another read.
+     * What the session keeps to render the card again without another read. The variant code
+     * stays out of the summary: the model has one id per product.
      *
      * @return array<string, mixed>
      */
     public function toSeenData(): array
     {
-        return $this->toSummary() + ['image_url' => $this->imageUrl, 'url' => $this->url];
+        return $this->toSummary() + ['image_url' => $this->imageUrl, 'url' => $this->url, 'variant_code' => $this->variantCode];
     }
 
     /** @param array<string, mixed> $data */
@@ -106,6 +108,7 @@ final readonly class Product
             variantOf: Scalar::nullableString($data['variant_of'] ?? null),
             rating: isset($data['rating']) ? Scalar::float($data['rating']) : null,
             reviewCount: isset($data['review_count']) ? Scalar::int($data['review_count']) : null,
+            variantCode: Scalar::nullableString($data['variant_code'] ?? null),
         );
     }
 

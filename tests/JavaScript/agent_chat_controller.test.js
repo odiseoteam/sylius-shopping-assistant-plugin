@@ -517,7 +517,43 @@ describe('agent chat widget', () => {
       await send('My address is secret');
       await vi.waitFor(() => expect(document.querySelector('.agent-product')).not.toBeNull());
 
-      expect(seen).toEqual([{ action: 'message', source: 'typed' }]);
+      expect(seen[0]).toEqual({ action: 'message', source: 'typed' });
+      expect(JSON.stringify(seen)).not.toContain('secret');
+    });
+
+    it('announces the products shown once the card is final', async () => {
+      globalThis.fetch = vi.fn(async (url) => {
+        if (url === '/agent/session') return Response.json({ session_id: 'session-1', guest: true }, { status: 201 });
+
+        return sse(
+          ['ui_partial', { component: 'products', payload: { picks: [product] }, stream_id: 'tu-1' }],
+          ['ui', { component: 'products', payload: { picks: [product, { ...product, product_id: 'Red_Tee', title: 'Red tee', variant_code: 'Red_Tee_M' }] }, stream_id: 'tu-1' }],
+          ['turn_complete', {}],
+        );
+      });
+      await mount('guest-a');
+      const seen = listen();
+
+      await send('Tees');
+      await vi.waitFor(() => expect(seen).toHaveLength(2));
+
+      expect(seen[1]).toEqual({
+        action: 'products_shown',
+        products: [{ product_id: 'Navy_Tee', title: 'Navy tee' }, { product_id: 'Red_Tee_M', title: 'Red tee' }],
+      });
+    });
+
+    it('does not count again the products of a restored conversation', async () => {
+      await mount('guest-a');
+      await send('Navy tee');
+      await vi.waitFor(() => expect(document.querySelector('.agent-product')).not.toBeNull());
+      application.stop();
+      const seen = listen();
+
+      await mount('guest-a');
+
+      expect(document.querySelector('.agent-product')).not.toBeNull();
+      expect(seen).toEqual([]);
     });
 
     it('says when the message came from a suggestion', async () => {
@@ -539,7 +575,42 @@ describe('agent chat widget', () => {
       link.addEventListener('click', (event) => event.preventDefault());
       link.click();
 
-      expect(seen).toEqual([{ action: 'product_click', product_id: 'Navy_Tee' }]);
+      expect(seen).toEqual([{ action: 'product_click', product_id: 'Navy_Tee', title: 'Navy tee', url: product.url }]);
+    });
+
+    it('says what the card button put in the cart', async () => {
+      const added = { product_id: 'Navy_Tee', title: 'Navy tee', price: 20, quantity: 1 };
+      const stream = globalThis.fetch;
+      globalThis.fetch = vi.fn(async (url, options) => (url === '/agent/cart/add'
+        ? Response.json({ ok: true, cart: { item_count: 1, added } })
+        : stream(url, options)));
+      await mount('guest-a');
+      await send('Navy tee');
+      await vi.waitFor(() => expect(document.querySelector('.agent-product__add')).not.toBeNull());
+      const updated = vi.fn();
+      document.addEventListener('agent:cart-updated', updated, { once: true });
+
+      document.querySelector('.agent-product__add').click();
+
+      await vi.waitFor(() => expect(updated).toHaveBeenCalled());
+      expect(updated.mock.calls[0][0].detail).toMatchObject({ source: 'button', added });
+    });
+
+    it('says what the agent put in the cart', async () => {
+      const added = { product_id: 'Navy_Tee', title: 'Navy tee', price: 20, quantity: 2 };
+      globalThis.fetch = vi.fn(async (url) => {
+        if (url === '/agent/session') return Response.json({ session_id: 'session-1', guest: true }, { status: 201 });
+
+        return sse(['state_update', { key: 'cart', value: { item_count: 2, added } }], ['turn_complete', {}]);
+      });
+      await mount('guest-a');
+      const updated = vi.fn();
+      document.addEventListener('agent:cart-updated', updated, { once: true });
+
+      await send('Add two');
+
+      await vi.waitFor(() => expect(updated).toHaveBeenCalled());
+      expect(updated.mock.calls[0][0].detail).toMatchObject({ source: 'agent', added });
     });
   });
 

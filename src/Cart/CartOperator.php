@@ -272,6 +272,7 @@ final class CartOperator implements CartOperatorInterface
                 imageUrl: $product instanceof ProductInterface ? $this->mapper->summary($product)->imageUrl : null,
                 optionValues: $optionValues,
                 variantOf: $effectivelySimple ? null : (string) $product?->getCode(),
+                variantCode: $variant?->getCode(),
             );
         }
 

@@ -69,6 +69,8 @@ final class ProductMapper
             optionValues: $effectivelySimple && isset($variants[0]) ? $this->optionValues($variants[0], $locale) : [],
             rating: $rating,
             reviewCount: $reviewCount,
+            // A store measures by variant: the only one's code when it is not the product's.
+            variantCode: $effectivelySimple && isset($variants[0]) && $variants[0]->getCode() !== $product->getCode() ? $variants[0]->getCode() : null,
         );
     }
 

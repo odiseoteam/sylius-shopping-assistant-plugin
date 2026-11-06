@@ -50,6 +50,7 @@ final class ProductCard
             'variant_of' => $product->variantOf,
             'rating' => $product->rating,
             'review_count' => $product->reviewCount,
+            'variant_code' => $product->variantCode,
         ], static fn (mixed $v): bool => null !== $v);
     }
 }
