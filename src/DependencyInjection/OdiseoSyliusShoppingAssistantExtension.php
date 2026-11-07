@@ -51,7 +51,7 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
     }
 
     /**
-     * Defaults for other bundles: the core's skills and memory prompt, framework's rate limiters,
+     * Defaults for other bundles: the core's skills and memory prompt, the resources,
      * a monolog channel and the migrations. The store's config is merged on top
      * and wins.
      */
@@ -115,11 +115,6 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
             ], static fn (mixed $value): bool => null !== $value);
         }
         $container->prependExtensionConfig('sylius_resource', ['resources' => $sylius]);
-
-        // The core brings the session and chat limiters; this one is for the shop action.
-        $container->prependExtensionConfig('framework', ['rate_limiter' => [
-            'odiseo_shopping_assistant_cart_action' => ['policy' => 'sliding_window', 'interval' => '1 hour', 'limit' => 120],
-        ]]);
 
         // The channel only: where it goes is the store's call.
         if ($container->hasExtension('monolog')) {

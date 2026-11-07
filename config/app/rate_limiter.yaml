@@ -1,0 +1,7 @@
+# The core brings the session and chat limiters; this one is for the shop action.
+framework:
+    rate_limiter:
+        odiseo_shopping_assistant_cart_action:
+            policy: sliding_window
+            interval: '1 hour'
+            limit: 120

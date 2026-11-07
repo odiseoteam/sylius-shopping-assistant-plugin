@@ -1,3 +1,4 @@
 imports:
     - { resource: "app/grids/**/*.yaml" }
     - { resource: "app/twig_hooks/**/*.yaml" }
+    - { resource: "app/rate_limiter.yaml" }
