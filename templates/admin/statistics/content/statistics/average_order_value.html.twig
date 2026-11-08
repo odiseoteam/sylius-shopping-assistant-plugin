@@ -1,7 +1,0 @@
-{% import '@OdiseoSyliusShoppingAssistantPlugin/admin/statistics/macro/card.html.twig' as stat %}
-{% import '@SyliusAdmin/shared/helper/money.html.twig' as money %}
-{% set sales = hookable_metadata.context.statistics.sales %}
-
-{% set value %}{% for currency, sale in sales %}{{ money.format((sale.revenue / sale.orders)|round, currency) }}{{ not loop.last ? ' · ' }}{% else %}-{% endfor %}{% endset %}
-
-{{ stat.card('tabler:slash', 'odiseo_shopping_assistant.ui.stat_aov', value) }}

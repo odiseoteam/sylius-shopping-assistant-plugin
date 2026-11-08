@@ -1,11 +1,14 @@
-{# Each order counts once, even if two conversations touched it. One line per currency. #}
+{# Each order counts once, even if two conversations touched it. One line per currency; the average goes under it. #}
 {% import '@OdiseoSyliusShoppingAssistantPlugin/admin/statistics/macro/card.html.twig' as stat %}
 {% import '@SyliusAdmin/shared/helper/money.html.twig' as money %}
 {% set sales = hookable_metadata.context.statistics.sales %}
 
 {% set value %}{% for currency, sale in sales %}{{ money.format(sale.revenue, currency) }}{{ not loop.last ? ' · ' }}{% else %}-{% endfor %}{% endset %}
 {% set orders = 0 %}{% for sale in sales %}{% set orders = orders + sale.orders %}{% endfor %}
+{% set detail = 'odiseo_shopping_assistant.ui.stat_orders'|trans({ '%count%': orders }) %}
+{% if orders > 0 %}
+    {% set average %}{% for currency, sale in sales %}{{ money.format((sale.revenue / sale.orders)|round, currency) }}{{ not loop.last ? ' · ' }}{% endfor %}{% endset %}
+    {% set detail = detail ~ ' · ' ~ 'odiseo_shopping_assistant.ui.stat_aov'|trans({ '%amount%': average|trim }) %}
+{% endif %}
 
-{{ stat.card('tabler:coins', 'odiseo_shopping_assistant.ui.stat_revenue', value,
-    'odiseo_shopping_assistant.ui.stat_orders'|trans({ '%count%': orders }),
-    stat.grid_url(hookable_metadata.context, 'ordered')) }}
+{{ stat.card('tabler:coins', 'odiseo_shopping_assistant.ui.stat_revenue', value, detail, stat.grid_url(hookable_metadata.context, 'ordered')) }}

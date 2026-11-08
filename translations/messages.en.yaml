@@ -23,7 +23,7 @@ odiseo_shopping_assistant:
         stat_carted: 'Added to cart'
         stat_ordered: 'Placed an order'
         stat_revenue: 'Assisted revenue'
-        stat_aov: 'Average assisted order'
+        stat_aov: 'average %amount%'
         stat_spend: 'AI spend'
         stat_of_conversations: '%rate% of conversations'
         stat_orders: '{0} No orders|{1} 1 order|]1,Inf[ %count% orders'

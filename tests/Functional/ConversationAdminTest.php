@@ -155,6 +155,20 @@ final class ConversationAdminTest extends AdminTestCase
         self::assertSelectorTextContains('body', 'Added to cart');
     }
 
+    public function testTheSalesCardShowsTheAverageOrder(): void
+    {
+        $order = $this->conversation($this->conversationWithCart())->getOrder();
+        self::assertNotNull($order);
+        $order->setCheckoutState(OrderCheckoutStates::STATE_COMPLETED);
+        $order->setState(OrderInterface::STATE_NEW);
+        $this->entityManager()->flush();
+
+        $this->client->request('GET', '/admin/shopping-assistant/statistics', ['channel' => 'FASHION_WEB', 'period' => '7d']);
+
+        self::assertSelectorTextContains('body', '1 order · average');
+        self::assertSelectorTextNotContains('body', 'Average assisted order');
+    }
+
     public function testDeletingAConversationTakesItsMessagesAndKeepsItsOrder(): void
     {
         $conversation = $this->conversation($this->conversationWithCart());

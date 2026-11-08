@@ -42,9 +42,6 @@ sylius_twig_hooks:
             revenue:
                 template: '@OdiseoSyliusShoppingAssistantPlugin/admin/statistics/content/statistics/revenue.html.twig'
                 priority: 200
-            average_order_value:
-                template: '@OdiseoSyliusShoppingAssistantPlugin/admin/statistics/content/statistics/average_order_value.html.twig'
-                priority: 100
             spend:
                 template: '@OdiseoSyliusShoppingAssistantPlugin/admin/statistics/content/statistics/spend.html.twig'
                 priority: 0

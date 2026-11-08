@@ -21,7 +21,7 @@ odiseo_shopping_assistant:
         stat_carted: 'Con carrito'
         stat_ordered: 'Con pedido'
         stat_revenue: 'Ingreso asistido'
-        stat_aov: 'Ticket promedio asistido'
+        stat_aov: 'ticket promedio %amount%'
         stat_spend: 'Gasto en IA'
         stat_of_conversations: '%rate% de las conversaciones'
         stat_orders: '{0} Sin pedidos|{1} 1 pedido|]1,Inf[ %count% pedidos'
