@@ -7,7 +7,9 @@ namespace Odiseo\SyliusShoppingAssistantPlugin\Statistics;
 /** A period's numbers, over the conversations that started in it. */
 final class ConversationStatistics
 {
-    /** @param array<string, array{revenue: int, orders: int}> $sales revenue and distinct orders, per currency */
+    /**
+     * @param array<string, array{revenue: int, orders: int}> $sales revenue and distinct orders, per currency
+     */
     public function __construct(
         public readonly int $conversations,
         public readonly int $carted,

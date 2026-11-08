@@ -1,5 +1,5 @@
 {# A card like the Sylius dashboard's, with an optional link to the filtered grid. #}
-{% macro card(icon, label, value, detail = null, url = null) %}
+{% macro card(icon, label, value, detail = null, url = null, link = 'odiseo_shopping_assistant.ui.stat_view') %}
     <div class="col-sm-6 col-lg-4 mb-3">
         <div class="card card-sm h-100">
             <div class="card-body">
@@ -16,7 +16,7 @@
             </div>
             {% if url %}
                 <a href="{{ url }}" class="card-footer text-decoration-none small">
-                    {{ 'odiseo_shopping_assistant.ui.stat_view'|trans }} {{ ux_icon('tabler:arrow-right', { class: 'icon' }) }}
+                    {{ link|trans }} {{ ux_icon('tabler:arrow-right', { class: 'icon' }) }}
                 </a>
             {% endif %}
         </div>
