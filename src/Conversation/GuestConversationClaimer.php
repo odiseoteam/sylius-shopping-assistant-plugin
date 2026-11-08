@@ -19,8 +19,8 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Http\Event\InteractiveLoginEvent;
 
 /**
- * On sign-in, the guest's conversations and memory move to the customer, as Sylius does with
- * the cart. The widget keeps the same session and the admin shows it with the customer.
+ * On sign-in, the guest's conversations and memory move to the customer, as Sylius does with the
+ * cart. The widget keeps the same session and the admin shows it with the customer.
  *
  * If sign-in switches the cart (Sylius prefers the customer's latest over the session's),
  * conversations on an open cart follow the active one; placed orders are left alone.
