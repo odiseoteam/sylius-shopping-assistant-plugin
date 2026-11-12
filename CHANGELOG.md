@@ -23,6 +23,20 @@ All notable changes to this project are documented here. The format is based on
   from the migrations table.
 - `RegisterDefaultAdaptersPass` binds a port only when no alias is set before it.
 
+## [0.5.0] - 2026-11-11
+
+### Added
+
+- A read-only admin API for the conversations and their messages, registered only when the store
+  runs Sylius' API. The messages come as the transcript the admin shows; the session id, the
+  runtime state and the messages' payload are never serialized.
+
+### Changed
+
+- Requires `odiseoteam/ai-conversational-agent-bundle` 0.5: a skill declares the tools it needs.
+- The sales card in the statistics shows the average order under the number of orders, in place
+  of its own card.
+
 ## [0.4.2] - 2026-11-06
 
 ### Added
