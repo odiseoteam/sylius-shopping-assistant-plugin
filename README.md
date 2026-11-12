@@ -33,6 +33,7 @@ Sylius commerce layer.
   moved to the account on sign-in.
 - **An admin section**: Conversations with their transcript, statistics on carts, orders,
   assisted revenue and AI spend.
+- **An admin API**: Conversations and their messages, read-only, on Sylius' API.
 - **Spend under control**: Per-session, per-client and daily budgets, and rate limits.
 
 ## Tools

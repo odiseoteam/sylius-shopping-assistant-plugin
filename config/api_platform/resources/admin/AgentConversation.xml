@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<resources
+    xmlns="https://api-platform.com/schema/metadata/resources-3.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="https://api-platform.com/schema/metadata/resources-3.0 https://api-platform.com/schema/metadata/resources-3.0.xsd"
+>
+    <!-- Sylius builds the IRIs of each section from the operations named "sylius_api_<section>_". -->
+    <resource class="%odiseo_shopping_assistant.model.conversation.class%">
+        <operations>
+            <operation
+                name="sylius_api_admin_odiseo_shopping_assistant_conversation_get_collection"
+                class="ApiPlatform\Metadata\GetCollection"
+                uriTemplate="/admin/shopping-assistant/conversations"
+            >
+                <normalizationContext>
+                    <values>
+                        <value name="groups">
+                            <values>
+                                <value>odiseo_shopping_assistant:admin:conversation:index</value>
+                            </values>
+                        </value>
+                    </values>
+                </normalizationContext>
+                <filters>
+                    <filter>odiseo_shopping_assistant.api.search_filter.admin.conversation</filter>
+                    <filter>odiseo_shopping_assistant.api.date_filter.admin.conversation</filter>
+                    <filter>odiseo_shopping_assistant.api.order_filter.admin.conversation</filter>
+                </filters>
+                <order>
+                    <values>
+                        <value name="updatedAt">DESC</value>
+                        <value name="id">DESC</value>
+                    </values>
+                </order>
+            </operation>
+
+            <operation
+                name="sylius_api_admin_odiseo_shopping_assistant_conversation_get"
+                class="ApiPlatform\Metadata\Get"
+                uriTemplate="/admin/shopping-assistant/conversations/{id}"
+            >
+                <normalizationContext>
+                    <values>
+                        <value name="groups">
+                            <values>
+                                <value>odiseo_shopping_assistant:admin:conversation:show</value>
+                            </values>
+                        </value>
+                    </values>
+                </normalizationContext>
+            </operation>
+        </operations>
+    </resource>
+</resources>

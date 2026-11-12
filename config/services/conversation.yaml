@@ -1,4 +1,9 @@
 services:
+    odiseo_shopping_assistant.conversation.transcript:
+        class: Odiseo\SyliusShoppingAssistantPlugin\Conversation\Transcript
+        arguments:
+            - '@odiseo_shopping_assistant.repository.message'
+
     odiseo_shopping_assistant.conversation.initializer:
         class: Odiseo\SyliusShoppingAssistantPlugin\Conversation\ConversationInitializer
         arguments:

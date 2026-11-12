@@ -1,0 +1,39 @@
+<?xml version="1.0" ?>
+
+<!-- The session id, principal and runtime state stay out: the session id would let anyone with
+     admin API access take over the shopper's session. -->
+<serializer
+    xmlns="http://symfony.com/schema/dic/serializer-mapping"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://symfony.com/schema/dic/serializer-mapping https://symfony.com/schema/dic/serializer-mapping/serializer-mapping-1.0.xsd"
+>
+    <class name="Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentConversation">
+        <attribute name="id">
+            <group>odiseo_shopping_assistant:admin:conversation:index</group>
+            <group>odiseo_shopping_assistant:admin:conversation:show</group>
+        </attribute>
+        <attribute name="channel">
+            <group>odiseo_shopping_assistant:admin:conversation:index</group>
+            <group>odiseo_shopping_assistant:admin:conversation:show</group>
+        </attribute>
+        <attribute name="customer">
+            <group>odiseo_shopping_assistant:admin:conversation:index</group>
+            <group>odiseo_shopping_assistant:admin:conversation:show</group>
+        </attribute>
+        <attribute name="order">
+            <group>odiseo_shopping_assistant:admin:conversation:index</group>
+            <group>odiseo_shopping_assistant:admin:conversation:show</group>
+        </attribute>
+        <attribute name="createdAt">
+            <group>odiseo_shopping_assistant:admin:conversation:index</group>
+            <group>odiseo_shopping_assistant:admin:conversation:show</group>
+        </attribute>
+        <attribute name="updatedAt">
+            <group>odiseo_shopping_assistant:admin:conversation:index</group>
+            <group>odiseo_shopping_assistant:admin:conversation:show</group>
+        </attribute>
+        <attribute name="expiresAt">
+            <group>odiseo_shopping_assistant:admin:conversation:show</group>
+        </attribute>
+    </class>
+</serializer>

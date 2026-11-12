@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<resources
+    xmlns="https://api-platform.com/schema/metadata/resources-3.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="https://api-platform.com/schema/metadata/resources-3.0 https://api-platform.com/schema/metadata/resources-3.0.xsd"
+>
+    <!-- Messages are read only through their conversation, as its transcript. -->
+    <resource class="%odiseo_shopping_assistant.model.message.class%">
+        <operations>
+            <operation
+                name="sylius_api_admin_odiseo_shopping_assistant_conversation_message_get_collection"
+                class="ApiPlatform\Metadata\GetCollection"
+                uriTemplate="/admin/shopping-assistant/conversations/{conversationId}/messages"
+                provider="odiseo_shopping_assistant.api.state_provider.admin.transcript"
+                output="Odiseo\SyliusShoppingAssistantPlugin\Api\Model\TranscriptEntry"
+                paginationEnabled="false"
+            >
+                <uriVariables>
+                    <uriVariable parameterName="conversationId" fromClass="%odiseo_shopping_assistant.model.conversation.class%" toProperty="conversation" />
+                </uriVariables>
+            </operation>
+
+            <!-- Only the IRI of each message. Without it API Platform exposes one outside the admin. -->
+            <operation
+                name="sylius_api_admin_odiseo_shopping_assistant_conversation_message_get"
+                class="ApiPlatform\Metadata\NotExposed"
+                uriTemplate="/admin/shopping-assistant/conversations/{conversationId}/messages/{id}"
+            >
+                <uriVariables>
+                    <uriVariable parameterName="conversationId" fromClass="%odiseo_shopping_assistant.model.conversation.class%" toProperty="conversation" />
+                    <uriVariable parameterName="id" fromClass="%odiseo_shopping_assistant.model.message.class%" />
+                </uriVariables>
+            </operation>
+        </operations>
+    </resource>
+</resources>

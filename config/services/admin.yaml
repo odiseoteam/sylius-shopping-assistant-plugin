@@ -19,7 +19,7 @@ services:
     odiseo_shopping_assistant.twig.component.admin.conversation.transcript:
         class: Odiseo\SyliusShoppingAssistantPlugin\Twig\Component\Admin\Conversation\TranscriptComponent
         arguments:
-            - '@odiseo_shopping_assistant.repository.message'
+            - '@odiseo_shopping_assistant.conversation.transcript'
             - '@sylius.repository.product'
             - '@sylius.repository.product_variant'
             - '@sylius.repository.order'

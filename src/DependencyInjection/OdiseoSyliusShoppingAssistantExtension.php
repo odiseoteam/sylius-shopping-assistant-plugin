@@ -48,6 +48,11 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
 
         $loader = new YamlFileLoader($container, new FileLocator(\dirname(__DIR__, 2) . '/config'));
         $loader->load('services.yaml');
+
+        // The admin API, only when the store runs Sylius' API.
+        if (self::hasApi($container)) {
+            $loader->load('api.yaml');
+        }
     }
 
     /**
@@ -116,6 +121,10 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
         }
         $container->prependExtensionConfig('sylius_resource', ['resources' => $sylius]);
 
+        if (self::hasApi($container)) {
+            $container->prependExtensionConfig('api_platform', ['mapping' => ['paths' => [$root . '/config/api_platform']]]);
+        }
+
         // The channel only: where it goes is the store's call.
         if ($container->hasExtension('monolog')) {
             $container->prependExtensionConfig('monolog', ['channels' => ['shopping_assistant']]);
@@ -138,5 +147,13 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
         return [
             'Sylius\Bundle\CoreBundle\Migrations',
         ];
+    }
+
+    private static function hasApi(ContainerBuilder $container): bool
+    {
+        /** @var array<string, class-string> $bundles */
+        $bundles = $container->getParameter('kernel.bundles');
+
+        return isset($bundles['ApiPlatformBundle'], $bundles['SyliusApiBundle']);
     }
 }

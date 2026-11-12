@@ -1,0 +1,26 @@
+# The admin API's filters and providers, loaded only when the store runs Sylius' API.
+services:
+    odiseo_shopping_assistant.api.search_filter.admin.conversation:
+        parent: api_platform.doctrine.orm.search_filter
+        arguments:
+            - { channel.code: exact, customer.email: exact }
+        tags: [api_platform.filter]
+
+    odiseo_shopping_assistant.api.date_filter.admin.conversation:
+        parent: api_platform.doctrine.orm.date_filter
+        arguments:
+            - { createdAt: ~, updatedAt: ~ }
+        tags: [api_platform.filter]
+
+    odiseo_shopping_assistant.api.order_filter.admin.conversation:
+        parent: api_platform.doctrine.orm.order_filter
+        arguments:
+            - { createdAt: ~, updatedAt: ~ }
+        tags: [api_platform.filter]
+
+    odiseo_shopping_assistant.api.state_provider.admin.transcript:
+        class: Odiseo\SyliusShoppingAssistantPlugin\Api\StateProvider\Admin\TranscriptProvider
+        arguments:
+            - '@odiseo_shopping_assistant.repository.conversation'
+            - '@odiseo_shopping_assistant.conversation.transcript'
+        tags: [api_platform.state_provider]
