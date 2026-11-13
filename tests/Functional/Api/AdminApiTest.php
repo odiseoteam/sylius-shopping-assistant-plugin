@@ -11,6 +11,9 @@ use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentMessage;
 use Sylius\Component\Core\Model\AdminUserInterface;
 use Sylius\Component\Core\Model\ChannelInterface;
 use Sylius\Component\Core\Model\CustomerInterface;
+use Sylius\Component\Core\Model\OrderInterface;
+use Sylius\Component\Core\OrderCheckoutStates;
+use Sylius\Resource\Factory\FactoryInterface;
 use Tests\Odiseo\SyliusShoppingAssistantPlugin\Integration\IntegrationTestCase;
 
 /** The admin API: conversations and their messages, read only. */
@@ -58,6 +61,24 @@ final class AdminApiTest extends IntegrationTestCase
         self::assertSame([$signedIn->getId()], array_column($this->get('/api/v2/admin/shopping-assistant/conversations?customer.email=shop@example.com'), 'id'));
         self::assertEqualsCanonicalizing([$guest->getId(), $signedIn->getId()], array_column($this->get('/api/v2/admin/shopping-assistant/conversations?channel.code=FASHION_WEB'), 'id'));
         self::assertSame([], $this->get('/api/v2/admin/shopping-assistant/conversations?channel.code=NOPE'));
+    }
+
+    public function testTheConversationShowsTheOrderByNumberAndACartWithout(): void
+    {
+        $withCart = $this->newConversation('with-cart');
+        $withCart->setOrder($this->cart());
+        $withOrder = $this->newConversation('with-order');
+        $order = $this->completedOrder();
+        $withOrder->setOrder($order);
+        $this->entityManager()->flush();
+
+        $listed = array_column($this->get('/api/v2/admin/shopping-assistant/conversations'), 'orderNumber', 'id');
+        self::assertEquals([$withCart->getId() => null, $withOrder->getId() => $order->getNumber()], $listed);
+
+        $shown = $this->get('/api/v2/admin/shopping-assistant/conversations/' . $withCart->getId());
+        self::assertNull($shown['orderNumber']);
+        self::assertArrayNotHasKey('order', $shown);
+        self::assertSame($order->getNumber(), $this->get('/api/v2/admin/shopping-assistant/conversations/' . $withOrder->getId())['orderNumber']);
     }
 
     public function testTheMessagesAreTheTranscriptTheShopperSaw(): void
@@ -163,6 +184,33 @@ final class AdminApiTest extends IntegrationTestCase
         $this->entityManager()->flush();
 
         return $message;
+    }
+
+    /** A cart has neither token nor number until the checkout completes. */
+    private function cart(): OrderInterface
+    {
+        $factory = self::getContainer()->get('sylius.factory.order');
+        self::assertInstanceOf(FactoryInterface::class, $factory);
+        $cart = $factory->createNew();
+        self::assertInstanceOf(OrderInterface::class, $cart);
+        $channel = $this->channel();
+        $cart->setChannel($channel);
+        $cart->setCurrencyCode((string) $channel->getBaseCurrency()?->getCode());
+        $cart->setLocaleCode((string) $channel->getDefaultLocale()?->getCode());
+        $this->entityManager()->persist($cart);
+        $this->entityManager()->flush();
+        self::assertNull($cart->getTokenValue());
+
+        return $cart;
+    }
+
+    private function completedOrder(): OrderInterface
+    {
+        $order = $this->entityManager()->getRepository(OrderInterface::class)->findOneBy(['checkoutState' => OrderCheckoutStates::STATE_COMPLETED]);
+        self::assertInstanceOf(OrderInterface::class, $order);
+        self::assertNotNull($order->getNumber());
+
+        return $order;
     }
 
     private function channel(): ChannelInterface

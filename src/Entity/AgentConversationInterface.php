@@ -26,6 +26,9 @@ interface AgentConversationInterface extends ConversationInterface, ResourceInte
 
     public function setOrder(?OrderInterface $order): void;
 
+    /** Derived from the order, not stored; null while it is still a cart. */
+    public function getOrderNumber(): ?string;
+
     /** Derived from the order, not stored. */
     public function getStage(): ConversationStage;
 }

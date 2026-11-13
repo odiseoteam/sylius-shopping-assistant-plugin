@@ -54,6 +54,11 @@ class AgentConversation extends Conversation implements AgentConversationInterfa
         $this->order = $order;
     }
 
+    public function getOrderNumber(): ?string
+    {
+        return $this->order?->getNumber();
+    }
+
     public function getStage(): ConversationStage
     {
         return ConversationStage::of($this);

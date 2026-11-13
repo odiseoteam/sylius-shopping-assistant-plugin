@@ -20,7 +20,7 @@
             <group>odiseo_shopping_assistant:admin:conversation:index</group>
             <group>odiseo_shopping_assistant:admin:conversation:show</group>
         </attribute>
-        <attribute name="order">
+        <attribute name="orderNumber">
             <group>odiseo_shopping_assistant:admin:conversation:index</group>
             <group>odiseo_shopping_assistant:admin:conversation:show</group>
         </attribute>
