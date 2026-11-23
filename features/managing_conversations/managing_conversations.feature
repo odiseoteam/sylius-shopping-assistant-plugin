@@ -28,6 +28,15 @@ Feature: Managing the assistant's conversations
         And I should see a conversation that started with "Add the navy tee"
 
     @ui
+    Scenario: Filtering the conversations whose order awaits payment
+        Given a visitor asked the assistant "Add the navy tee, I pay later" and it added "Navy Tee" to the cart
+        And another visitor asked the assistant "I want the navy tee", it added "Navy Tee" to the cart and the order awaits payment
+        When I browse conversations
+        And I filter them by stage "Awaiting payment"
+        Then I should see 1 conversation in the list
+        And I should see a conversation that started with "I want the navy tee"
+
+    @ui
     Scenario: Reading a conversation
         Given a visitor asked the assistant "Do you have a navy tee?" and it answered "Yes, the Navy Tee."
         When I view that conversation

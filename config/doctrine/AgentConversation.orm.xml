@@ -20,9 +20,12 @@
             <join-column name="customer_id" referenced-column-name="id" nullable="true" on-delete="SET NULL" />
         </many-to-one>
 
-        <!-- The order its cart became. SET NULL keeps the conversation if the order is deleted. -->
+        <!-- The last cart the agent touched. SET NULL keeps the conversation if the order is deleted. -->
         <many-to-one field="order" target-entity="Sylius\Component\Core\Model\OrderInterface">
             <join-column name="order_id" referenced-column-name="id" nullable="true" on-delete="SET NULL" />
         </many-to-one>
+
+        <!-- The order lines the agent put units into; the sales are read from them. -->
+        <one-to-many field="attributedItems" target-entity="Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentOrderItemInterface" mapped-by="conversation" fetch="EXTRA_LAZY" />
     </mapped-superclass>
 </doctrine-mapping>

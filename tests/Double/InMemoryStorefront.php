@@ -86,7 +86,7 @@ final class InMemoryStorefront implements CatalogReaderInterface, CartOperatorIn
         $total = 0.0;
         foreach ($this->cartLines as $id => $qty) {
             $product = $this->products[$id];
-            $lines[] = new CartLine($id, $product->title, $product->price, $qty, $product->price * $qty, optionValues: $product->optionValues, variantOf: $product->variantOf);
+            $lines[] = new CartLine($id, $product->title, $product->price, $qty, $product->price * $qty, optionValues: $product->optionValues, variantOf: $product->variantOf, variantCode: $id);
             $total += $product->price * $qty;
         }
 
@@ -175,6 +175,14 @@ final class InMemoryStorefront implements CatalogReaderInterface, CartOperatorIn
     public function attributeCart(string $sessionId): void
     {
         $this->attributed[] = $sessionId;
+    }
+
+    /** @var list<array{string, string, int}> session, variant code and units credited */
+    public array $attributedItems = [];
+
+    public function attributeItem(string $sessionId, string $variantCode, int $units): void
+    {
+        $this->attributedItems[] = [$sessionId, $variantCode, $units];
     }
 
     public function profile(): array

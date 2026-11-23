@@ -8,9 +8,10 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Odiseo\AiConversationalAgentBundle\Bridge\Doctrine\Model\SpendEntryInterface;
 use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentConversationInterface;
+use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentOrderItemInterface;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\ConversationStage;
+use Odiseo\SyliusShoppingAssistantPlugin\Model\CreditedLine;
 use Sylius\Component\Channel\Model\ChannelInterface;
-use Sylius\Component\Core\Model\OrderInterface;
 
 /**
  * Cohort by start date: counts the conversations started in the period (and channel, if given)
@@ -21,43 +22,52 @@ final class ConversationStatisticsProvider
 {
     /**
      * @param class-string<AgentConversationInterface> $conversationClass
-     * @param class-string<OrderInterface>             $orderClass
+     * @param class-string<AgentOrderItemInterface>    $itemClass
      * @param class-string<SpendEntryInterface>        $spendEntryClass
      */
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly string $conversationClass,
-        private readonly string $orderClass,
+        private readonly string $itemClass,
         private readonly string $spendEntryClass,
     ) {
     }
 
     public function provide(StatisticsPeriod $period, ?ChannelInterface $channel = null): ConversationStatistics
     {
-        /** @var array{conversations: int|string, carted: int|string|null, ordered: int|string|null} $counts */
+        /** @var array{conversations: int|string, carted: int|string|null, awaiting: int|string|null, ordered: int|string|null} $counts */
         $counts = $this->filtered($this->em->createQueryBuilder()
             ->select('COUNT(s.id) AS conversations')
-            ->addSelect(\sprintf('SUM(CASE WHEN %s THEN 0 ELSE 1 END) AS carted', ConversationStage::Browsing->condition('o')))
-            ->addSelect(\sprintf('SUM(CASE WHEN %s THEN 1 ELSE 0 END) AS ordered', ConversationStage::Ordered->condition('o')))
-            ->from($this->conversationClass, 's')
-            ->leftJoin('s.order', 'o'), $period, $channel)
+            ->addSelect(\sprintf('SUM(CASE WHEN %s THEN 0 ELSE 1 END) AS carted', ConversationStage::Browsing->condition('s', $this->itemClass)))
+            ->addSelect(\sprintf('SUM(CASE WHEN %s THEN 1 ELSE 0 END) AS awaiting', ConversationStage::AwaitingPayment->condition('s', $this->itemClass)))
+            ->addSelect(\sprintf('SUM(CASE WHEN %s THEN 1 ELSE 0 END) AS ordered', ConversationStage::Ordered->condition('s', $this->itemClass)))
+            ->from($this->conversationClass, 's'), $period, $channel)
             ->getQuery()
             ->getSingleResult();
 
-        /** @var list<array{currency: string, revenue: int|string, orders: int|string}> $rows */
-        $rows = $this->withParameters($this->em->createQueryBuilder()
-            ->select('o.currencyCode AS currency', 'SUM(o.total) AS revenue', 'COUNT(o.id) AS orders')
-            ->from($this->orderClass, 'o')
-            ->where(ConversationStage::Ordered->condition('o'))
-            ->andWhere(\sprintf('o.id IN (%s)', $this->started('IDENTITY(s.order)', $period, $channel)->getDQL()))
-            ->groupBy('o.currencyCode'), $period, $channel)
+        // Credited in PHP: integer division differs between platforms.
+        /** @var list<array{orderId: int|string, currency: string, total: int|string, quantity: int|string, units: int|string}> $lines */
+        $lines = $this->filtered($this->em->createQueryBuilder()
+            ->select('IDENTITY(i.order) AS orderId', 'o.currencyCode AS currency', 'i.total AS total', 'i.quantity AS quantity', 'a.units AS units')
+            ->from($this->itemClass, 'a')
+            ->innerJoin('a.conversation', 's')
+            ->innerJoin('a.orderItem', 'i')
+            ->innerJoin('i.order', 'o')
+            ->andWhere(ConversationStage::placedOrder('o', ConversationStage::SOLD_PAYMENT_STATES)), $period, $channel)
             ->getQuery()
             ->getArrayResult();
 
         $sales = [];
-        foreach ($rows as $row) {
-            $sales[$row['currency']] = ['revenue' => (int) $row['revenue'], 'orders' => (int) $row['orders']];
+        $orders = [];
+        foreach ($lines as $line) {
+            $currency = $line['currency'];
+            $sales[$currency]['revenue'] = ($sales[$currency]['revenue'] ?? 0) + CreditedLine::total((int) $line['units'], (int) $line['quantity'], (int) $line['total']);
+            $orders[$currency][(int) $line['orderId']] = true;
         }
+        foreach ($sales as $currency => $sale) {
+            $sales[$currency] = ['revenue' => $sale['revenue'], 'orders' => \count($orders[$currency] ?? [])];
+        }
+        ksort($sales);
 
         $spend = $this->withParameters($this->em->createQueryBuilder()
             ->select('SUM(e.usd)')
@@ -72,6 +82,7 @@ final class ConversationStatisticsProvider
             (int) $counts['ordered'],
             $sales,
             (float) $spend,
+            (int) $counts['awaiting'],
         );
     }
 

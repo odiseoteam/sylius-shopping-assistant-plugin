@@ -9,11 +9,15 @@ use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentConversationInterface;
 use Sylius\Bundle\ResourceBundle\Doctrine\ORM\EntityRepository;
 
 /**
- * Grid queries. The funnel stage comes from the linked order (ConversationStage), not a column.
+ * Grid queries. The funnel stage comes from the attributed lines and the linked cart
+ * (ConversationStage), not a column.
  */
 class AgentConversationRepository extends EntityRepository
 {
-    /** The order's alias in the grid; the stage filter applies its condition to it. */
+    /** The conversation's alias in the grid; the stage filter applies its condition to it. */
+    public const ROOT_ALIAS = 'o';
+
+    /** The linked cart, joined so the grid doesn't load it row by row. */
     public const ORDER_ALIAS = 'conversationOrder';
 
     /**
@@ -22,7 +26,7 @@ class AgentConversationRepository extends EntityRepository
      */
     public function createListQueryBuilder(): QueryBuilder
     {
-        return $this->createQueryBuilder('o')
+        return $this->createQueryBuilder(self::ROOT_ALIAS)
             ->addSelect('channel')
             ->addSelect(self::ORDER_ALIAS)
             ->addSelect('customer')
@@ -32,16 +36,19 @@ class AgentConversationRepository extends EntityRepository
     }
 
     /**
-     * The conversation credited with an order: the last one that touched it. Several can point to
-     * the same cart when someone comes back another day.
+     * The conversation credited with an order: the one whose line the agent touched last. Several
+     * can share a cart when someone comes back another day.
      */
     public function findCreditedFor(int $orderId): ?AgentConversationInterface
     {
         /** @var AgentConversationInterface|null $conversation */
         $conversation = $this->createQueryBuilder('o')
-            ->where('IDENTITY(o.order) = :order')
+            ->innerJoin('o.attributedItems', 'attributed')
+            ->innerJoin('attributed.orderItem', 'item')
+            ->where('IDENTITY(item.order) = :order')
             ->setParameter('order', $orderId)
-            ->orderBy('o.updatedAt', 'DESC')
+            ->orderBy('attributed.updatedAt', 'DESC')
+            ->addOrderBy('attributed.id', 'DESC')
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult();

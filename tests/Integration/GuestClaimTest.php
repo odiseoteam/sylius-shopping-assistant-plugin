@@ -14,6 +14,7 @@ use Sylius\Component\Core\Model\CustomerInterface;
 use Sylius\Component\Core\Model\OrderInterface;
 use Sylius\Component\Core\Model\OrderItemInterface;
 use Sylius\Component\Core\OrderCheckoutStates;
+use Sylius\Component\Core\OrderPaymentStates;
 use Sylius\Component\Order\Modifier\OrderItemQuantityModifierInterface;
 use Sylius\Component\Order\Modifier\OrderModifierInterface;
 use Sylius\Component\Order\Processor\OrderProcessorInterface;
@@ -60,6 +61,11 @@ final class GuestClaimTest extends IntegrationTestCase
         self::assertSame($customerCart, $this->conversation($sessionId)->getOrder()?->getId());
         self::assertSame(ConversationStage::Carted, $this->conversation($sessionId)->getStage());
         self::assertSame($placedOrder, $this->conversation($placed->getSessionId())->getOrder()?->getId(), 'A placed order is left alone.');
+
+        // The customer's cart holds nothing the agent added: buying it is not the agent's sale.
+        $this->place($this->cartOf($sessionId), OrderPaymentStates::STATE_PAID);
+        self::assertSame(ConversationStage::Carted, $this->conversation($sessionId)->getStage());
+        self::assertSame([], $this->conversation($sessionId)->getOrderNumbers());
     }
 
     public function testAnAdministratorSigningInClaimsNothing(): void

@@ -77,6 +77,7 @@ sylius_grid:
                         choices:
                             odiseo_shopping_assistant.ui.stage_browsing: browsing
                             odiseo_shopping_assistant.ui.stage_carted: carted
+                            odiseo_shopping_assistant.ui.stage_awaiting_payment: awaiting_payment
                             odiseo_shopping_assistant.ui.stage_ordered: ordered
                 customer:
                     type: ux_autocomplete

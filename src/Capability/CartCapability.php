@@ -219,8 +219,8 @@ final class CartCapability implements ScopedCapabilityInterface, DomainErrorMapp
 
         $cart = $this->cart->add($productId, $allowed);
 
-        // The only write that makes a sale. The card's "Add" button comes through here too.
-        $this->attributor->attributeCart($context->session->sessionId);
+        // The write that makes a sale. The card's "Add" button comes through here too.
+        $this->attribute($context, $cart, $productId, $allowed);
 
         $capped = $allowed < $requested ? \sprintf(' (capped at the per-item limit of %d)', $max) : '';
 
@@ -237,7 +237,14 @@ final class CartCapability implements ScopedCapabilityInterface, DomainErrorMapp
 
         $max = $this->config->maxQuantityPerItem;
         $applied = min($requested, $max);
+        $before = $this->cart->cart()->line($productId)->quantity ?? 0;
         $cart = $this->cart->updateQuantity($productId, $applied);
+
+        // Only a raise is credited; a lower quantity is read as fewer credited units.
+        $raised = ($cart->line($productId)->quantity ?? 0) - $before;
+        if ($raised > 0) {
+            $this->attribute($context, $cart, $productId, $raised);
+        }
         $capped = $applied < $requested ? \sprintf(' (capped at the per-item limit of %d)', $max) : '';
 
         return $this->written(\sprintf('Updated quantity%s. Cart now has %s.', $capped, $cart->summary()), $cart);
@@ -253,6 +260,17 @@ final class CartCapability implements ScopedCapabilityInterface, DomainErrorMapp
         $cart = $this->cart->remove($productId);
 
         return $this->written(\sprintf('Removed. Cart now has %s.', $cart->summary()), $cart);
+    }
+
+    private function attribute(ToolContext $context, Cart $cart, string $productId, int $units): void
+    {
+        $sessionId = $context->session->sessionId;
+        $this->attributor->attributeCart($sessionId);
+
+        $variantCode = $cart->line($productId)?->variantCode;
+        if (null !== $variantCode) {
+            $this->attributor->attributeItem($sessionId, $variantCode, $units);
+        }
     }
 
     /** A product with unchosen options can't be added; the cart takes one of its variants. */

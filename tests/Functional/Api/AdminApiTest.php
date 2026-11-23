@@ -8,11 +8,14 @@ use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
 use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentConversation;
 use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentConversationInterface;
 use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentMessage;
+use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentOrderItem;
 use Sylius\Component\Core\Model\AdminUserInterface;
 use Sylius\Component\Core\Model\ChannelInterface;
 use Sylius\Component\Core\Model\CustomerInterface;
 use Sylius\Component\Core\Model\OrderInterface;
+use Sylius\Component\Core\Model\OrderItemInterface;
 use Sylius\Component\Core\OrderCheckoutStates;
+use Sylius\Component\Core\OrderPaymentStates;
 use Sylius\Resource\Factory\FactoryInterface;
 use Tests\Odiseo\SyliusShoppingAssistantPlugin\Integration\IntegrationTestCase;
 
@@ -79,6 +82,36 @@ final class AdminApiTest extends IntegrationTestCase
         self::assertNull($shown['orderNumber']);
         self::assertArrayNotHasKey('order', $shown);
         self::assertSame($order->getNumber(), $this->get('/api/v2/admin/shopping-assistant/conversations/' . $withOrder->getId())['orderNumber']);
+    }
+
+    public function testTheConversationShowsItsStageAndTheOrdersWithTheAgentsLines(): void
+    {
+        $browsing = $this->newConversation('browsing');
+        $buying = $this->newConversation('buying');
+        $order = $this->completedOrder();
+        $order->setState(OrderInterface::STATE_NEW);
+        $order->setPaymentState(OrderPaymentStates::STATE_AWAITING_PAYMENT);
+        $item = $order->getItems()->first();
+        self::assertInstanceOf(OrderItemInterface::class, $item);
+        $attributed = new AgentOrderItem();
+        $attributed->setConversation($buying);
+        $attributed->setOrderItem($item);
+        $attributed->setUnits(1);
+        $attributed->setCreatedAt(new \DateTimeImmutable());
+        $attributed->setUpdatedAt(new \DateTimeImmutable());
+        $this->entityManager()->persist($attributed);
+        $this->entityManager()->flush();
+        $this->entityManager()->clear();
+
+        $listed = array_column($this->get('/api/v2/admin/shopping-assistant/conversations'), 'stage', 'id');
+        self::assertSame('browsing', $listed[$browsing->getId()] ?? null);
+        $numbers = array_column($this->get('/api/v2/admin/shopping-assistant/conversations'), 'orderNumbers', 'id');
+        self::assertSame([], $numbers[$browsing->getId()] ?? null);
+
+        $shown = $this->get('/api/v2/admin/shopping-assistant/conversations/' . $buying->getId());
+        self::assertSame('awaiting_payment', $shown['stage']);
+        self::assertSame([$order->getNumber()], $shown['orderNumbers']);
+        self::assertNull($shown['orderNumber'], 'the linked cart stays as it was: none');
     }
 
     public function testTheMessagesAreTheTranscriptTheShopperSaw(): void

@@ -1,0 +1,7 @@
+{# Placed and not paid yet: sales that can still be followed up. #}
+{% import '@OdiseoSyliusShoppingAssistantPlugin/admin/statistics/macro/card.html.twig' as stat %}
+{% set statistics = hookable_metadata.context.statistics %}
+
+{{ stat.card('tabler:hourglass', 'odiseo_shopping_assistant.ui.stat_awaiting_payment', statistics.awaitingPayment|format_number,
+    'odiseo_shopping_assistant.ui.stat_of_conversations'|trans({ '%rate%': statistics.rate(statistics.awaitingPayment)|format_percent_number({ fraction_digit: 1 }) }),
+    stat.grid_url(hookable_metadata.context, 'awaiting_payment')) }}

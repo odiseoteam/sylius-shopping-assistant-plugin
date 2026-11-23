@@ -11,6 +11,8 @@ use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentMemoryFact;
 use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentMemoryFactInterface;
 use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentMessage;
 use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentMessageInterface;
+use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentOrderItem;
+use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentOrderItemInterface;
 use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentSpendEntry;
 use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentSpendEntryInterface;
 use Odiseo\SyliusShoppingAssistantPlugin\Repository\AgentConversationRepository;
@@ -43,6 +45,7 @@ final class Configuration implements ConfigurationInterface
         'message' => [AgentMessage::class, AgentMessageInterface::class, null, null],
         'memory_fact' => [AgentMemoryFact::class, AgentMemoryFactInterface::class, null, null],
         'spend_entry' => [AgentSpendEntry::class, AgentSpendEntryInterface::class, null, null],
+        'order_item' => [AgentOrderItem::class, AgentOrderItemInterface::class, null, null],
     ];
 
     /** The resources whose model is one of the core's stores. */

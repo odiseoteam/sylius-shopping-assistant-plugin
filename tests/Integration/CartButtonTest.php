@@ -22,6 +22,7 @@ final class CartButtonTest extends IntegrationTestCase
         self::assertInstanceOf(OrderInterface::class, $conversation->getOrder());
         self::assertSame(1, $conversation->getOrder()->getTotalQuantity());
         self::assertNotSame([], $conversation->getPendingAppEvents(), 'The next turn learns about the add.');
+        self::assertSame(1, $this->attributed($sessionId)[(string) $variant->getCode()]->getUnits(), 'the card\'s add is the agent\'s');
     }
 
     public function testAProductTheConversationNeverSawIsRefused(): void

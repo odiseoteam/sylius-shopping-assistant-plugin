@@ -2,7 +2,19 @@
 {% from '@SyliusAdmin/order/macro/order_state_label.html.twig' import label as order_state_label %}
 {% from '@SyliusAdmin/order/macro/order_payment_state_label.html.twig' import label as payment_state_label %}
 
-{% set order = hookable_metadata.context.resource.order %}
+{% set conversation = hookable_metadata.context.resource %}
+{% set order = conversation.order %}
+{% set placed_orders = conversation.placedOrders %}
+
+{% macro placed_order(order) %}
+    {% from '@SyliusAdmin/order/macro/order_state_label.html.twig' import label as order_state_label %}
+    {% from '@SyliusAdmin/order/macro/order_payment_state_label.html.twig' import label as payment_state_label %}
+    <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+        <a class="fw-medium" href="{{ path('sylius_admin_order_show', { id: order.id }) }}">#{{ order.number }}</a>
+        {{ order_state_label(order.state) }}
+        {{ payment_state_label(order.paymentState) }}
+    </div>
+{% endmacro %}
 
 <div class="card mb-3">
     <div class="card-header">
@@ -11,9 +23,7 @@
         </div>
     </div>
     <div class="card-body">
-        {% if order is null %}
-            <span class="text-secondary">{{ 'odiseo_shopping_assistant.ui.no_cart'|trans }}</span>
-        {% elseif order.state == constant('Sylius\\Component\\Order\\Model\\OrderInterface::STATE_CART') %}
+        {% if order is not null and order.state == constant('Sylius\\Component\\Order\\Model\\OrderInterface::STATE_CART') %}
             <div class="mb-2 text-secondary">{{ 'odiseo_shopping_assistant.ui.open_cart'|trans }}</div>
             <div class="divide-y mb-3">
                 {% for item in order.items %}
@@ -27,12 +37,9 @@
                 <span>{{ 'sylius.ui.total'|trans }}</span>
                 <span>{{ money.format(order.total, order.currencyCode) }}</span>
             </div>
-        {% else %}
-            <div class="d-flex gap-2 align-items-center mb-3">
-                <a class="fw-medium" href="{{ path('sylius_admin_order_show', { id: order.id }) }}">#{{ order.number }}</a>
-                {{ order_state_label(order.state) }}
-                {{ payment_state_label(order.paymentState) }}
-            </div>
+        {% elseif order is not null and order.id not in placed_orders|map(placed => placed.id) %}
+            {# A placed order the conversation is linked to but holds no line the agent added. #}
+            {{ _self.placed_order(order) }}
             <div>
                 <strong>{{ 'sylius.ui.order.date'|trans }}:</strong>
             </div>
@@ -41,6 +48,36 @@
                 <strong>{{ 'sylius.ui.total'|trans }}:</strong>
             </div>
             <div>{{ money.format(order.total, order.currencyCode) }}</div>
+        {% elseif order is null and placed_orders is empty %}
+            <span class="text-secondary">{{ 'odiseo_shopping_assistant.ui.no_cart'|trans }}</span>
+        {% endif %}
+
+        {% if placed_orders is not empty %}
+            <div class="{{ order is not null and order.state == constant('Sylius\\Component\\Order\\Model\\OrderInterface::STATE_CART') ? 'mt-4' : '' }} mb-2 text-secondary">
+                {{ 'odiseo_shopping_assistant.ui.assisted_orders'|trans }}
+            </div>
+            {% for placed in placed_orders %}
+                {% set lines = conversation.attributedItems.toArray|filter(attributed => attributed.orderItem.order.id == placed.id) %}
+                {% set credited = lines|reduce((total, attributed) => total + attributed.creditedTotal, 0) %}
+                <div class="mb-3" {{ sylius_test_html_attribute('assisted-order', placed.number) }}>
+                    {{ _self.placed_order(placed) }}
+                    <div class="divide-y mb-2">
+                        {% for attributed in lines %}
+                            <div class="d-flex justify-content-between gap-2" {{ sylius_test_html_attribute('assisted-line', attributed.orderItem.variant.code|default('')) }}>
+                                <span>
+                                    {{ attributed.orderItem.productName|default(attributed.orderItem.variantName) }}
+                                    <span class="text-secondary">· {{ 'odiseo_shopping_assistant.ui.credited_units'|trans({ '%credited%': attributed.creditedUnits, '%quantity%': attributed.orderItem.quantity }) }}</span>
+                                </span>
+                                <span class="text-nowrap">{{ money.format(attributed.creditedTotal, placed.currencyCode) }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <div class="d-flex justify-content-between fw-bold" {{ sylius_test_html_attribute('assisted-amount', placed.number) }}>
+                        <span>{{ 'odiseo_shopping_assistant.ui.credited_amount'|trans }}</span>
+                        <span>{{ money.format(credited, placed.currencyCode) }}</span>
+                    </div>
+                </div>
+            {% endfor %}
         {% endif %}
     </div>
 </div>

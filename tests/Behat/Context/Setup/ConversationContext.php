@@ -9,12 +9,15 @@ use Doctrine\ORM\EntityManagerInterface;
 use Odiseo\AiConversationalAgentBundle\Provider\Fake\FakeProvider;
 use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentConversationInterface;
 use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentMessageInterface;
+use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentOrderItem;
 use Sylius\Behat\Service\SharedStorageInterface;
 use Sylius\Component\Core\Model\ChannelInterface;
 use Sylius\Component\Core\Model\OrderInterface;
 use Sylius\Component\Core\Model\OrderItemInterface;
 use Sylius\Component\Core\Model\ProductInterface;
 use Sylius\Component\Core\Model\ProductVariantInterface;
+use Sylius\Component\Core\OrderCheckoutStates;
+use Sylius\Component\Core\OrderPaymentStates;
 use Sylius\Component\Order\Modifier\OrderItemQuantityModifierInterface;
 use Sylius\Component\Order\Modifier\OrderModifierInterface;
 use Sylius\Resource\Factory\FactoryInterface;
@@ -66,6 +69,33 @@ final class ConversationContext implements Context
     {
         $conversation = $this->conversation([['user', $question]]);
         $conversation->setOrder($this->cartWith($product));
+        $this->entityManager->flush();
+    }
+
+    /**
+     * @Given a visitor asked the assistant :question, it added :product to the cart and the order awaits payment
+     * @Given another visitor asked the assistant :question, it added :product to the cart and the order awaits payment
+     */
+    public function aVisitorAskedAndTheOrderAwaitsPayment(string $question, ProductInterface $product): void
+    {
+        $conversation = $this->conversation([['user', $question]]);
+        $order = $this->cartWith($product);
+        $item = $order->getItems()->first();
+        Assert::isInstanceOf($item, OrderItemInterface::class);
+
+        $attributed = new AgentOrderItem();
+        $attributed->setConversation($conversation);
+        $attributed->setOrderItem($item);
+        $attributed->setUnits($item->getQuantity());
+        $attributed->setCreatedAt(new \DateTimeImmutable());
+        $attributed->setUpdatedAt(new \DateTimeImmutable());
+        $this->entityManager->persist($attributed);
+
+        $order->setNumber(bin2hex(random_bytes(4)));
+        $order->setCheckoutState(OrderCheckoutStates::STATE_COMPLETED);
+        $order->setCheckoutCompletedAt(new \DateTime());
+        $order->setState(OrderInterface::STATE_NEW);
+        $order->setPaymentState(OrderPaymentStates::STATE_AWAITING_PAYMENT);
         $this->entityManager->flush();
     }
 

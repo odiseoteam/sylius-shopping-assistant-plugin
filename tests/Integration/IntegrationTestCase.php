@@ -5,12 +5,21 @@ declare(strict_types=1);
 namespace Tests\Odiseo\SyliusShoppingAssistantPlugin\Integration;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Odiseo\AiConversationalAgentBundle\Provider\Fake\FakeProvider;
 use Odiseo\AiConversationalAgentBundle\Provider\Request\TurnRequest;
 use Odiseo\AiConversationalAgentBundle\Provider\Response\ProviderResponse;
 use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentConversationInterface;
+use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentOrderItemInterface;
+use Sylius\Component\Core\Model\OrderInterface;
+use Sylius\Component\Core\Model\OrderItemInterface;
 use Sylius\Component\Core\Model\ProductInterface;
 use Sylius\Component\Core\Model\ProductVariantInterface;
 use Sylius\Component\Core\Model\ShopUserInterface;
+use Sylius\Component\Core\OrderCheckoutStates;
+use Sylius\Component\Core\OrderPaymentStates;
+use Sylius\Component\Order\Modifier\OrderItemQuantityModifierInterface;
+use Sylius\Component\Order\Modifier\OrderModifierInterface;
+use Sylius\Resource\Factory\FactoryInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Tests\Odiseo\SyliusShoppingAssistantPlugin\Double\Dig;
@@ -168,6 +177,92 @@ abstract class IntegrationTestCase extends WebTestCase
         self::assertInstanceOf(ProductVariantInterface::class, $variant);
 
         return $variant;
+    }
+
+    /** One chat turn in which the agent reads the product and adds $quantity of its first variant. */
+    protected function addByChat(string $sessionId, string $productCode, int $quantity = 1): ProductVariantInterface
+    {
+        $variant = $this->variantOf($productCode);
+        $this->script(
+            FakeProvider::toolCall('get_product_details', ['product_id' => $productCode], 'tu-1'),
+            FakeProvider::toolCall('add_to_cart', ['product_id' => (string) $variant->getCode(), 'quantity' => $quantity], 'tu-2'),
+            FakeProvider::text('Added.'),
+        );
+        $this->chat($sessionId, 'Add the ' . $productCode);
+
+        return $variant;
+    }
+
+    /** The checkout as Sylius leaves it: placed, with the payment in $paymentState. */
+    protected function place(OrderInterface $order, string $paymentState = OrderPaymentStates::STATE_AWAITING_PAYMENT): void
+    {
+        $order->setCheckoutState(OrderCheckoutStates::STATE_COMPLETED);
+        $order->setCheckoutCompletedAt(new \DateTime());
+        $order->setState(OrderInterface::STATE_NEW);
+        $order->setPaymentState($paymentState);
+        if (null === $order->getNumber()) {
+            $order->setNumber(bin2hex(random_bytes(4)));
+        }
+        $this->entityManager()->flush();
+    }
+
+    /** The conversation's current cart, as a managed entity. */
+    protected function cartOf(string $sessionId): OrderInterface
+    {
+        $order = $this->conversation($sessionId)->getOrder();
+        self::assertInstanceOf(OrderInterface::class, $order);
+
+        return $order;
+    }
+
+    /** What the customer does in the shop: a line of $variant at $quantity, or out of the cart at 0. */
+    protected function customerSetsQuantity(OrderInterface $order, ProductVariantInterface $variant, int $quantity): void
+    {
+        $container = static::getContainer();
+        /** @var OrderModifierInterface $modifier */
+        $modifier = $container->get('sylius.modifier.order');
+        /** @var OrderItemQuantityModifierInterface $quantities */
+        $quantities = $container->get('sylius.modifier.order_item_quantity');
+
+        // The variant may come from before a clear(); the line is looked up by code.
+        $variant = $this->entityManager()->getRepository(ProductVariantInterface::class)->findOneBy(['code' => $variant->getCode()]);
+        self::assertInstanceOf(ProductVariantInterface::class, $variant);
+        $line = null;
+        foreach ($order->getItems() as $item) {
+            if ($item->getVariant()?->getCode() === $variant->getCode()) {
+                $line = $item;
+            }
+        }
+
+        if (0 === $quantity) {
+            self::assertNotNull($line);
+            $modifier->removeFromOrder($order, $line);
+        } elseif (null === $line) {
+            /** @var FactoryInterface<OrderItemInterface> $factory */
+            $factory = $container->get('sylius.factory.order_item');
+            $line = $factory->createNew();
+            $line->setVariant($variant);
+            $quantities->modify($line, $quantity);
+            $modifier->addToOrder($order, $line);
+        } else {
+            $quantities->modify($line, $quantity);
+        }
+        $this->entityManager()->flush();
+    }
+
+    /**
+     * The conversation's attributed lines, by variant code.
+     *
+     * @return array<string, AgentOrderItemInterface>
+     */
+    protected function attributed(string $sessionId): array
+    {
+        $lines = [];
+        foreach ($this->conversation($sessionId)->getAttributedItems() as $item) {
+            $lines[(string) $item->getOrderItem()?->getVariant()?->getCode()] = $item;
+        }
+
+        return $lines;
     }
 
     /** @return list<array{event: string, data: array<string, mixed>}> */

@@ -6,6 +6,8 @@ services:
 
     odiseo_shopping_assistant.grid.filter.conversation_stage:
         class: Odiseo\SyliusShoppingAssistantPlugin\Grid\Filter\ConversationStageFilter
+        arguments:
+            - '%odiseo_shopping_assistant.model.order_item.class%'
         tags: [sylius.grid_filter]
 
     odiseo_shopping_assistant.statistics.provider:
@@ -13,7 +15,7 @@ services:
         arguments:
             - '@doctrine.orm.entity_manager'
             - '%odiseo_shopping_assistant.model.conversation.class%'
-            - '%sylius.model.order.class%'
+            - '%odiseo_shopping_assistant.model.order_item.class%'
             - '%odiseo_shopping_assistant.model.spend_entry.class%'
 
     odiseo_shopping_assistant.twig.component.admin.conversation.transcript:

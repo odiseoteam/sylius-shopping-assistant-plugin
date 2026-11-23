@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusShoppingAssistantPlugin\Entity;
 
+use Doctrine\Common\Collections\Collection;
 use Odiseo\AiConversationalAgentBundle\Bridge\Doctrine\Model\ConversationInterface;
 use Odiseo\SyliusShoppingAssistantPlugin\Model\ConversationStage;
 use Sylius\Component\Channel\Model\ChannelInterface;
@@ -29,6 +30,19 @@ interface AgentConversationInterface extends ConversationInterface, ResourceInte
     /** Derived from the order, not stored; null while it is still a cart. */
     public function getOrderNumber(): ?string;
 
-    /** Derived from the order, not stored. */
+    /** @return Collection<int, AgentOrderItemInterface> */
+    public function getAttributedItems(): Collection;
+
+    /**
+     * The placed orders holding lines the agent put units into, oldest first.
+     *
+     * @return list<OrderInterface>
+     */
+    public function getPlacedOrders(): array;
+
+    /** @return list<string> */
+    public function getOrderNumbers(): array;
+
+    /** Derived from the attributed lines and the linked cart, not stored. */
     public function getStage(): ConversationStage;
 }

@@ -11,4 +11,7 @@ namespace Odiseo\SyliusShoppingAssistantPlugin\Order;
 interface OrderAttributorInterface
 {
     public function attributeCart(string $sessionId): void;
+
+    /** Credits the conversation with $units more of the cart line holding $variantCode. */
+    public function attributeItem(string $sessionId, string $variantCode, int $units): void;
 }

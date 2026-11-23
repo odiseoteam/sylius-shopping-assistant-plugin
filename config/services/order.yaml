@@ -20,6 +20,7 @@ services:
             - '@sylius.context.cart'
             - '@logger'
             - '%odiseo_shopping_assistant.model.conversation.class%'
+            - '%odiseo_shopping_assistant.model.order_item.class%'
         tags:
             - { name: monolog.logger, channel: shopping_assistant }
 

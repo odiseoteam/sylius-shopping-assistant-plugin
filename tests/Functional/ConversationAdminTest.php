@@ -14,6 +14,7 @@ use Sylius\Component\Core\Model\CustomerInterface;
 use Sylius\Component\Core\Model\OrderInterface;
 use Sylius\Component\Core\Model\ShopUserInterface;
 use Sylius\Component\Core\OrderCheckoutStates;
+use Sylius\Component\Core\OrderPaymentStates;
 
 final class ConversationAdminTest extends AdminTestCase
 {
@@ -40,6 +41,61 @@ final class ConversationAdminTest extends AdminTestCase
         $this->client->request('GET', '/admin/conversations/', ['criteria' => ['stage' => 'ordered']]);
         self::assertResponseIsSuccessful();
         self::assertSelectorTextNotContains('body', 'Add the Ethereal Drift t-shirt');
+    }
+
+    public function testTheGridFiltersEachStage(): void
+    {
+        $this->inOwnBrowser('Only looking around', null);
+        $this->inOwnBrowser('Something to put in the cart', null, cart: true);
+        $this->inOwnBrowser('One to pay later', OrderPaymentStates::STATE_AWAITING_PAYMENT);
+        $this->inOwnBrowser('One already paid', OrderPaymentStates::STATE_PAID);
+        $this->signInAdmin();
+
+        $expected = [
+            'browsing' => 'Only looking around',
+            'carted' => 'Something to put in the cart',
+            'awaiting_payment' => 'One to pay later',
+            'ordered' => 'One already paid',
+        ];
+        foreach ($expected as $stage => $message) {
+            $this->client->request('GET', '/admin/conversations/', ['criteria' => ['stage' => $stage]]);
+            self::assertResponseIsSuccessful();
+            foreach ($expected as $other) {
+                $other === $message
+                    ? self::assertSelectorTextContains('table', $other, $stage)
+                    : self::assertSelectorTextNotContains('body', $other, $stage);
+            }
+        }
+    }
+
+    public function testTheDetailListsTheOrdersWithTheAgentsLinesBesideTheNewCart(): void
+    {
+        $sessionId = $this->conversationWithCart();
+        $order = $this->cartOf($sessionId);
+        $variant = (string) $this->variantOf('Ethereal_Drift_T_Shirt')->getCode();
+        $this->place($order);
+        $this->addByChat($sessionId, 'Quantum_Pulse_T_Shirt');
+
+        $crawler = $this->client->request('GET', '/admin/conversations/' . $this->conversation($sessionId)->getId());
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('body', 'Awaiting payment');
+        self::assertSelectorTextContains('body', 'Active cart');
+        self::assertSelectorTextContains('body', 'Orders with the assistant\'s products');
+        self::assertCount(1, $crawler->filter(\sprintf('[data-test-assisted-order="%s"]', $order->getNumber())));
+        self::assertStringContainsString('1 of 1 units', $crawler->filter(\sprintf('[data-test-assisted-line="%s"]', $variant))->text());
+    }
+
+    public function testTheStatisticsShowTheConversationsAwaitingPayment(): void
+    {
+        $this->place($this->cartOf($this->conversationWithCart()));
+
+        $crawler = $this->client->request('GET', '/admin/shopping-assistant/statistics', ['channel' => 'FASHION_WEB', 'period' => '7d']);
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('body', 'Awaiting payment');
+        self::assertSelectorTextContains('body', 'No orders', 'nothing paid, nothing in the revenue');
+        self::assertGreaterThan(0, $crawler->filter('a[href*="awaiting_payment"]')->count());
     }
 
     public function testTheDetailShowsTheTranscriptAndTheCart(): void
@@ -157,11 +213,7 @@ final class ConversationAdminTest extends AdminTestCase
 
     public function testTheSalesCardShowsTheAverageOrder(): void
     {
-        $order = $this->conversation($this->conversationWithCart())->getOrder();
-        self::assertNotNull($order);
-        $order->setCheckoutState(OrderCheckoutStates::STATE_COMPLETED);
-        $order->setState(OrderInterface::STATE_NEW);
-        $this->entityManager()->flush();
+        $this->place($this->cartOf($this->conversationWithCart()), OrderPaymentStates::STATE_PAID);
 
         $this->client->request('GET', '/admin/shopping-assistant/statistics', ['channel' => 'FASHION_WEB', 'period' => '7d']);
 
@@ -204,6 +256,30 @@ final class ConversationAdminTest extends AdminTestCase
         self::assertNotSame([], $orders, 'The fixtures have a customer with orders.');
 
         return $orders[0];
+    }
+
+    /** A conversation from a browser of its own, so its cart is its own; null leaves it unplaced. */
+    private function inOwnBrowser(string $firstMessage, ?string $paymentState, bool $cart = false): void
+    {
+        $this->client->restart();
+        $this->script(FakeProvider::text('Hello.'));
+        $sessionId = $this->startSession();
+        $this->chat($sessionId, $firstMessage);
+        if (!$cart && null === $paymentState) {
+            return;
+        }
+
+        $this->addByChat($sessionId, 'Ethereal_Drift_T_Shirt');
+        if (null !== $paymentState) {
+            $this->place($this->cartOf($sessionId), $paymentState);
+        }
+    }
+
+    private function signInAdmin(): void
+    {
+        $admin = $this->entityManager()->getRepository(AdminUserInterface::class)->findOneBy(['username' => 'sylius']);
+        self::assertInstanceOf(AdminUserInterface::class, $admin);
+        $this->client->loginUser($admin, 'admin');
     }
 
     private function conversationWithCart(): string

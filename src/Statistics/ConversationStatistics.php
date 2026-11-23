@@ -16,6 +16,7 @@ final class ConversationStatistics
         public readonly int $ordered,
         public readonly array $sales,
         public readonly float $spendUsd,
+        public readonly int $awaitingPayment = 0,
     ) {
     }
 
