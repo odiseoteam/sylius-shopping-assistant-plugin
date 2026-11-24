@@ -23,6 +23,14 @@ All notable changes to this project are documented here. The format is based on
   from the migrations table.
 - `RegisterDefaultAdaptersPass` binds a port only when no alias is set before it.
 
+## [0.6.1] - 2026-11-24
+
+### Changed
+
+- The statistics show the conversations awaiting payment as a line under **Purchased**, linked
+  to the grid, instead of a card of their own. The `awaiting_payment` statistics hook is gone;
+  the card macro takes a `note`.
+
 ## [0.6.0] - 2026-11-23
 
 ### Added
