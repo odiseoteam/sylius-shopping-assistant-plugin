@@ -19,7 +19,7 @@ odiseo_shopping_assistant:
         apply: 'Aplicar'
         stat_conversations: 'Conversaciones'
         stat_carted: 'Con carrito'
-        stat_awaiting_payment: 'Esperando pago'
+        stat_awaiting_payment: '+%count% esperando pago'
         stat_ordered: 'Con compra'
         stat_revenue: 'Ingreso asistido'
         stat_aov: 'ticket promedio %amount%'

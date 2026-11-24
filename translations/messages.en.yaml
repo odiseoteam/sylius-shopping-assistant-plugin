@@ -21,7 +21,7 @@ odiseo_shopping_assistant:
         apply: 'Apply'
         stat_conversations: 'Conversations'
         stat_carted: 'Added to cart'
-        stat_awaiting_payment: 'Awaiting payment'
+        stat_awaiting_payment: '+%count% awaiting payment'
         stat_ordered: 'Purchased'
         stat_revenue: 'Assisted revenue'
         stat_aov: 'average %amount%'

@@ -36,9 +36,6 @@ sylius_twig_hooks:
             carted:
                 template: '@OdiseoSyliusShoppingAssistantPlugin/admin/statistics/content/statistics/carted.html.twig'
                 priority: 400
-            awaiting_payment:
-                template: '@OdiseoSyliusShoppingAssistantPlugin/admin/statistics/content/statistics/awaiting_payment.html.twig'
-                priority: 350
             ordered:
                 template: '@OdiseoSyliusShoppingAssistantPlugin/admin/statistics/content/statistics/ordered.html.twig'
                 priority: 300

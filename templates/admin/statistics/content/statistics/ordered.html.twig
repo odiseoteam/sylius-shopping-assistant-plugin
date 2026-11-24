@@ -1,6 +1,10 @@
+{# Paid orders; the ones placed and not paid yet go below, to follow up. #}
 {% import '@OdiseoSyliusShoppingAssistantPlugin/admin/statistics/macro/card.html.twig' as stat %}
 {% set statistics = hookable_metadata.context.statistics %}
+{% set awaiting = statistics.awaitingPayment > 0
+    ? stat.note_link('odiseo_shopping_assistant.ui.stat_awaiting_payment'|trans({ '%count%': statistics.awaitingPayment|format_number }), stat.grid_url(hookable_metadata.context, 'awaiting_payment'))
+    : null %}
 
 {{ stat.card('tabler:receipt', 'odiseo_shopping_assistant.ui.stat_ordered', statistics.ordered|format_number,
     'odiseo_shopping_assistant.ui.stat_of_conversations'|trans({ '%rate%': statistics.rate(statistics.ordered)|format_percent_number({ fraction_digit: 1 }) }),
-    stat.grid_url(hookable_metadata.context, 'ordered')) }}
+    stat.grid_url(hookable_metadata.context, 'ordered'), 'odiseo_shopping_assistant.ui.stat_view', awaiting) }}

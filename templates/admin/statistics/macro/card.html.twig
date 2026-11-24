@@ -1,5 +1,5 @@
 {# A card like the Sylius dashboard's, with an optional link to the filtered grid. #}
-{% macro card(icon, label, value, detail = null, url = null, link = 'odiseo_shopping_assistant.ui.stat_view') %}
+{% macro card(icon, label, value, detail = null, url = null, link = 'odiseo_shopping_assistant.ui.stat_view', note = null) %}
     <div class="col-sm-6 col-lg-4 mb-3">
         <div class="card card-sm h-100">
             <div class="card-body">
@@ -11,6 +11,7 @@
                         <div class="subheader">{{ label|trans }}</div>
                         <div class="h2 mb-0 me-2">{{ value }}</div>
                         {% if detail %}<div class="text-secondary">{{ detail }}</div>{% endif %}
+                        {% if note %}<div class="small mt-1">{{ note }}</div>{% endif %}
                     </div>
                 </div>
             </div>
@@ -22,6 +23,9 @@
         </div>
     </div>
 {% endmacro %}
+
+{# A line under the detail that links elsewhere. #}
+{% macro note_link(text, url) %}<a href="{{ url }}" class="text-decoration-none" data-test-stat-note>{{ text }} {{ ux_icon('tabler:arrow-right', { class: 'icon' }) }}</a>{% endmacro %}
 
 {# The conversations grid for the same range and channel and, optionally, a stage. #}
 {% macro grid_url(context, stage = null) %}

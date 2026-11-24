@@ -93,9 +93,21 @@ final class ConversationAdminTest extends AdminTestCase
         $crawler = $this->client->request('GET', '/admin/shopping-assistant/statistics', ['channel' => 'FASHION_WEB', 'period' => '7d']);
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('body', 'Awaiting payment');
+        $note = $crawler->filter('[data-test-stat-note]');
+        self::assertCount(1, $note, 'under the purchased card, not a card of its own');
+        self::assertStringContainsString('+1 awaiting payment', $note->text());
+        self::assertStringContainsString('awaiting_payment', (string) $note->attr('href'));
         self::assertSelectorTextContains('body', 'No orders', 'nothing paid, nothing in the revenue');
-        self::assertGreaterThan(0, $crawler->filter('a[href*="awaiting_payment"]')->count());
+    }
+
+    public function testWithNothingAwaitingPaymentThePurchasedCardHasNoNote(): void
+    {
+        $this->conversationWithCart();
+
+        $crawler = $this->client->request('GET', '/admin/shopping-assistant/statistics', ['channel' => 'FASHION_WEB', 'period' => '7d']);
+
+        self::assertResponseIsSuccessful();
+        self::assertCount(0, $crawler->filter('[data-test-stat-note]'));
     }
 
     public function testTheDetailShowsTheTranscriptAndTheCart(): void
