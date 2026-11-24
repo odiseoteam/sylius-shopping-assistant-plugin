@@ -23,6 +23,39 @@ All notable changes to this project are documented here. The format is based on
   from the migrations table.
 - `RegisterDefaultAdaptersPass` binds a port only when no alias is set before it.
 
+## [0.6.0] - 2026-11-23
+
+### Added
+
+- Line attribution: each add to the cart, or raised quantity, records the order line and the
+  units the assistant put in (`odiseo_shopping_agent_order_item`, resource `order_item`). The
+  assisted revenue adds those units' share of each line, with its discounts and without
+  shipping, instead of whole orders. Migrations `Version20261123120000` (MySQL) and
+  `Version20261123120001` (PostgreSQL); the table starts empty.
+- The **Awaiting payment** stage, a statistics card for it and a grid filter option.
+- `stage` and `orderNumbers` in the admin API's conversations.
+- The conversation detail lists the orders with the assistant's lines and the units of each.
+
+### Changed
+
+- The stage is read from the attributed lines and the linked cart: a later cart no longer hides
+  an earlier order. **Purchased** (`ordered`) now needs the payment through or authorized; a
+  placed order not paid yet is **Awaiting payment**. "Placed an order" in the statistics is
+  "Purchased".
+- `ConversationStage::condition()` takes the conversation's alias and the attributed line's
+  class, instead of the order's alias. `ConversationStatisticsProvider` takes the line's class
+  instead of the order's. `OrderAttributorInterface` adds `attributeItem()`.
+- `AgentConversationRepository::findCreditedFor()` returns the conversation whose line in that
+  order was touched last.
+- Requires `odiseoteam/ai-conversational-agent-bundle` 0.5.2: with an older one, a cart the
+  agent creates during a turn does not stay with the visitor and the next turn starts another.
+
+### Fixed
+
+- The admin API listed no conversation, and showed none, when one was linked to a cart: a cart
+  has no token to build the order's IRI. A conversation now shows `orderNumber` instead of
+  `order`, `null` while the order is still a cart.
+
 ## [0.5.0] - 2026-11-11
 
 ### Added
