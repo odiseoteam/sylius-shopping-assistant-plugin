@@ -48,10 +48,8 @@ Sylius commerce layer.
 
 ## Documentation
 
-|                                                 |                                                                |
-| ----------------------------------------------- | -------------------------------------------------------------- |
-| [Contributing](CONTRIBUTING.md)                 | Running the test application and the suites                    |
-| [Changelog](CHANGELOG.md)                       | What changed in each version                                   |
+To work on the plugin itself, see [Contributing](CONTRIBUTING.md). What changed in each version is in
+the [Changelog](CHANGELOG.md).
 
 ## Compatibility
 
