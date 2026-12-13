@@ -50,7 +50,7 @@ vendor/bin/behat --strict --tags="~@javascript"
 
 ## What CI enforces
 
-Every pull request runs Sylius 2.0 / 2.1 / 2.2 / 2.3 × PHP 8.2-8.4 on MySQL 8.4, plus a PostgreSQL 16
+Every pull request runs Sylius 2.2 / 2.3 × PHP 8.2-8.4 on MySQL 8.4, plus a PostgreSQL 16
 job, with:
 
 - The plugin's mapping valid and in sync with its migrations.
