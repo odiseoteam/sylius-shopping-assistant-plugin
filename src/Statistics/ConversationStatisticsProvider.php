@@ -94,10 +94,10 @@ final class ConversationStatisticsProvider
             ->from($this->conversationClass, 's'), $period, $channel);
     }
 
-    /** Restricts conversations `s` to the period and channel. */
-    private function filtered(QueryBuilder $query, StatisticsPeriod $period, ?ChannelInterface $channel): QueryBuilder
+    /** Restricts `s` to the period, by its $dateField, and the channel. */
+    private function filtered(QueryBuilder $query, StatisticsPeriod $period, ?ChannelInterface $channel, string $dateField = 'createdAt'): QueryBuilder
     {
-        $query->andWhere('s.createdAt >= :from AND s.createdAt < :to');
+        $query->andWhere(\sprintf('s.%1$s >= :from AND s.%1$s < :to', $dateField));
         if (null !== $channel) {
             $query->andWhere('s.channel = :channel');
         }
