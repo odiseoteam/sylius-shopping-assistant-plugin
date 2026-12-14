@@ -23,6 +23,13 @@ All notable changes to this project are documented here. The format is based on
   from the migrations table.
 - `RegisterDefaultAdaptersPass` binds a port only when no alias is set before it.
 
+## [0.7.0] - 2026-12-14
+
+### Removed
+
+- Support for Sylius 2.0 and 2.1: the plugin requires `sylius/sylius` `^2.2`. Every 2.0 and 2.1
+  release has open security advisories.
+
 ## [0.6.1] - 2026-11-24
 
 ### Changed
