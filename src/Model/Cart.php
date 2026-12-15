@@ -49,9 +49,26 @@ final readonly class Cart
         ];
     }
 
-    /** One line for the model after a write; titles stay inside the fence. */
+    /**
+     * One line for the model after a write; titles stay inside the fence. The total comes broken
+     * down: with the total alone, the model took the shipping for a difference it couldn't explain.
+     */
     public function summary(): string
     {
-        return \sprintf('%d item(s), total %s %s', $this->itemCount(), $this->currency, number_format($this->total, 2, '.', ''));
+        $parts = ['items ' . $this->money($this->itemsTotal)];
+        if (0.0 !== $this->shippingTotal) {
+            $parts[] = 'shipping ' . $this->money($this->shippingTotal);
+        }
+        if (0.0 !== $this->promotionTotal) {
+            $parts[] = 'discount ' . $this->money($this->promotionTotal);
+        }
+        $parts[] = 'total ' . $this->money($this->total);
+
+        return \sprintf('%d item(s): %s', $this->itemCount(), implode(', ', $parts));
+    }
+
+    private function money(float $amount): string
+    {
+        return $this->currency . ' ' . number_format($amount, 2, '.', '');
     }
 }
