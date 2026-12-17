@@ -30,7 +30,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 final class CartController
 {
     /** Goes into the prompt, not to the shopper: it stays in the prompt's own language. */
-    private const NOTE = 'The customer pressed "Add" on %s (%s), quantity %d.';
+    public const ADD_NOTE = 'The customer pressed "Add" on %s (%s), quantity %d.';
 
     private const HELD = [
         ProvenanceGate::NAME => 'not_in_conversation',
@@ -68,7 +68,7 @@ final class CartController
         $product = ShopProvenance::product($record->state, $productId);
         $note = null === $product
             ? null
-            : \sprintf(self::NOTE, Sanitizer::label($product->title, 120), $productId, $quantity);
+            : \sprintf(self::ADD_NOTE, Sanitizer::label($product->title, 120), $productId, $quantity);
 
         try {
             $outcome = $this->invoker->invoke(

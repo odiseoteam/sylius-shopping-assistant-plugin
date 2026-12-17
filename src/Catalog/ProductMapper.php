@@ -12,12 +12,14 @@ use Sylius\Component\Attribute\Model\AttributeValueInterface;
 use Sylius\Component\Channel\Context\ChannelContextInterface;
 use Sylius\Component\Core\Calculator\ProductVariantPricesCalculatorInterface;
 use Sylius\Component\Core\Model\ChannelInterface;
+use Sylius\Component\Core\Model\ImageInterface;
 use Sylius\Component\Core\Model\ProductInterface;
 use Sylius\Component\Core\Model\ProductVariantInterface;
 use Sylius\Component\Inventory\Checker\AvailabilityCheckerInterface;
 use Sylius\Component\Locale\Context\LocaleContextInterface;
 use Sylius\Component\Product\Model\ProductOptionValueInterface;
 use Sylius\Component\Taxonomy\Model\TaxonInterface;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface;
 
 /**
@@ -71,6 +73,7 @@ final class ProductMapper
             reviewCount: $reviewCount,
             // A store measures by variant: the only one's code when it is not the product's.
             variantCode: $effectivelySimple && isset($variants[0]) && $variants[0]->getCode() !== $product->getCode() ? $variants[0]->getCode() : null,
+            imagePath: $this->image($product)?->getPath(),
         );
     }
 
@@ -119,6 +122,7 @@ final class ProductMapper
             variantOf: $family->productId,
             rating: $family->rating,
             reviewCount: $family->reviewCount,
+            imagePath: $family->imagePath,
         );
     }
 
@@ -321,17 +325,22 @@ final class ProductMapper
 
     private function imageUrl(ProductInterface $product): ?string
     {
-        $image = $product->getImagesByType('thumbnail')->first() ?: $product->getImages()->first();
-        if (false === $image || null === $image->getPath()) {
-            return null;
-        }
+        $path = $this->image($product)?->getPath();
 
-        return $this->images->getBrowserPath($image->getPath(), self::IMAGE_FILTER);
+        return null === $path ? null : $this->images->getBrowserPath($path, self::IMAGE_FILTER);
+    }
+
+    private function image(ProductInterface $product): ?ImageInterface
+    {
+        $image = $product->getImagesByType('thumbnail')->first() ?: $product->getImages()->first();
+
+        return false === $image || null === $image->getPath() ? null : $image;
     }
 
     private function productUrl(string $slug): ?string
     {
-        return '' === $slug ? null : $this->router->generate('sylius_shop_product_show', ['slug' => $slug]);
+        // Absolute: a channel sends it as it is, away from the shop's pages.
+        return '' === $slug ? null : $this->router->generate('sylius_shop_product_show', ['slug' => $slug], UrlGeneratorInterface::ABSOLUTE_URL);
     }
 
     private function channel(): ChannelInterface

@@ -59,8 +59,13 @@ services:
             - '@Odiseo\SyliusShoppingAssistantPlugin\Settings\ChannelPreferencesInterface'
             - '@odiseo_shopping_assistant.settings.access'
             - '@odiseo_shopping_assistant.settings.shared_cap'
-            - '@sylius.context.channel'
             - '%odiseo_shopping_assistant.widget.new_chat_button%'
-            - '%odiseo_shopping_assistant.contact.links%'
+            - '@odiseo_shopping_assistant.settings.contact_links'
             - '%odiseo_shopping_assistant.widget.link_hosts%'
         tags: [twig.extension]
+
+    odiseo_shopping_assistant.settings.contact_links:
+        class: Odiseo\SyliusShoppingAssistantPlugin\Settings\ContactLinks
+        arguments:
+            - '%odiseo_shopping_assistant.contact.links%'
+            - '@sylius.context.channel'

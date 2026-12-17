@@ -65,10 +65,10 @@ final class OdiseoSyliusShoppingAssistantExtension extends Extension implements 
         $this->prependDoctrineMigrations($container);
 
         $root = \dirname(__DIR__, 2);
-
         // Process the plugin's own config to forward the store's settings to the core.
+        $configs = $container->getExtensionConfig('odiseo_sylius_shopping_assistant');
         /** @var array<string, mixed> $config */
-        $config = $this->processConfiguration(new Configuration(), $container->getExtensionConfig('odiseo_sylius_shopping_assistant'));
+        $config = $this->processConfiguration(new Configuration(), $configs);
 
         /** @var array<string, array<string, mixed>|string> $core */
         $core = [

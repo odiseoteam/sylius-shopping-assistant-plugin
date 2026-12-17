@@ -40,6 +40,8 @@ final readonly class Product
         public ?float $rating = null,
         public ?int $reviewCount = null,
         public ?string $variantCode = null,
+        /** The image's path in the store's media, for a channel that needs it in another format. */
+        public ?string $imagePath = null,
     ) {
     }
 
@@ -83,7 +85,7 @@ final readonly class Product
      */
     public function toSeenData(): array
     {
-        return $this->toSummary() + ['image_url' => $this->imageUrl, 'url' => $this->url, 'variant_code' => $this->variantCode];
+        return $this->toSummary() + ['image_url' => $this->imageUrl, 'image_path' => $this->imagePath, 'url' => $this->url, 'variant_code' => $this->variantCode];
     }
 
     /** @param array<string, mixed> $data */
@@ -109,6 +111,7 @@ final readonly class Product
             rating: isset($data['rating']) ? Scalar::float($data['rating']) : null,
             reviewCount: isset($data['review_count']) ? Scalar::int($data['review_count']) : null,
             variantCode: Scalar::nullableString($data['variant_code'] ?? null),
+            imagePath: Scalar::nullableString($data['image_path'] ?? null),
         );
     }
 

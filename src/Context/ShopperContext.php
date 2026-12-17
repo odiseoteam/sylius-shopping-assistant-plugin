@@ -18,6 +18,9 @@ final class ShopperContext implements ShopperContextInterface
 {
     public const GUEST_TOKEN_KEY = '_shopping_assistant.guest_token';
 
+    /** Set when a turn comes from outside the site: that chat's customer, never the one signed in on the site. */
+    public const CHANNEL_PRINCIPAL_KEY = '_shopping_assistant.channel_principal';
+
     public function __construct(
         private readonly CustomerContextInterface $customerContext,
         private readonly RequestStack $requestStack,
@@ -26,6 +29,11 @@ final class ShopperContext implements ShopperContextInterface
 
     public function principalId(): string
     {
+        $channelPrincipal = $this->channelPrincipal();
+        if (null !== $channelPrincipal) {
+            return $channelPrincipal;
+        }
+
         $customer = $this->customer();
         if (null !== $customer) {
             return self::customerPrincipal($customer);
@@ -71,8 +79,23 @@ final class ShopperContext implements ShopperContextInterface
 
     public function customer(): ?CustomerInterface
     {
+        if (null !== $this->channelPrincipal()) {
+            return null;
+        }
+
         $customer = $this->customerContext->getCustomer();
 
         return $customer instanceof CustomerInterface ? $customer : null;
+    }
+
+    private function channelPrincipal(): ?string
+    {
+        $request = $this->requestStack->getCurrentRequest();
+        if (null === $request || !$request->hasSession()) {
+            return null;
+        }
+        $principal = $request->getSession()->get(self::CHANNEL_PRINCIPAL_KEY);
+
+        return \is_string($principal) && '' !== $principal ? $principal : null;
     }
 }

@@ -6,10 +6,8 @@ namespace Odiseo\SyliusShoppingAssistantPlugin\Twig;
 
 use Odiseo\SyliusShoppingAssistantPlugin\Settings\AssistantAccess;
 use Odiseo\SyliusShoppingAssistantPlugin\Settings\ChannelPreferencesInterface;
+use Odiseo\SyliusShoppingAssistantPlugin\Settings\ContactLinks;
 use Odiseo\SyliusShoppingAssistantPlugin\Settings\SharedCapGate;
-use Sylius\Component\Channel\Context\ChannelContextInterface;
-use Sylius\Component\Channel\Context\ChannelNotFoundException;
-use Sylius\Component\Core\Model\ChannelInterface;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
@@ -28,10 +26,8 @@ final class AssistantExtension extends AbstractExtension
         private readonly ChannelPreferencesInterface $preferences,
         private readonly AssistantAccess $access,
         private readonly SharedCapGate $sharedCap,
-        private readonly ChannelContextInterface $channels,
         private readonly bool $newChatButton = true,
-        /** @var array<string, array{label: string, url: string, detail?: ?string}> */
-        private readonly array $contactLinks = [],
+        private readonly ContactLinks $contactLinks = new ContactLinks([]),
         /** @var list<string> */
         private readonly array $linkHosts = [],
     ) {
@@ -48,26 +44,7 @@ final class AssistantExtension extends AbstractExtension
     /** @return array{contact_links: array<string, array{label: string, url: string, detail?: ?string}>} */
     private function contact(): array
     {
-        try {
-            $channel = $this->channels->getChannel();
-        } catch (ChannelNotFoundException) {
-            $channel = null;
-        }
-        if ([] !== $this->contactLinks || !$channel instanceof ChannelInterface) {
-            return ['contact_links' => $this->contactLinks];
-        }
-
-        $links = [];
-        $email = trim((string) $channel->getContactEmail());
-        if ('' !== $email) {
-            $links['email'] = ['label' => $email, 'url' => 'mailto:' . $email];
-        }
-        $phone = trim((string) $channel->getContactPhoneNumber());
-        if ('' !== $phone) {
-            $links['phone'] = ['label' => $phone, 'url' => 'tel:' . preg_replace('/[^\d+]+/', '', $phone)];
-        }
-
-        return ['contact_links' => $links];
+        return ['contact_links' => $this->contactLinks->links()];
     }
 
     public function enabled(): bool

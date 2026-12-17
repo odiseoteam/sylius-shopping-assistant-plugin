@@ -43,6 +43,7 @@ final class ProductCard
             'original_price' => $product->originalPrice,
             'currency' => $product->currency,
             'image_url' => $product->imageUrl,
+            'image_path' => $product->imagePath,
             'url' => $product->url,
             'in_stock' => $product->inStock,
             'has_options' => $product->hasOptions() ? true : null,
