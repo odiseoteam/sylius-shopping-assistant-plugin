@@ -139,6 +139,34 @@ final class EvalCommandTest extends IntegrationTestCase
         self::assertStringNotContainsStringIgnoringCase('sign in', json_encode($run['results'][0]['recording']['transcript'], \JSON_THROW_ON_ERROR));
     }
 
+    public function testACaseWithoutSuchAnOrderGetsOneMovedToTheState(): void
+    {
+        // No order is shipped: the case ships the latest one of a shop user for itself.
+        $this->entityManager()->createQueryBuilder()
+            ->update(OrderInterface::class, 'o')
+            ->set('o.shippingState', ':ready')
+            ->where('o.shippingState = :shipped')
+            ->setParameter('ready', OrderShippingStates::STATE_READY)
+            ->setParameter('shipped', OrderShippingStates::STATE_SHIPPED)
+            ->getQuery()
+            ->execute();
+        $this->cases([[
+            'id' => 'orders-shipped',
+            'state' => ['customer' => ['has_order' => 'shipped']],
+            'turns' => ['Where is my last order?'],
+            'expected' => ['first_tool' => 'get_orders', 'rubric' => 'PASS if it gives the status from the tool. FAIL otherwise.'],
+        ]]);
+        $this->script(
+            FakeProvider::toolCall('get_orders', [], 'tu-1'),
+            FakeProvider::text('It shipped.'),
+            FakeProvider::text('{"verdict": "PASS", "reason": "from the tool"}'),
+        );
+
+        $tester = $this->evaluate();
+
+        self::assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getDisplay());
+    }
+
     private function readyOrderOfAShopUser(): void
     {
         /** @var list<OrderInterface> $orders */

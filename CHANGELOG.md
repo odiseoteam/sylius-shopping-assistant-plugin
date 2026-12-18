@@ -27,6 +27,12 @@ All notable changes to this project are documented here. The format is based on
 - The plugin installs the core from Packagist like any other dependency: `composer.json` has no
   path repository and `compose.override.dist.yml` no longer mounts a local checkout of it.
 
+### Fixed
+
+- An eval case whose customer `has_order` in a shipping state errored on a store with no order in
+  it, as on Sylius' fixtures: the latest order of a shop user takes that state for the case, and
+  the case's transaction undoes it.
+
 ## [0.7.0] - 2026-12-14
 
 ### Removed

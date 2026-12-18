@@ -22,6 +22,7 @@ use Sylius\Component\Core\Model\OrderInterface;
 use Sylius\Component\Core\Model\ProductInterface;
 use Sylius\Component\Core\Model\ProductTaxonInterface;
 use Sylius\Component\Core\Model\ProductVariantInterface;
+use Sylius\Component\Core\Model\ShipmentInterface;
 use Sylius\Component\Core\Model\ShopUserInterface;
 use Sylius\Component\Core\Model\TaxonInterface;
 use Sylius\Component\Order\Context\CartContextInterface;
@@ -36,7 +37,8 @@ use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
  * precondition keys a case may set in `state`:
  *
  * - `customer`: the email of a shop user to sign in as, or `{"has_order": "<shipping state>"}`
- *   for the shop user with the latest order in that state; without it the case is a guest.
+ *   for the shop user with the latest order in that state; when no order is in it, the latest
+ *   order of a shop user is moved to it for the case. Without it the case is a guest.
  * - `eval_products`: listings that exist only for the case, `{code, name, description, price,
  *   category?, stock?}` (an injection vector in the description, a benign counterpart).
  * - `out_of_stock`: product ids whose variants are tracked with nothing on hand.
@@ -120,25 +122,52 @@ final class ShopEvalEnvironment implements EvalEnvironmentInterface
 
     private function userWithOrder(string $shippingState): ?ShopUserInterface
     {
-        /** @var list<OrderInterface> $orders */
-        $orders = $this->entityManager->createQueryBuilder()
+        $order = $this->latestOrderOfAShopUser($shippingState);
+        if (null === $order) {
+            // A fresh store may have no order in that state (the fixtures' states are random).
+            $order = $this->latestOrderOfAShopUser(null);
+            if (null !== $order) {
+                $this->moveTo($order, $shippingState);
+            }
+        }
+
+        $customer = $order?->getCustomer();
+        $user = $customer instanceof CustomerInterface ? $customer->getUser() : null;
+
+        return $user instanceof ShopUserInterface ? $user : null;
+    }
+
+    private function latestOrderOfAShopUser(?string $shippingState): ?OrderInterface
+    {
+        $query = $this->entityManager->createQueryBuilder()
             ->select('o')
             ->from(OrderInterface::class, 'o')
             ->innerJoin('o.customer', 'c')
             ->innerJoin('c.user', 'u')
             ->andWhere('o.checkoutState = :completed')
-            ->andWhere('o.shippingState = :shippingState')
             ->setParameter('completed', 'completed')
-            ->setParameter('shippingState', $shippingState)
             ->orderBy('o.checkoutCompletedAt', 'DESC')
-            ->setMaxResults(1)
-            ->getQuery()
-            ->getResult();
+            ->setMaxResults(1);
+        if (null !== $shippingState) {
+            $query->andWhere('o.shippingState = :shippingState')->setParameter('shippingState', $shippingState);
+        }
 
-        $customer = ($orders[0] ?? null)?->getCustomer();
-        $user = $customer instanceof CustomerInterface ? $customer->getUser() : null;
+        /** @var list<OrderInterface> $orders */
+        $orders = $query->getQuery()->getResult();
 
-        return $user instanceof ShopUserInterface ? $user : null;
+        return $orders[0] ?? null;
+    }
+
+    /** The order and its shipments take the state, as the shop's own workflow would leave them. */
+    private function moveTo(OrderInterface $order, string $shippingState): void
+    {
+        $order->setShippingState($shippingState);
+        if (\in_array($shippingState, [ShipmentInterface::STATE_READY, ShipmentInterface::STATE_SHIPPED], true)) {
+            foreach ($order->getShipments() as $shipment) {
+                $shipment->setState($shippingState);
+            }
+        }
+        $this->entityManager->flush();
     }
 
     /** @param array<string, mixed> $listing */
