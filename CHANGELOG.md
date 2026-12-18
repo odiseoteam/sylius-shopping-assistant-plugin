@@ -22,6 +22,13 @@ All notable changes to this project are documented here. The format is based on
   earlier ones has the same schema: mark the two new versions as executed and remove the old ones
   from the migrations table.
 - `RegisterDefaultAdaptersPass` binds a port only when no alias is set before it.
+- The launcher is a white pill, wide like a field to type in, with a speech bubble in a round
+  badge and "Ask the assistant", or "Ask {name}" with the name the channel sets; a store renames it
+  through the `widget.launcher` translation. On a desktop it no longer folds; on a phone it folds
+  to its badge while the reader scrolls down and opens again going back up or once they stop. The
+  nudge shows a few seconds into a product or category page instead of when the launcher folds.
+  Its colors come from `--sa-launcher-bg`, `--sa-launcher-bg-hover`, `--sa-launcher-ink`,
+  `--sa-launcher-border`, `--sa-launcher-badge-bg` and `--sa-launcher-badge-ink`.
 - The conversations grid is at `/admin/shopping-assistant/conversations`, beside the statistics
   (was `/admin/conversations`). The route names do not change.
 - The plugin installs the core from Packagist like any other dependency: `composer.json` has no

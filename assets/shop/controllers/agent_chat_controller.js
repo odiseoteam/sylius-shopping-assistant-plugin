@@ -20,6 +20,8 @@ export default class extends Controller {
   static targets = ['panel', 'launcher', 'thread', 'brand', 'welcome', 'chips', 'form', 'input', 'submit', 'indicator', 'expand', 'cartCount', 'newChat', 'jump', 'nudge'];
   static values = {
     principal: String, sessionUrl: String, chatUrl: String, cartAddUrl: String, cartUrl: String, cartCountUrl: String, showcase: Object,
+    // A page where choosing is the question (a product or a category): the nudge may show there.
+    nudge: Boolean,
     // Strings translated by Symfony, plus the channel's locale and currency for prices.
     i18n: Object, locale: { type: String, default: 'en' }, currency: { type: String, default: 'USD' },
     // Where the person can go on when the assistant cannot answer: links ({label, url}) by name.
@@ -53,8 +55,13 @@ export default class extends Controller {
   static JUMP_MS = 600;
   // Room left above an answer's start once it reaches the top of the thread.
   static ANSWER_TOP_PX = 12;
-  static LAUNCHER_FOLD_MS = 8000;
+  // On a phone the launcher folds while the reader scrolls down past this, and opens again when
+  // they scroll back up or stop.
   static LAUNCHER_FOLD_PX = 100;
+  static LAUNCHER_UNFOLD_PX = 40;
+  static LAUNCHER_REST_MS = 1500;
+  static NUDGE_MS = 6000;
+  static MOBILE_QUERY = '(max-width: 767.98px)';
   static INPUT_MAX_LINES = 6;
   static SHOP_CART_EVENTS = ['sylius:shop:cart_changed', 'sylius:shop:cart_cleared'];
 
@@ -80,6 +87,7 @@ export default class extends Controller {
     document.addEventListener('agent:cart-updated', this.onCartUpdated);
     this.constructor.SHOP_CART_EVENTS.forEach((name) => document.addEventListener(name, this.onShopCartChanged));
     this.watchLauncherFold();
+    this.scheduleNudge();
     if ((this.showcaseValue.cards ?? []).length > 0) {
       this.mountShowcase();
       return;
@@ -91,36 +99,61 @@ export default class extends Controller {
     document.removeEventListener('agent:cart-updated', this.onCartUpdated);
     this.constructor.SHOP_CART_EVENTS.forEach((name) => document.removeEventListener(name, this.onShopCartChanged));
     this.stopLauncherFold();
+    clearTimeout(this.nudgeTimer);
     clearTimeout(this.draftTimer);
     clearTimeout(this.leaveTimer);
   }
 
-  // The launcher folds to its icon once the page scrolls or after a while, and stays folded
-  // until the next page.
+  // On a desktop the launcher stays a pill: a corner has room, and its label is what gets the
+  // chat used. On a phone it covers the shop, so it folds to its badge while the reader scrolls
+  // down, and opens again when they scroll back up or stop.
   watchLauncherFold() {
     if (!this.hasLauncherTarget) return;
     let lastY = window.scrollY;
-    let travelled = 0;
+    let down = 0;
+    let up = 0;
     this.onPageScroll = () => {
-      const delta = Math.abs(window.scrollY - lastY);
+      const delta = window.scrollY - lastY;
       lastY = window.scrollY;
+      clearTimeout(this.restTimer);
       // A jump of more than a screen is the browser restoring the position, not the reader.
-      if (delta > window.innerHeight) return;
-      travelled += delta;
-      if (travelled > this.constructor.LAUNCHER_FOLD_PX) this.foldLauncher();
+      if (!this.isMobile()) {
+        this.foldLauncher(false);
+        return;
+      }
+      if (Math.abs(delta) > window.innerHeight) return;
+      if (delta > 0) {
+        down += delta;
+        up = 0;
+        if (down > this.constructor.LAUNCHER_FOLD_PX) this.foldLauncher(true);
+      } else {
+        up -= delta;
+        down = 0;
+        if (up > this.constructor.LAUNCHER_UNFOLD_PX) this.foldLauncher(false);
+      }
+      this.restTimer = setTimeout(() => {
+        down = 0;
+        this.foldLauncher(false);
+      }, this.constructor.LAUNCHER_REST_MS);
     };
     window.addEventListener('scroll', this.onPageScroll, { passive: true });
-    this.foldTimer = setTimeout(() => this.foldLauncher(), this.constructor.LAUNCHER_FOLD_MS);
   }
 
-  foldLauncher() {
-    this.launcherTarget.classList.add('is-folded');
-    this.stopLauncherFold();
-    this.showNudge();
+  isMobile() {
+    return window.matchMedia?.(this.constructor.MOBILE_QUERY).matches ?? false;
   }
 
-  // The nudge takes the folded label's place, once per visit: opening the chat or its X hides it
-  // until the next one.
+  foldLauncher(folded) {
+    this.launcherTarget.classList.toggle('is-folded', folded);
+  }
+
+  // The nudge shows once per visit, a few seconds into a product or category page: opening the
+  // chat or its X hides it until the next visit.
+  scheduleNudge() {
+    if (!this.nudgeValue || !this.hasNudgeTarget) return;
+    this.nudgeTimer = setTimeout(() => this.showNudge(), this.constructor.NUDGE_MS);
+  }
+
   showNudge() {
     if (!this.hasNudgeTarget || this.open || wasNudgeDismissed()) return;
     this.nudgeTarget.hidden = false;
@@ -128,12 +161,13 @@ export default class extends Controller {
 
   dismissNudge() {
     rememberNudgeDismissed();
+    clearTimeout(this.nudgeTimer);
     if (this.hasNudgeTarget) this.nudgeTarget.hidden = true;
   }
 
   stopLauncherFold() {
     window.removeEventListener('scroll', this.onPageScroll);
-    clearTimeout(this.foldTimer);
+    clearTimeout(this.restTimer);
   }
 
   // Showcase page (dev): every card with a ready payload, no session or turn. Read-only:

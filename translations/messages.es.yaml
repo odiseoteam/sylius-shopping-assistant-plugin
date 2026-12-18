@@ -69,7 +69,8 @@ odiseo_shopping_assistant:
         models: 'Modelos'
     shop:
         widget:
-            launcher: 'Asistente'
+            launcher: 'Pregúntale al asistente'
+            launcher_named: 'Pregúntale a %name%'
             nudge:
                 text: '¿Te ayudo a elegir?'
                 close: 'Cerrar'

@@ -122,10 +122,12 @@
      data-agent-chat-chat-url-value="{{ path('odiseo_ai_conversational_agent_chat') }}"
      data-agent-chat-cart-add-url-value="{{ path('odiseo_shopping_assistant_cart_add') }}"
      data-agent-chat-cart-url-value="{{ path('sylius_shop_cart_summary') }}"
-     data-agent-chat-cart-count-url-value="{{ path('odiseo_shopping_assistant_cart_count') }}">
+     data-agent-chat-cart-count-url-value="{{ path('odiseo_shopping_assistant_cart_count') }}"
+     {# Where choosing is the question: a product or a category page. #}
+     data-agent-chat-nudge-value="{{ app.request.attributes.get('_route') in ['sylius_shop_product_show', 'sylius_shop_product_index'] ? 'true' : 'false' }}">
 
-    {# A prompt over the launcher once it folds, until the chat opens or the X closes it for the
-       visit. An empty translation turns it off. #}
+    {# A prompt over the launcher, once per visit, a few seconds into a product or category page,
+       until the chat opens or the X closes it. An empty translation turns it off. #}
     {% set nudge = (prefix ~ 'widget.nudge.text')|trans %}
     {% if nudge is not empty and not showcase %}
         <div class="agent-widget__nudge" data-agent-chat-target="nudge" hidden>
@@ -140,7 +142,9 @@
     <button type="button" class="agent-widget__launcher" data-agent-chat-target="launcher"
             data-action="agent-chat#toggle" aria-expanded="false" aria-controls="agent-chat-panel">
         <span class="agent-widget__launcher-icon">{% include '@OdiseoSyliusShoppingAssistantPlugin/shop/launcher_icon.html.twig' %}</span>
-        <span class="agent-widget__launcher-label"><span>{{ (prefix ~ 'widget.launcher')|trans }}</span></span>
+        <span class="agent-widget__launcher-label"><span>{{ texts.assistant_name
+            ? (prefix ~ 'widget.launcher_named')|trans({ '%name%': texts.assistant_name })
+            : (prefix ~ 'widget.launcher')|trans }}</span></span>
     </button>
 
     {# The assistant's name only names the dialog: the thread opens with the store's logo. #}

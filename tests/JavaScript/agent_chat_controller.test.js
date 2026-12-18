@@ -76,6 +76,7 @@ afterEach(() => {
   application?.stop();
   document.body.innerHTML = '';
   delete window.bootstrap;
+  delete window.matchMedia;
   vi.restoreAllMocks();
 });
 
@@ -292,65 +293,96 @@ describe('agent chat widget', () => {
     expect([...thread.children].map((node) => node.dataset.agentChatTarget)).toEqual(['brand', 'welcome', 'chips']);
   });
 
-  it('folds the launcher once the reader scrolls', async () => {
+  const scrollTo = (y) => {
+    Object.defineProperty(window, 'scrollY', { value: y, configurable: true });
+    window.dispatchEvent(new Event('scroll'));
+  };
+  const onPhone = (phone) => {
+    window.matchMedia = (query) => ({ matches: phone && query.includes('max-width'), media: query });
+  };
+
+  it('keeps the launcher a pill on a desktop, however far the reader scrolls', async () => {
+    onPhone(false);
     await mount('guest');
     const launcher = document.querySelector('[data-agent-chat-target="launcher"]');
-    const scrollTo = (y) => {
-      Object.defineProperty(window, 'scrollY', { value: y, configurable: true });
-      window.dispatchEvent(new Event('scroll'));
-    };
+
+    scrollTo(200);
+    scrollTo(400);
+    expect(launcher.classList.contains('is-folded')).toBe(false);
+    scrollTo(0);
+  });
+
+  it('folds the launcher on a phone while the reader scrolls down, and opens it going back up', async () => {
+    onPhone(true);
+    await mount('guest');
+    const launcher = document.querySelector('[data-agent-chat-target="launcher"]');
 
     // The browser restoring the position is no reader.
     scrollTo(5000);
     scrollTo(5060);
     expect(launcher.classList.contains('is-folded')).toBe(false);
-
     scrollTo(5120);
     expect(launcher.classList.contains('is-folded')).toBe(true);
 
-    // It stays folded, even back at the top.
-    scrollTo(0);
+    // A small move back up is still reading; a real one opens it.
+    scrollTo(5090);
     expect(launcher.classList.contains('is-folded')).toBe(true);
-    Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
+    scrollTo(5040);
+    expect(launcher.classList.contains('is-folded')).toBe(false);
+    scrollTo(0);
+    onPhone(false);
   });
 
-  it('folds the launcher after a while without scrolling', async () => {
+  it('opens the folded launcher once the reader stops scrolling', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    onPhone(true);
     await mount('guest');
     const launcher = document.querySelector('[data-agent-chat-target="launcher"]');
 
-    vi.advanceTimersByTime(7000);
-    expect(launcher.classList.contains('is-folded')).toBe(false);
-    vi.advanceTimersByTime(1000);
+    scrollTo(60);
+    scrollTo(120);
     expect(launcher.classList.contains('is-folded')).toBe(true);
+    vi.advanceTimersByTime(1500);
+    expect(launcher.classList.contains('is-folded')).toBe(false);
     vi.useRealTimers();
+    scrollTo(0);
+    onPhone(false);
   });
 
-  it('shows the nudge once the launcher folds, until its X closes it for the visit', async () => {
+  it('shows the nudge a few seconds into a product or category page, until its X closes it for the visit', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-    await mount('guest');
+    await mount('guest', 'data-agent-chat-nudge-value="true"');
     const nudge = () => document.querySelector('[data-agent-chat-target="nudge"]');
 
+    vi.advanceTimersByTime(5000);
     expect(nudge().hidden).toBe(true);
-    vi.advanceTimersByTime(8000);
+    vi.advanceTimersByTime(1000);
     expect(nudge().hidden).toBe(false);
 
     document.querySelector('.nudge-close').click();
     expect(nudge().hidden).toBe(true);
 
-    // The next page folds the launcher again, without the nudge.
+    // The next page of the visit leaves it closed.
     application.stop();
-    await mount('guest');
-    vi.advanceTimersByTime(8000);
-    expect(document.querySelector('[data-agent-chat-target="launcher"]').classList.contains('is-folded')).toBe(true);
+    await mount('guest', 'data-agent-chat-nudge-value="true"');
+    vi.advanceTimersByTime(6000);
     expect(nudge().hidden).toBe(true);
+    vi.useRealTimers();
+  });
+
+  it('keeps the nudge off the other pages', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    await mount('guest');
+
+    vi.advanceTimersByTime(10000);
+    expect(document.querySelector('[data-agent-chat-target="nudge"]').hidden).toBe(true);
     vi.useRealTimers();
   });
 
   it('hides the nudge for the visit once the chat opens', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-    await mount('guest');
-    vi.advanceTimersByTime(8000);
+    await mount('guest', 'data-agent-chat-nudge-value="true"');
+    vi.advanceTimersByTime(6000);
 
     document.querySelector('[data-agent-chat-target="launcher"]').click();
     expect(document.querySelector('[data-agent-chat-target="nudge"]').hidden).toBe(true);

@@ -72,6 +72,7 @@ odiseo_shopping_assistant:
     shop:
         widget:
             launcher: 'Ask the assistant'
+            launcher_named: 'Ask %name%'
             nudge:
                 text: 'Can I help you choose?'
                 close: 'Close'

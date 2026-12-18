@@ -2,11 +2,15 @@ imports:
     - { resource: "@OdiseoSyliusShoppingAssistantPlugin/config/config.yaml" }
     - { resource: "services_test.php" }
 
+framework:
+    translator:
+        # The store's copy over the plugin's, as a shop's translations/ would.
+        paths:
+            - '%kernel.project_dir%/../../../tests/TestApplication/translations'
+
 twig:
     paths:
         '%kernel.project_dir%/../../../tests/TestApplication/templates': ~
-        # The store's overrides of the plugin's templates, as a shop's templates/bundles would.
-        '%kernel.project_dir%/../../../tests/TestApplication/templates/bundles/OdiseoSyliusShoppingAssistantPlugin': OdiseoSyliusShoppingAssistantPlugin
 
 odiseo_sylius_shopping_assistant:
     identity:

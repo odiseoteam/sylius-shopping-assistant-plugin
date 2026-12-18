@@ -1,6 +1,8 @@
 odiseo_shopping_assistant:
     shop:
         widget:
+            # A store names the launcher here: Sylius' sample store calls its assistant Sylius Assistant.
+            launcher: 'Ask Sylius Assistant'
             chips:
                 first: 'Help me pick jeans'
                 second: 'An outfit for a summer weekend'
