@@ -22,6 +22,8 @@ All notable changes to this project are documented here. The format is based on
   earlier ones has the same schema: mark the two new versions as executed and remove the old ones
   from the migrations table.
 - `RegisterDefaultAdaptersPass` binds a port only when no alias is set before it.
+- The plugin installs the core from Packagist like any other dependency: `composer.json` has no
+  path repository and `compose.override.dist.yml` no longer mounts a local checkout of it.
 
 ## [0.7.0] - 2026-12-14
 

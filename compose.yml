@@ -9,6 +9,8 @@ services:
             timeout: 3s
             interval: 1s
             retries: 10
+            # The first start of an empty volume initializes the data directory first.
+            start_period: 60s
         environment:
             MYSQL_ALLOW_EMPTY_PASSWORD: 1
         cap_add:

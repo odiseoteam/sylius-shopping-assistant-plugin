@@ -57,18 +57,6 @@
         "symfony/ai-anthropic-platform": "Run the assistant on Claude",
         "symfony/ai-open-ai-platform": "Run the assistant on OpenAI's models"
     },
-    "repositories": {
-        "ai-conversational-agent-bundle": {
-            "type": "path",
-            "url": "../ai-conversational-agent-bundle",
-            "options": {
-                "symlink": true,
-                "versions": {
-                    "odiseoteam/ai-conversational-agent-bundle": "0.5.x-dev"
-                }
-            }
-        }
-    },
     "autoload": {
         "psr-4": {
             "Odiseo\\SyliusShoppingAssistantPlugin\\": "src/"

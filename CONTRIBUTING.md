@@ -6,20 +6,25 @@ Issues and pull requests are welcome at
 ## The test application
 
 The plugin is developed against a real Sylius application: `tests/TestApplication`, running on top
-of `sylius/test-application`. With Docker and the bundle checked out next to the plugin
-(`../ai-conversational-agent-bundle`):
+of `sylius/test-application`. With Docker:
 
 ```bash
 make init            # Containers, composer install, frontend build
-make up / make down  # Start / stop
-make php-shell       # A shell in the PHP container
 make database-init   # Create the database and run migrations
 make load-fixtures   # Sylius fixtures
+make up / make down  # Start / stop
+make php-shell       # A shell in the PHP container
 ```
 
+The shop is at <http://localhost/en_US/> and the admin at <http://localhost/admin> (`sylius` /
+`sylius`). `make init` copies `compose.override.dist.yml` to `compose.override.yml`, which is yours:
+if port 80, 3306 or 8025 is taken, change it there.
+
 The model is never called in tests: the test application scripts its answers
-(`tests/TestApplication/src/Provider/ScriptedModelProvider.php`). To chat with a real model in the
-browser, set in `tests/TestApplication/.env.local` and clear the cache:
+(`tests/TestApplication/src/Provider/ScriptedModelProvider.php`), so without a key the chat in the
+browser has nothing to say and answers that it could not reply. `/agent/showcase` renders every card
+over the catalog without the model. To chat with a real model, set in
+`tests/TestApplication/.env.local` and clear the cache (`vendor/bin/console cache:clear`):
 
 ```bash
 # The platform of every role; SHOPPING_ASSISTANT_TURN_PLATFORM moves only the turn.
