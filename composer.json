@@ -1,6 +1,6 @@
 {
     "name": "odiseoteam/sylius-shopping-assistant-plugin",
-    "description": "Shopping assistant for Sylius: a conversational assistant over the catalog, cart, orders and policies, built on odiseoteam/ai-conversational-agent-bundle.",
+    "description": "Shopping assistant for Sylius: a conversational agent over the catalog, cart, orders and the store's content, built on odiseoteam/ai-conversational-agent-bundle.",
     "type": "sylius-plugin",
     "keywords": [
         "sylius",
@@ -45,7 +45,6 @@
         "symfony/browser-kit": "^6.4 || ^7.4",
         "symfony/debug-bundle": "^6.4 || ^7.4",
         "symfony/dotenv": "^6.4 || ^7.4",
-        "symfony/http-client": "^6.4 || ^7.4",
         "symfony/intl": "^6.4 || ^7.4",
         "symfony/runtime": "^6.4 || ^7.4",
         "symfony/web-profiler-bundle": "^6.4 || ^7.4",
@@ -111,7 +110,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-master": "0.5-dev"
+            "dev-master": "0.8-dev"
         },
         "symfony": {
             "require": "^7.4"

@@ -28,10 +28,11 @@ Sylius commerce layer.
   cards, streamed as they are written.
 - **Shipping quoted like the checkout**: Through Sylius' shipping methods and calculators, so
   any carrier the store has installed quotes too.
-- **Policies and orders**: Answers from Markdown files, and the signed-in customer's orders.
+- **Policies and orders**: Answers from the store's Markdown files, and the signed-in customer's
+  orders.
 - **Memory across visits**: What the shopper said they like, kept per guest or customer and
   moved to the account on sign-in.
-- **An admin section**: Conversations with their transcript, statistics on carts, orders,
+- **An admin section**: Conversations with their transcript, and statistics on carts, orders,
   assisted revenue and AI spend.
 - **An admin API**: Conversations and their messages, read-only, on Sylius' API.
 - **Spend under control**: Per-session, per-client and daily budgets, and rate limits.
@@ -40,26 +41,34 @@ Sylius commerce layer.
 
 | Capability | Tools | Backed by |
 |---|---|---|
-| Catalog | `search_products`, `get_product_details` | Doctrine |
+| Catalog | `search_products`, `get_product_details` | The catalog through Doctrine, or another reader behind `CatalogReaderInterface` |
 | Cart | `get_cart`, `add_to_cart`, `update_cart_item`, `remove_from_cart`, `checkout` | The Sylius cart of the current session |
 | Orders | `get_orders`, `get_order_status` | The signed-in customer's orders |
-| Knowledge | `search_knowledge` | Markdown policies and guides |
+| Knowledge | `search_knowledge` | Markdown policies and guides, or another source of the core's |
 | Fulfillment | `get_fulfillment_options` | Sylius shipping methods, quoted like the checkout |
 
 ## Documentation
+
+The full documentation lives in [`docs/`](docs/index.md), a VitePress site (`npm run docs:dev` in `docs/`):
+
+- 📦 **[Installation](docs/getting-started/installation.md)** - Bundles, routes, assets and the model
+- 📚 **[Teaching the assistant](docs/teaching/index.md)** - Rules, knowledge, buying guides and the selling style
+- 💸 **[Spend caps and limits](docs/operations/spend.md)** - Budgets, rate limits and the contact card
+- 🧩 **[Extending](docs/extending/index.md)** - Replacing a part, knowledge sources and theming the widget, without touching `vendor/`
+- ⚙️ **[Configuration reference](docs/configuration/reference.md)** - Every option
 
 To work on the plugin itself, see [Contributing](CONTRIBUTING.md). What changed in each version is in
 the [Changelog](CHANGELOG.md).
 
 ## Compatibility
 
-| Plugin          | Sylius                | PHP             | Symfony | Database           |
-| --------------- | --------------------- | --------------- | ------- | ------------------ |
-| `^0.7`          | 2.2 · 2.3             | 8.2 · 8.3 · 8.4 | 7.4     | MySQL · PostgreSQL |
-| `^0.4` – `^0.6` | 2.0 · 2.1 · 2.2 · 2.3 | 8.2 · 8.3 · 8.4 | 7.4     | MySQL · PostgreSQL |
+| Plugin | Sylius    | PHP             | Symfony | Database           |
+| ------ | --------- | --------------- | ------- | ------------------ |
+| `^0.1` | 2.2 · 2.3 | 8.2 · 8.3 · 8.4 | 7.4     | MySQL · PostgreSQL |
 
 Symfony 7.3 or later is required by Symfony AI, which the model adapters use. The model is Claude
-or OpenAI's, per role; the conversation goes to that provider.
+or OpenAI's, per role; the conversation goes to that provider (see
+[Privacy](docs/operations/privacy.md)).
 
 ## Credits
 
@@ -67,3 +76,6 @@ This plugin is maintained by [Odiseo](https://odiseo.io/en?utm_source=github&utm
 Want us to help you with this plugin or any Sylius project?
 [Get in touch](https://odiseo.io/en/contact-us?utm_source=github&utm_medium=readme&utm_campaign=sylius-shopping-assistant-plugin).
 
+## License
+
+MIT, see [LICENSE](LICENSE).
