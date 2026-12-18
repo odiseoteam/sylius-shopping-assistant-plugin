@@ -43,3 +43,23 @@ Feature: Managing the assistant's conversations
         Then I should see "Do you have a navy tee?" in the transcript
         And I should see "Yes, the Navy Tee." in the transcript
         And it should be from a guest
+
+    @ui
+    Scenario: Deleting a conversation
+        Given a visitor asked the assistant "Do you have a navy tee?"
+        And another visitor asked the assistant "What is your return policy?"
+        When I browse conversations
+        And I delete the conversation that started with "Do you have a navy tee?"
+        Then I should see 1 conversation in the list
+        And I should not see a conversation that started with "Do you have a navy tee?"
+
+    @ui @javascript
+    Scenario: Deleting conversations in bulk
+        Given a visitor asked the assistant "Do you have a navy tee?"
+        And another visitor asked the assistant "What is your return policy?"
+        And another visitor asked the assistant "Do you ship abroad?"
+        When I browse conversations
+        And I check the conversations that started with "Do you have a navy tee?" and "Do you ship abroad?"
+        And I delete them
+        Then I should see 1 conversation in the list
+        And I should see a conversation that started with "What is your return policy?"

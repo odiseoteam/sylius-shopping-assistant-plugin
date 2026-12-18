@@ -7,6 +7,7 @@ namespace Tests\Odiseo\SyliusShoppingAssistantPlugin\Behat\Context\Ui\Shop;
 use Behat\Behat\Context\Context;
 use Behat\Mink\Element\NodeElement;
 use Behat\Mink\Session;
+use Sylius\Behat\Page\Shop\Account\LoginPageInterface;
 use Sylius\Behat\Page\Shop\HomePageInterface;
 use Sylius\Component\Core\Model\ProductInterface;
 use Symfony\Component\Routing\RouterInterface;
@@ -21,6 +22,7 @@ final class ChattingWithTheAssistantContext implements Context
         private readonly Session $session,
         private readonly HomePageInterface $homePage,
         private readonly RouterInterface $router,
+        private readonly LoginPageInterface $loginPage,
     ) {
     }
 
@@ -63,11 +65,74 @@ final class ChattingWithTheAssistantContext implements Context
     }
 
     /**
+     * @When I close the shopping assistant
+     */
+    public function iCloseTheShoppingAssistant(): void
+    {
+        $this->waitFor('.agent-widget__icon[data-action="agent-chat#toggle"]')->click();
+        $this->spin(fn (): bool => 'true' !== $this->waitFor('.agent-widget__launcher')->getAttribute('aria-expanded'), 'The assistant never closed.');
+    }
+
+    /**
+     * @When I start a new conversation
+     */
+    public function iStartANewConversation(): void
+    {
+        $button = $this->waitFor('[data-agent-chat-target="newChat"]');
+        // Disabled while the turn finishes.
+        $this->spin(static fn (): bool => !$button->hasAttribute('disabled'), 'The new conversation button stayed disabled.');
+        $button->click();
+    }
+
+    /**
+     * @When I sign in as :email with :password
+     */
+    public function iSignInAs(string $email, string $password): void
+    {
+        $this->loginPage->open();
+        $this->loginPage->specifyUsername($email);
+        $this->loginPage->specifyPassword($password);
+        $this->loginPage->logIn();
+    }
+
+    /**
+     * @When I visit the homepage
+     */
+    public function iVisitTheHomepage(): void
+    {
+        $this->homePage->open();
+    }
+
+    /**
      * @Then I should see :text in the conversation
      */
     public function iShouldSeeInTheConversation(string $text): void
     {
         $this->spin(fn (): bool => str_contains($this->waitFor('.agent-widget__thread')->getText(), $text), sprintf('"%s" never showed up in the conversation.', $text));
+    }
+
+    /**
+     * @Then I should not see :text in the conversation
+     */
+    public function iShouldNotSeeInTheConversation(string $text): void
+    {
+        $this->spin(fn (): bool => !str_contains($this->waitFor('.agent-widget__thread')->getText(), $text), sprintf('"%s" stayed in the conversation.', $text));
+    }
+
+    /**
+     * @Then I should see the welcome
+     */
+    public function iShouldSeeTheWelcome(): void
+    {
+        $this->waitFor('[data-agent-chat-target="welcome"]');
+    }
+
+    /**
+     * @Then I should not see the shopping assistant
+     */
+    public function iShouldNotSeeTheShoppingAssistant(): void
+    {
+        Assert::null($this->session->getPage()->find('css', '[data-controller~="agent-chat"]'));
     }
 
     /**

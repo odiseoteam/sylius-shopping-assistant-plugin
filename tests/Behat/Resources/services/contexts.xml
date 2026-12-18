@@ -17,6 +17,14 @@
             <tag name="fob.context_service" />
         </service>
 
+        <service id="odiseo_shopping_assistant.behat.context.setup.spend" class="Tests\Odiseo\SyliusShoppingAssistantPlugin\Behat\Context\Setup\SpendContext">
+            <argument type="service" id="odiseo_shopping_assistant.factory.spend_entry" />
+            <argument type="service" id="doctrine.orm.entity_manager" />
+            <argument type="service" id="cache.app" />
+            <argument>%odiseo_ai_conversational_agent.budgets.daily_usd%</argument>
+            <tag name="fob.context_service" />
+        </service>
+
         <!-- UI Admin contexts -->
         <service id="odiseo_shopping_assistant.behat.context.ui.admin.managing_conversations" class="Tests\Odiseo\SyliusShoppingAssistantPlugin\Behat\Context\Ui\Admin\ManagingConversationsContext">
             <argument type="service" id="sylius.behat.shared_storage" />
@@ -25,11 +33,17 @@
             <tag name="fob.context_service" />
         </service>
 
+        <service id="odiseo_shopping_assistant.behat.context.ui.admin.viewing_statistics" class="Tests\Odiseo\SyliusShoppingAssistantPlugin\Behat\Context\Ui\Admin\ViewingStatisticsContext">
+            <argument type="service" id="odiseo_shopping_assistant.behat.page.admin.statistics.index" />
+            <tag name="fob.context_service" />
+        </service>
+
         <!-- UI Shop contexts -->
         <service id="odiseo_shopping_assistant.behat.context.ui.shop.chatting_with_the_assistant" class="Tests\Odiseo\SyliusShoppingAssistantPlugin\Behat\Context\Ui\Shop\ChattingWithTheAssistantContext">
             <argument type="service" id="behat.mink.default_session" />
             <argument type="service" id="sylius.behat.page.shop.home" />
             <argument type="service" id="router" />
+            <argument type="service" id="sylius.behat.page.shop.account.login" />
             <tag name="fob.context_service" />
         </service>
     </services>

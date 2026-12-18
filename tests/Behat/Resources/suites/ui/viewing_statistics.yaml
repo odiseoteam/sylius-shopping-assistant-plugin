@@ -1,0 +1,18 @@
+default:
+    suites:
+        ui_viewing_statistics:
+            contexts:
+                - sylius.behat.context.hook.doctrine_orm
+
+                - sylius.behat.context.transform.lexical
+                - sylius.behat.context.transform.product
+                - sylius.behat.context.transform.shared_storage
+
+                - sylius.behat.context.setup.channel
+                - sylius.behat.context.setup.product
+                - sylius.behat.context.setup.admin_security
+                - odiseo_shopping_assistant.behat.context.setup.conversation
+
+                - odiseo_shopping_assistant.behat.context.ui.admin.viewing_statistics
+            filters:
+                tags: "@viewing_statistics&&@ui"

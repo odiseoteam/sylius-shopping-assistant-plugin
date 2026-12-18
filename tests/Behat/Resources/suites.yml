@@ -1,3 +1,4 @@
 imports:
     - suites/ui/managing_conversations.yaml
     - suites/ui/chatting_with_the_assistant.yaml
+    - suites/ui/viewing_statistics.yaml

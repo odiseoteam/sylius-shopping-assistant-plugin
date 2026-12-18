@@ -35,3 +35,31 @@ Feature: Chatting with the shopping assistant
         When I open the shopping assistant
         And I ask "A navy tee"
         Then I should see an error I can retry
+
+    @ui @javascript
+    Scenario: Starting a new conversation
+        Given the assistant will show "Navy Tee" and answer "Here is the Navy Tee."
+        When I open the shopping assistant
+        And I ask "A navy tee"
+        Then I should see "Here is the Navy Tee." in the conversation
+        When I start a new conversation
+        Then I should not see "Here is the Navy Tee." in the conversation
+        And I should see the welcome
+
+    @ui @javascript
+    Scenario: Keeping the conversation after signing in
+        Given there is a customer account "shopper@example.com" identified by "sylius"
+        And the assistant will show "Navy Tee" and answer "Here is the Navy Tee."
+        When I open the shopping assistant
+        And I ask "A navy tee"
+        Then I should see "Here is the Navy Tee." in the conversation
+        When I close the shopping assistant
+        And I sign in as "shopper@example.com" with "sylius"
+        And I open the shopping assistant
+        Then I should see "Here is the Navy Tee." in the conversation
+
+    @ui
+    Scenario: The assistant steps aside once the day's spend cap is reached
+        Given the assistant already spent today's cap
+        When I visit the homepage
+        Then I should not see the shopping assistant

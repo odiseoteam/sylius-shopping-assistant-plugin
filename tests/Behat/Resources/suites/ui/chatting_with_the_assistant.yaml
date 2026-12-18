@@ -10,7 +10,9 @@ default:
 
                 - sylius.behat.context.setup.channel
                 - sylius.behat.context.setup.product
+                - sylius.behat.context.setup.customer
                 - odiseo_shopping_assistant.behat.context.setup.conversation
+                - odiseo_shopping_assistant.behat.context.setup.spend
 
                 - odiseo_shopping_assistant.behat.context.ui.shop.chatting_with_the_assistant
             filters:

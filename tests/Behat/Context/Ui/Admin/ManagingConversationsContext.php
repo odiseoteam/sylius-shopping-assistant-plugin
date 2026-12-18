@@ -37,6 +37,31 @@ final class ManagingConversationsContext implements Context
     }
 
     /**
+     * @When I delete the conversation that started with :message
+     */
+    public function iDeleteTheConversationThatStartedWith(string $message): void
+    {
+        $this->indexPage->deleteResourceOnPage(['firstMessage' => $message]);
+    }
+
+    /**
+     * @When I check the conversations that started with :first and :second
+     */
+    public function iCheckTheConversationsThatStartedWith(string $first, string $second): void
+    {
+        $this->indexPage->checkResourceOnPage(['firstMessage' => $first]);
+        $this->indexPage->checkResourceOnPage(['firstMessage' => $second]);
+    }
+
+    /**
+     * @When I delete them
+     */
+    public function iDeleteThem(): void
+    {
+        $this->indexPage->bulkDelete();
+    }
+
+    /**
      * @When I view that conversation
      */
     public function iViewThatConversation(): void
@@ -61,6 +86,14 @@ final class ManagingConversationsContext implements Context
     public function iShouldSeeAConversationThatStartedWith(string $message): void
     {
         Assert::true($this->indexPage->isSingleResourceOnPage(['firstMessage' => $message]));
+    }
+
+    /**
+     * @Then I should not see a conversation that started with :message
+     */
+    public function iShouldNotSeeAConversationThatStartedWith(string $message): void
+    {
+        Assert::false($this->indexPage->isSingleResourceOnPage(['firstMessage' => $message]));
     }
 
     /**
