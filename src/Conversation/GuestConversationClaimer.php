@@ -6,6 +6,7 @@ namespace Odiseo\SyliusShoppingAssistantPlugin\Conversation;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Odiseo\SyliusShoppingAssistantPlugin\Context\ShopperContext;
+use Odiseo\SyliusShoppingAssistantPlugin\Conversation\Event\GuestConversationsClaimed;
 use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentConversationInterface;
 use Odiseo\SyliusShoppingAssistantPlugin\Entity\AgentMemoryFactInterface;
 use Psr\Log\LoggerInterface;
@@ -17,10 +18,12 @@ use Sylius\Component\Order\Context\CartContextInterface;
 use Sylius\Component\Order\Context\CartNotFoundException;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Http\Event\InteractiveLoginEvent;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
- * On sign-in, the guest's conversations and memory move to the customer, as Sylius does with the
- * cart. The widget keeps the same session and the admin shows it with the customer.
+ * On sign-in, the guest's conversations and memory move to the customer, as Sylius does with
+ * the cart. The widget keeps the same session and the admin shows it with the customer. A
+ * GuestConversationsClaimed event lets other packages move what they keep for the guest.
  *
  * If sign-in switches the cart (Sylius prefers the customer's latest over the session's),
  * conversations on an open cart follow the active one; placed orders are left alone.
@@ -43,6 +46,7 @@ final class GuestConversationClaimer
         private readonly string $conversationClass,
         private readonly string $memoryFactClass,
         private readonly string $orderClass,
+        private readonly EventDispatcherInterface $events,
     ) {
     }
 
@@ -92,6 +96,7 @@ final class GuestConversationClaimer
                     ->execute();
 
                 $this->mergeMemory($guest, $principal);
+                $this->events->dispatch(new GuestConversationsClaimed($guest, $principal, $customer));
             });
             $session->remove(ShopperContext::GUEST_TOKEN_KEY);
         } catch (\Throwable $failed) {

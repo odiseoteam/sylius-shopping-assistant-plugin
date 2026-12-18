@@ -1,5 +1,5 @@
-# RegisterDefaultAdaptersPass aliases CatalogReaderInterface to Doctrine, unless the store set the
-# alias itself.
+# RegisterDefaultAdaptersPass aliases CatalogReaderInterface to the Doctrine reader unless the alias
+# was set before.
 services:
     odiseo_shopping_assistant.catalog.text_folder:
         class: Odiseo\SyliusShoppingAssistantPlugin\Catalog\TextFolder

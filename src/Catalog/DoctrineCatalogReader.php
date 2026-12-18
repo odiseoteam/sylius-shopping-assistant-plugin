@@ -24,8 +24,9 @@ use Sylius\Component\Product\Model\ProductAttributeValueInterface;
  * attributes, option values or the names of its taxons) and PHP ranks: name weighs 3, brand 2,
  * the rest 1. Loose database matches are dropped here.
  *
- * Case- and accent-insensitive via `TextFolder`, with no typo tolerance. The candidate cap bounds
- * the PHP ranking and attribute filtering; for very broad queries the order is over that sample.
+ * Case- and accent-insensitive via `TextFolder`, with no typo tolerance (a search engine adapter
+ * behind CatalogReaderInterface can add it). The candidate cap bounds the PHP ranking and attribute filtering; for very
+ * broad queries the order is over that sample.
  */
 final class DoctrineCatalogReader implements CatalogReaderInterface
 {

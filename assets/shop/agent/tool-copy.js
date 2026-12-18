@@ -13,7 +13,8 @@ const PENDING_COMPONENT = {
   present_order_status: 'order_status',
 };
 
-// Tools with their own label; the rest fall back to the tool name.
+// Tools with their own label. Another package's tool gets one by passing `tool.<name>` among the
+// widget's texts; the rest fall back to the tool name.
 const KNOWN_TOOLS = new Set([
   'search_products',
   'get_product_details',
@@ -32,7 +33,9 @@ const KNOWN_TOOLS = new Set([
 ]);
 
 export function describeToolCall(tool, input = {}, t = (key) => key) {
-  const copy = KNOWN_TOOLS.has(tool) ? t(`tool.${tool}`) : null;
+  const key = `tool.${tool}`;
+  const translated = t(key);
+  const copy = KNOWN_TOOLS.has(tool) || translated !== key ? translated : null;
   const query = typeof input.query === 'string' ? input.query.trim() : '';
   if (copy && query && QUERY_TOOLS.has(tool)) {
     return `${copy.replace(/…$/, '')} · “${query}”`;

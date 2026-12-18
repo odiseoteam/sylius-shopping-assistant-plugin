@@ -43,9 +43,14 @@ final class Transcript
         'remove_from_cart' => [null, null],
     ];
 
-    /** @param RepositoryInterface<AgentMessageInterface> $messageRepository */
-    public function __construct(private readonly RepositoryInterface $messageRepository)
-    {
+    /**
+     * @param RepositoryInterface<AgentMessageInterface> $messageRepository
+     * @param list<string>                               $moreTools         tools of other packages it shows, besides VISIBLE_TOOLS
+     */
+    public function __construct(
+        private readonly RepositoryInterface $messageRepository,
+        private readonly array $moreTools = [],
+    ) {
     }
 
     /** @return list<Entry> */
@@ -56,7 +61,7 @@ final class Transcript
 
         $entries = [];
         foreach ($messages as $message) {
-            $tools = self::visibleTools($message->getPayload());
+            $tools = $this->visibleTools($message->getPayload());
             if (null === $message->getText() && [] === $tools) {
                 continue;
             }
@@ -76,7 +81,7 @@ final class Transcript
      *
      * @return list<Tool>
      */
-    private static function visibleTools(array $payload): array
+    private function visibleTools(array $payload): array
     {
         $content = $payload['content'] ?? null;
         if (!\is_array($content)) {
@@ -86,7 +91,7 @@ final class Transcript
         $tools = [];
         foreach ($content as $block) {
             $name = \is_array($block) && 'tool_use' === ($block['type'] ?? null) ? ($block['name'] ?? null) : null;
-            if (!\is_string($name) || !\in_array($name, self::VISIBLE_TOOLS, true)) {
+            if (!\is_string($name) || !\in_array($name, [...self::VISIBLE_TOOLS, ...$this->moreTools], true)) {
                 continue;
             }
             $input = Scalar::keyed($block['input'] ?? null);

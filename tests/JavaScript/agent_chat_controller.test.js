@@ -490,6 +490,32 @@ describe('agent chat widget', () => {
     expect(show).toHaveBeenCalled();
   });
 
+  describe('cards of other packages', () => {
+    it('hands a card it does not know to another controller on the element', async () => {
+      await mount('guest');
+      const [controller] = application.controllers;
+      document.querySelector('[data-controller="agent-chat"]').addEventListener('agent-chat:card', (event) => {
+        if (event.detail.component !== 'quote') return;
+        event.detail.node.append(event.detail.chat.element('p', `Quote ${event.detail.payload.number}`));
+        event.preventDefault();
+      });
+
+      const node = controller.card('quote', { number: 7 });
+
+      expect(node.textContent).toBe('Quote 7');
+      expect(node.querySelector('pre')).toBeNull();
+    });
+
+    it('shows the payload when no controller takes the card', async () => {
+      await mount('guest');
+      const [controller] = application.controllers;
+
+      const node = controller.card('quote', { number: 7 });
+
+      expect(node.querySelector('pre').textContent).toContain('"number": 7');
+    });
+  });
+
   describe('activity', () => {
     const listen = () => {
       const seen = [];

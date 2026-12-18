@@ -21,6 +21,7 @@ services:
             - '%odiseo_shopping_assistant.model.conversation.class%'
             - '%odiseo_shopping_assistant.model.memory_fact.class%'
             - '%sylius.model.order.class%'
+            - '@event_dispatcher'
         tags:
             - { name: monolog.logger, channel: shopping_assistant }
             - { name: kernel.event_listener, event: sylius.user.security.implicit_login, method: onImplicitLogin }

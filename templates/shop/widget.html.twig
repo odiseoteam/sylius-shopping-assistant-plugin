@@ -103,8 +103,14 @@
 ] %}
     {% set i18n = i18n|merge({ (key): (prefix ~ key)|trans }) %}
 {% endfor %}
+{# What other packages add; a key without a translation is left out. #}
+{% for key in texts.translation_keys %}
+    {% set text = (prefix ~ key)|trans %}
+    {% if text != prefix ~ key %}{% set i18n = i18n|merge({ (key): text }) %}{% endif %}
+{% endfor %}
 <div class="agent-widget{{ showcase ? ' agent-widget--showcase' : '' }}"
-     data-controller="agent-chat"
+     data-controller="{{ (['agent-chat']|merge(texts.controllers))|join(' ') }}"
+     data-agent-chat-extensions-value="{{ texts.extensions|json_encode(constant('JSON_FORCE_OBJECT')) }}"
      {% if showcase %}data-agent-chat-showcase-value="{{ showcase|json_encode }}"{% endif %}
      data-agent-chat-i18n-value="{{ i18n|json_encode }}"
      data-agent-chat-locale-value="{{ app.request.locale|replace({'_': '-'}) }}"

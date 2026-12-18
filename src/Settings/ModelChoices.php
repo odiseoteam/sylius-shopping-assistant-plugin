@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Odiseo\SyliusShoppingAssistantPlugin\Settings;
 
 /**
- * The models and efforts a channel can pick in the admin, each model with its platform. Each one
- * has a price in the core, so the agent can start with it.
+ * The models the assistant knows, each with its platform and label, and the efforts it offers. Each
+ * model has a price in the core, so the agent can start with it.
  */
 final class ModelChoices
 {

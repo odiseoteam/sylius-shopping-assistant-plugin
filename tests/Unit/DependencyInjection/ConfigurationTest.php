@@ -11,7 +11,7 @@ use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\Config\Definition\Processor;
 use Tests\Odiseo\SyliusShoppingAssistantPlugin\Double\Dig;
 
-/** The catalog search settings, the cards' chip notes and the selling style. */
+/** The cards' chip notes, the selling style, access and the contact links. */
 final class ConfigurationTest extends TestCase
 {
     public function testTheSellingStyleIsThePresetsParagraphOrTheStoresTextForIt(): void

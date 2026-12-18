@@ -38,6 +38,15 @@ final class AdminApiTest extends IntegrationTestCase
         $this->token = $tokenManager->create($admin);
     }
 
+    public function testItRequiresAnAdministrator(): void
+    {
+        foreach (['/api/v2/admin/shopping-assistant/conversations', '/api/v2/admin/shopping-assistant/conversations/1/messages'] as $uri) {
+            $this->client->request('GET', $uri, server: ['HTTP_ACCEPT' => 'application/json']);
+
+            self::assertResponseStatusCodeSame(401);
+        }
+    }
+
     public function testTheConversationLeavesTheSessionAndStateOut(): void
     {
         $conversation = $this->newConversation('session-secret');

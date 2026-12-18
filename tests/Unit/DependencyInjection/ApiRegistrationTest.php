@@ -18,6 +18,7 @@ final class ApiRegistrationTest extends TestCase
         $container = $this->load([]);
 
         self::assertSame([], $container->getExtensionConfig('api_platform'));
+        self::assertFalse($container->hasDefinition('odiseo_shopping_assistant.api.search_filter.admin.conversation'));
     }
 
     public function testWithTheApiTheResourcesAndFiltersAreRegistered(): void
@@ -27,6 +28,7 @@ final class ApiRegistrationTest extends TestCase
         /** @var list<array{mapping: array{paths: list<string>}}> $config */
         $config = $container->getExtensionConfig('api_platform');
         self::assertStringEndsWith('/config/api_platform', $config[0]['mapping']['paths'][0]);
+        self::assertTrue($container->hasDefinition('odiseo_shopping_assistant.api.search_filter.admin.conversation'));
     }
 
     /** @param array<string, class-string> $bundles */

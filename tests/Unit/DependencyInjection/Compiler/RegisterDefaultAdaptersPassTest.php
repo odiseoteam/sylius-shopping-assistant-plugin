@@ -25,7 +25,7 @@ final class RegisterDefaultAdaptersPassTest extends TestCase
 
     public function testEachPortGetsItsSyliusAdapter(): void
     {
-        $container = $this->container([]);
+        $container = $this->container();
 
         (new RegisterDefaultAdaptersPass())->process($container);
 
@@ -34,21 +34,20 @@ final class RegisterDefaultAdaptersPassTest extends TestCase
         self::assertSame('odiseo_shopping_assistant.order.tracking_url_resolver.shipment', (string) $container->getAlias(TrackingUrlResolverInterface::class));
     }
 
-    public function testAnAliasSetByTheStoreIsKept(): void
+    public function testAnAliasSetBeforeIsKept(): void
     {
-        $container = $this->container([]);
-        $container->setAlias(CatalogReaderInterface::class, 'odiseo_shopping_assistant.catalog.reader.doctrine');
+        $container = $this->container();
+        $container->setDefinition('store.catalog', new Definition(DoctrineCatalogReader::class));
+        $container->setAlias(CatalogReaderInterface::class, 'store.catalog');
 
         (new RegisterDefaultAdaptersPass())->process($container);
 
-        self::assertSame('odiseo_shopping_assistant.catalog.reader.doctrine', (string) $container->getAlias(CatalogReaderInterface::class));
+        self::assertSame('store.catalog', (string) $container->getAlias(CatalogReaderInterface::class));
     }
 
-    /** @param array<string, string> $bundles */
-    private function container(array $bundles): ContainerBuilder
+    private function container(): ContainerBuilder
     {
         $container = new ContainerBuilder();
-        $container->setParameter('kernel.bundles', $bundles);
         foreach (self::ADAPTERS as $id => $class) {
             $container->setDefinition($id, new Definition($class));
         }

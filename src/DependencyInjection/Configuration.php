@@ -51,6 +51,11 @@ final class Configuration implements ConfigurationInterface
     /** The resources whose model is one of the core's stores. */
     public const CORE_RESOURCES = ['conversation', 'message', 'memory_fact', 'spend_entry'];
 
+    /** @param iterable<ConfigurationExtenderInterface> $extenders packages that add their sections and resources */
+    public function __construct(private readonly iterable $extenders = [])
+    {
+    }
+
     public function getConfigTreeBuilder(): TreeBuilder
     {
         $treeBuilder = new TreeBuilder('odiseo_sylius_shopping_assistant');
@@ -181,6 +186,9 @@ final class Configuration implements ConfigurationInterface
         $access->scalarNode('query_parameter')->cannotBeEmpty()->defaultValue('agent');
 
         $this->addResourcesSection($root);
+        foreach ($this->extenders as $extender) {
+            $extender->addConfiguration($root);
+        }
 
         return $treeBuilder;
     }
@@ -189,11 +197,39 @@ final class Configuration implements ConfigurationInterface
     private function addResourcesSection(ArrayNodeDefinition $node): void
     {
         $resources = $node->children()->arrayNode('resources')->addDefaultsIfNotSet()->children();
-        foreach (self::RESOURCES as $name => [$model, $interface, $repository]) {
+        $translations = [];
+        foreach ($this->extenders as $extender) {
+            $translations += $extender->translations();
+        }
+        foreach (self::resources($this->extenders) as $name => [$model, $interface, $repository, $form]) {
             $resource = $resources->arrayNode($name)->addDefaultsIfNotSet()->children();
             $resource->variableNode('options')->end();
-            $this->addClasses($resource, $model, $interface, $repository, DefaultResourceType::class);
+            $this->addClasses($resource, $model, $interface, $repository, $form ?? DefaultResourceType::class);
+
+            if (isset($translations[$name])) {
+                [$translationModel, $translationInterface, $translationForm] = $translations[$name];
+                $translation = $resource->arrayNode('translation')->addDefaultsIfNotSet()->children();
+                $translation->variableNode('options')->end();
+                $this->addClasses($translation, $translationModel, $translationInterface, null, $translationForm);
+            }
         }
+    }
+
+    /**
+     * The plugin's resources and those of its extenders.
+     *
+     * @param iterable<ConfigurationExtenderInterface> $extenders
+     *
+     * @return array<string, array{class-string, class-string, ?class-string, ?class-string}>
+     */
+    public static function resources(iterable $extenders): array
+    {
+        $resources = self::RESOURCES;
+        foreach ($extenders as $extender) {
+            $resources += $extender->resources();
+        }
+
+        return $resources;
     }
 
     private function addClasses(NodeBuilder $parent, string $model, string $interface, ?string $repository, string $form): void

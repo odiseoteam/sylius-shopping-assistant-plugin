@@ -26,6 +26,8 @@ export default class extends Controller {
     contactLinks: Object,
     // Hosts, besides the shop's, whose links in a reply are kept.
     linkHosts: Array,
+    // Values other packages' controllers read, by key.
+    extensions: Object,
   };
 
   // Errors after which the chat cannot go on here: the composer gives way to the store's contact.
@@ -815,11 +817,20 @@ export default class extends Controller {
 
     if (render) {
       render();
-    } else {
+    } else if (!this.renderElsewhere(node, component, payload, partial)) {
       node.append(this.element('pre', JSON.stringify(payload, null, 2)));
     }
 
     return node;
+  }
+
+  // A card of another package: its controller, on this element, fills the node on `agent-chat:card`
+  // and cancels the event. The detail carries this controller for its helpers (element, t, submit).
+  renderElsewhere(node, component, payload, partial) {
+    // `element` is this controller's DOM helper, so the event goes out from the context's element.
+    const event = this.dispatch('card', { target: this.context.element, detail: { node, component, payload, partial, chat: this }, cancelable: true });
+
+    return event.defaultPrevented;
   }
 
   renderProducts(node, payload, partial = false) {

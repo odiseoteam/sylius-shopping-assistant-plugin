@@ -6,10 +6,13 @@ namespace Odiseo\SyliusShoppingAssistantPlugin\Menu;
 
 use Sylius\Bundle\UiBundle\Menu\Event\MenuBuilderEvent;
 
-/** The assistant's own menu section, after Sales. */
+/**
+ * The assistant's own menu section, after Sales. Another package adds its items to the same
+ * section (SECTION) with a listener that runs after this one.
+ */
 final class AdminMenuListener
 {
-    private const SECTION = 'shopping_assistant';
+    public const SECTION = 'shopping_assistant';
 
     private const AFTER = 'sales';
 
