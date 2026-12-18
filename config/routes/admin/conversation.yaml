@@ -3,6 +3,7 @@ odiseo_shopping_assistant_admin_conversation:
     resource: |
         alias: odiseo_shopping_assistant.conversation
         section: admin
+        path: shopping-assistant/conversations
         templates: "@SyliusAdmin\\shared\\crud"
         grid: odiseo_shopping_assistant_admin_conversation
         only: ['index', 'show', 'delete', 'bulkDelete']

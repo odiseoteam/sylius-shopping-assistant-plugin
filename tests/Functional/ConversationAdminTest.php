@@ -22,7 +22,7 @@ final class ConversationAdminTest extends AdminTestCase
     {
         $this->conversationWithCart();
 
-        $this->client->request('GET', '/admin/conversations/');
+        $this->client->request('GET', '/admin/shopping-assistant/conversations/');
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('table', 'Fashion Web Store');
@@ -34,11 +34,11 @@ final class ConversationAdminTest extends AdminTestCase
         $this->conversationWithCart();
         $channel = $this->entityManager()->getRepository(ChannelInterface::class)->findOneBy(['code' => 'FASHION_WEB']);
 
-        $this->client->request('GET', '/admin/conversations/', ['criteria' => ['stage' => 'carted', 'channel' => $channel?->getId()]]);
+        $this->client->request('GET', '/admin/shopping-assistant/conversations/', ['criteria' => ['stage' => 'carted', 'channel' => $channel?->getId()]]);
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('table', 'Add the Ethereal Drift t-shirt');
 
-        $this->client->request('GET', '/admin/conversations/', ['criteria' => ['stage' => 'ordered']]);
+        $this->client->request('GET', '/admin/shopping-assistant/conversations/', ['criteria' => ['stage' => 'ordered']]);
         self::assertResponseIsSuccessful();
         self::assertSelectorTextNotContains('body', 'Add the Ethereal Drift t-shirt');
     }
@@ -58,7 +58,7 @@ final class ConversationAdminTest extends AdminTestCase
             'ordered' => 'One already paid',
         ];
         foreach ($expected as $stage => $message) {
-            $this->client->request('GET', '/admin/conversations/', ['criteria' => ['stage' => $stage]]);
+            $this->client->request('GET', '/admin/shopping-assistant/conversations/', ['criteria' => ['stage' => $stage]]);
             self::assertResponseIsSuccessful();
             foreach ($expected as $other) {
                 $other === $message
@@ -76,7 +76,7 @@ final class ConversationAdminTest extends AdminTestCase
         $this->place($order);
         $this->addByChat($sessionId, 'Quantum_Pulse_T_Shirt');
 
-        $crawler = $this->client->request('GET', '/admin/conversations/' . $this->conversation($sessionId)->getId());
+        $crawler = $this->client->request('GET', '/admin/shopping-assistant/conversations/' . $this->conversation($sessionId)->getId());
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('body', 'Awaiting payment');
@@ -114,7 +114,7 @@ final class ConversationAdminTest extends AdminTestCase
     {
         $id = $this->conversation($this->conversationWithCart())->getId();
 
-        $this->client->request('GET', '/admin/conversations/' . $id);
+        $this->client->request('GET', '/admin/shopping-assistant/conversations/' . $id);
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('body', 'Add the Ethereal Drift t-shirt');
@@ -138,7 +138,7 @@ final class ConversationAdminTest extends AdminTestCase
         $this->chat($sessionId, 'Show me a t-shirt');
         $id = $this->conversation($sessionId)->getId();
 
-        $crawler = $this->client->request('GET', '/admin/conversations/' . $id);
+        $crawler = $this->client->request('GET', '/admin/shopping-assistant/conversations/' . $id);
 
         self::assertResponseIsSuccessful();
         $pick = $crawler->filter('[data-test-transcript-product="Ethereal_Drift_T_Shirt"]');
@@ -167,7 +167,7 @@ final class ConversationAdminTest extends AdminTestCase
         $this->chat($sessionId, 'Plan a summer outfit');
         $id = $this->conversation($sessionId)->getId();
 
-        $crawler = $this->client->request('GET', '/admin/conversations/' . $id);
+        $crawler = $this->client->request('GET', '/admin/shopping-assistant/conversations/' . $id);
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('body', 'Summer outfit');
@@ -200,7 +200,7 @@ final class ConversationAdminTest extends AdminTestCase
         $admin = $this->entityManager()->getRepository(AdminUserInterface::class)->findOneBy(['username' => 'sylius']);
         self::assertInstanceOf(AdminUserInterface::class, $admin);
         $this->client->loginUser($admin, 'admin');
-        $crawler = $this->client->request('GET', '/admin/conversations/' . $id);
+        $crawler = $this->client->request('GET', '/admin/shopping-assistant/conversations/' . $id);
 
         self::assertResponseIsSuccessful();
         $card = $crawler->filter(\sprintf('[data-test-transcript-order="%s"]', $number));
@@ -240,8 +240,8 @@ final class ConversationAdminTest extends AdminTestCase
         $orderId = $conversation->getOrder()?->getId();
         self::assertNotNull($orderId);
 
-        $crawler = $this->client->request('GET', '/admin/conversations/');
-        $form = $crawler->filter(\sprintf('form[action="/admin/conversations/%d"]', $id))->form();
+        $crawler = $this->client->request('GET', '/admin/shopping-assistant/conversations/');
+        $form = $crawler->filter(\sprintf('form[action="/admin/shopping-assistant/conversations/%d"]', $id))->form();
         $this->client->submit($form);
 
         self::assertResponseRedirects();
