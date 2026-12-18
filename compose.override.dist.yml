@@ -1,6 +1,8 @@
 services:
     php:
-        image: ghcr.io/sylius/sylius-php:8.3-fixuid-xdebug-alpine
+        # The Sylius image plus Chromium, for the @javascript scenarios.
+        build: docker/php
+        image: sylius-shopping-assistant-plugin-php
         user: ${DOCKER_USER:-1000:1000}
         depends_on:
             mysql:

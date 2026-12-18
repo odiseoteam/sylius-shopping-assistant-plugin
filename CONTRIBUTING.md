@@ -25,6 +25,11 @@ browser, set in `tests/TestApplication/.env.local` and clear the cache:
 # The platform of every role; SHOPPING_ASSISTANT_TURN_PLATFORM moves only the turn.
 TEST_APP_MODEL_PROVIDER=anthropic
 ANTHROPIC_API_KEY=...
+# Optional: another turn model; the default is claude-haiku-5-5.
+# SHOPPING_ASSISTANT_TURN_MODEL=claude-sonnet-5-5
+# Optional: the turn on OpenAI; memory and judge stay on TEST_APP_MODEL_PROVIDER.
+# SHOPPING_ASSISTANT_TURN_PLATFORM=openai
+# SHOPPING_ASSISTANT_TURN_MODEL=gpt-5.4-mini
 # OPENAI_API_KEY=...
 ```
 
@@ -34,7 +39,7 @@ ANTHROPIC_API_KEY=...
 make static          # ECS, PHPStan, Deptrac and the Composer dependency analyser
 make phpunit         # Unit, integration and functional suites
 make vitest          # The widget's JavaScript
-make behat           # Admin and shop scenarios; @javascript ones need Chrome
+make behat           # Admin and shop scenarios; the @javascript ones in headless Chromium
 make ci              # All of the above
 ```
 
@@ -45,7 +50,7 @@ vendor/bin/phpunit --testsuite unit      # unit, integration, functional; none r
 vendor/bin/phpstan analyse -c phpstan.neon
 vendor/bin/ecs check src tests           # --fix to autofix
 vendor/bin/deptrac analyse --config-file=deptrac.yaml
-vendor/bin/behat --strict --tags="~@javascript"
+etc/behat.sh                             # needs chromium and chromedriver for the @javascript ones
 ```
 
 ## What CI enforces

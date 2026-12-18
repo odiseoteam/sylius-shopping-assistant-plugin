@@ -9,5 +9,6 @@
         </service>
 
         <service id="odiseo_shopping_assistant.behat.page.admin.conversation.show" class="Tests\Odiseo\SyliusShoppingAssistantPlugin\Behat\Page\Admin\Conversation\ShowPage" parent="sylius.behat.symfony_page" />
+
     </services>
 </container>
