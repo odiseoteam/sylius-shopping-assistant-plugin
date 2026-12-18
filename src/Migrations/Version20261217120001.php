@@ -9,16 +9,11 @@ use Doctrine\DBAL\Types\Type;
 use Sylius\Bundle\CoreBundle\Doctrine\Migrations\AbstractPostgreSQLMigration;
 
 /**
- * Schema baseline: conversations, messages, memory facts, spend entries, content versions and each
- * channel's configuration with its translations.
- *
- * PostgreSQL. Version20261021120000 is the same migration for MySQL and MariaDB; each does nothing
- * on the platform the other handles. It returns early instead of skipping: a skip rolls back its
- * nested transaction, which leaves `migrate --all-or-nothing` unable to commit.
+ * Schema baseline for PostgreSQL; Version20261217120000 is the same migration for MySQL and MariaDB.
  *
  * The DC2Type column comments are written only on DBAL 3; DBAL 4 no longer reads them.
  */
-final class Version20261021120001 extends AbstractPostgreSQLMigration
+final class Version20261217120001 extends AbstractPostgreSQLMigration
 {
     public function getDescription(): string
     {
@@ -65,6 +60,12 @@ final class Version20261021120001 extends AbstractPostgreSQLMigration
         $this->addSql('ALTER TABLE odiseo_shopping_agent_conversation ADD CONSTRAINT FK_507E31CE9395C3F3 FOREIGN KEY (customer_id) REFERENCES sylius_customer (id) ON DELETE SET NULL NOT DEFERRABLE INITIALLY IMMEDIATE');
         $this->addSql('ALTER TABLE odiseo_shopping_agent_conversation ADD CONSTRAINT FK_507E31CE8D9F6D38 FOREIGN KEY (order_id) REFERENCES sylius_order (id) ON DELETE SET NULL NOT DEFERRABLE INITIALLY IMMEDIATE');
         $this->addSql('ALTER TABLE odiseo_shopping_agent_message ADD CONSTRAINT FK_A96625579AC0396 FOREIGN KEY (conversation_id) REFERENCES odiseo_shopping_agent_conversation (id) ON DELETE CASCADE NOT DEFERRABLE INITIALLY IMMEDIATE');
+        $this->addSql('CREATE SEQUENCE odiseo_shopping_agent_order_item_id_seq INCREMENT BY 1 MINVALUE 1 START 1');
+        $this->addSql('CREATE TABLE odiseo_shopping_agent_order_item (id INT NOT NULL, conversation_id INT NOT NULL, order_item_id INT NOT NULL, units INT NOT NULL, created_at TIMESTAMP(0) WITHOUT TIME ZONE NOT NULL, updated_at TIMESTAMP(0) WITHOUT TIME ZONE NOT NULL, PRIMARY KEY(id))');
+        $this->addSql('CREATE INDEX IDX_4200E5069AC0396 ON odiseo_shopping_agent_order_item (conversation_id)');
+        $this->addSql('CREATE UNIQUE INDEX uniq_odiseo_shopping_agent_order_item_item ON odiseo_shopping_agent_order_item (order_item_id)');
+        $this->addSql('ALTER TABLE odiseo_shopping_agent_order_item ADD CONSTRAINT FK_4200E5069AC0396 FOREIGN KEY (conversation_id) REFERENCES odiseo_shopping_agent_conversation (id) ON DELETE CASCADE NOT DEFERRABLE INITIALLY IMMEDIATE');
+        $this->addSql('ALTER TABLE odiseo_shopping_agent_order_item ADD CONSTRAINT FK_4200E506E415FB15 FOREIGN KEY (order_item_id) REFERENCES sylius_order_item (id) ON DELETE CASCADE NOT DEFERRABLE INITIALLY IMMEDIATE');
 
         // @phpstan-ignore function.alreadyNarrowedType (only on DBAL 3)
         if (method_exists(Type::class, 'requiresSQLCommentHint')) {
@@ -75,6 +76,8 @@ final class Version20261021120001 extends AbstractPostgreSQLMigration
             $this->addSql('COMMENT ON COLUMN odiseo_shopping_agent_conversation.expires_at IS \'(DC2Type:datetime_immutable)\'');
             $this->addSql('COMMENT ON COLUMN odiseo_shopping_agent_message.created_at IS \'(DC2Type:datetime_immutable)\'');
             $this->addSql('COMMENT ON COLUMN odiseo_shopping_agent_memory_fact.updated_at IS \'(DC2Type:datetime_immutable)\'');
+            $this->addSql('COMMENT ON COLUMN odiseo_shopping_agent_order_item.created_at IS \'(DC2Type:datetime_immutable)\'');
+            $this->addSql('COMMENT ON COLUMN odiseo_shopping_agent_order_item.updated_at IS \'(DC2Type:datetime_immutable)\'');
         }
     }
 
@@ -84,14 +87,18 @@ final class Version20261021120001 extends AbstractPostgreSQLMigration
             return;
         }
 
+        $this->addSql('ALTER TABLE odiseo_shopping_agent_order_item DROP CONSTRAINT FK_4200E5069AC0396');
+        $this->addSql('ALTER TABLE odiseo_shopping_agent_order_item DROP CONSTRAINT FK_4200E506E415FB15');
         $this->addSql('ALTER TABLE odiseo_shopping_agent_conversation DROP CONSTRAINT FK_507E31CE72F5A1AA');
         $this->addSql('ALTER TABLE odiseo_shopping_agent_conversation DROP CONSTRAINT FK_507E31CE9395C3F3');
         $this->addSql('ALTER TABLE odiseo_shopping_agent_conversation DROP CONSTRAINT FK_507E31CE8D9F6D38');
         $this->addSql('ALTER TABLE odiseo_shopping_agent_message DROP CONSTRAINT FK_A96625579AC0396');
+        $this->addSql('DROP TABLE odiseo_shopping_agent_order_item');
         $this->addSql('DROP TABLE odiseo_shopping_agent_memory_fact');
         $this->addSql('DROP TABLE odiseo_shopping_agent_message');
         $this->addSql('DROP TABLE odiseo_shopping_agent_conversation');
         $this->addSql('DROP TABLE odiseo_shopping_agent_spend_entry');
+        $this->addSql('DROP SEQUENCE odiseo_shopping_agent_order_item_id_seq CASCADE');
         $this->addSql('DROP SEQUENCE odiseo_shopping_agent_memory_fact_id_seq CASCADE');
         $this->addSql('DROP SEQUENCE odiseo_shopping_agent_message_id_seq CASCADE');
         $this->addSql('DROP SEQUENCE odiseo_shopping_agent_conversation_id_seq CASCADE');
