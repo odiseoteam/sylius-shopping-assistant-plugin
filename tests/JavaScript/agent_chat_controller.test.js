@@ -1,5 +1,6 @@
-import { Application } from '@hotwired/stimulus';
+import { Application, Controller } from '@hotwired/stimulus';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
+import { saveTranscript } from '../../assets/shop/agent/transcript-store.js';
 import AgentChatController from '../../assets/shop/controllers/agent_chat_controller.js';
 
 const STORAGE_KEY = 'shopping_assistant.session';
@@ -545,6 +546,47 @@ describe('agent chat widget', () => {
       const node = controller.card('quote', { number: 7 });
 
       expect(node.querySelector('pre').textContent).toContain('"number": 7');
+    });
+
+    describe('in a restored conversation', () => {
+      class QuoteController extends Controller {
+        connect() {
+          this.element.addEventListener('agent-chat:card', (event) => {
+            event.detail.node.append(`Quote ${event.detail.payload.number}`);
+            event.preventDefault();
+          });
+        }
+      }
+
+      const mountWithQuote = async () => {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ id: 'session-1', principal: 'guest' }));
+        saveTranscript('session-1', [{ kind: 'assistant', segments: [{ type: 'ui', component: 'quote', payload: { number: 7 } }] }]);
+        document.body.innerHTML = widget('guest').replace('data-controller="agent-chat"', 'data-controller="agent-chat quote"');
+        application = Application.start();
+        application.register('agent-chat', AgentChatController);
+        application.register('quote', QuoteController);
+        await vi.waitFor(() => expect(document.querySelector('.agent-card--quote')).not.toBeNull());
+      };
+
+      it('waits for the controller that draws the card, connected after the chat', async () => {
+        await mountWithQuote();
+
+        expect(document.querySelector('.agent-card--quote').textContent).toBe('Quote 7');
+      });
+
+      it('restores once when the widget reconnects before the restore', async () => {
+        await mountWithQuote();
+        const chat = application.getControllerForElementAndIdentifier(document.querySelector('[data-controller]'), 'agent-chat');
+        document.querySelector('.agent-turn').remove();
+
+        chat.disconnect();
+        chat.connect();
+        chat.disconnect();
+        chat.connect();
+        await Promise.resolve();
+
+        expect(document.querySelectorAll('.agent-card--quote')).toHaveLength(1);
+      });
     });
   });
 

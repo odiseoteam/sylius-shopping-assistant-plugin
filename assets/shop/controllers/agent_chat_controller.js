@@ -92,10 +92,17 @@ export default class extends Controller {
       this.mountShowcase();
       return;
     }
-    this.restore();
+    // Stimulus connects the element's controllers one by one: the restore waits for all of them, as
+    // another package's controller may draw one of the cards.
+    const restoring = {};
+    this.restoring = restoring;
+    queueMicrotask(() => {
+      if (this.restoring === restoring) this.restore();
+    });
   }
 
   disconnect() {
+    this.restoring = null;
     document.removeEventListener('agent:cart-updated', this.onCartUpdated);
     this.constructor.SHOP_CART_EVENTS.forEach((name) => document.removeEventListener(name, this.onShopCartChanged));
     this.stopLauncherFold();
