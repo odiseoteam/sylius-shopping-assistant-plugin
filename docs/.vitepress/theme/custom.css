@@ -1,0 +1,50 @@
+/* The logo's green as the brand color, violet for Pro. */
+:root {
+  --vp-c-brand-1: #13775f;
+  --vp-c-brand-2: #17836a;
+  --vp-c-brand-3: #17836a;
+  --vp-c-brand-soft: rgba(26, 159, 131, 0.14);
+  --odiseo-pro: #6d4bd1;
+  --odiseo-pro-soft: rgba(109, 75, 209, 0.12);
+}
+
+.dark {
+  --vp-c-brand-1: #4fd0b3;
+  --vp-c-brand-2: #2fb798;
+  --vp-c-brand-3: #17836a;
+  --vp-c-brand-soft: rgba(26, 159, 131, 0.2);
+  --odiseo-pro: #b39df5;
+  --odiseo-pro-soft: rgba(179, 157, 245, 0.16);
+}
+
+.pro-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  letter-spacing: 0.02em;
+  vertical-align: 1px;
+  color: var(--odiseo-pro);
+  background: var(--odiseo-pro-soft);
+  border: 1px solid color-mix(in srgb, var(--odiseo-pro) 35%, transparent);
+}
+
+.vp-doc img.screenshot {
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+}
+
+.vp-doc img.screenshot[src*='-card'] {
+  max-width: 360px;
+}
+
+.vp-doc table td .pro-badge {
+  margin-left: 0;
+}
+
+.VPHero .image-src {
+  max-width: 220px;
+}

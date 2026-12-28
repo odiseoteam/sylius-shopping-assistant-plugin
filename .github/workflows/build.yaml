@@ -6,9 +6,11 @@ on:
             - 'dependabot/**'
         paths-ignore:
             - "*.md"
+            - "docs/**"
     pull_request:
         paths-ignore:
             - "*.md"
+            - "docs/**"
     release:
         types: [created]
     schedule:

@@ -1,15 +1,29 @@
 {
     "name": "odiseoteam/sylius-shopping-assistant-plugin",
-    "description": "Shopping assistant for Sylius: a conversational agent over the catalog, cart, orders and the store's content, built on odiseoteam/ai-conversational-agent-bundle.",
+    "description": "AI shopping assistant for Sylius 2: a chatbot that searches the catalog, fills the cart, quotes shipping, answers the store's policies and tracks orders, with Claude or OpenAI.",
     "type": "sylius-plugin",
     "keywords": [
         "sylius",
         "sylius-plugin",
         "ai",
         "agent",
-        "shopping-assistant"
+        "shopping-assistant",
+        "ai-assistant",
+        "chatbot",
+        "customer-support",
+        "conversational-commerce",
+        "ecommerce",
+        "symfony-ai",
+        "claude",
+        "openai"
     ],
+    "homepage": "https://docs.shopping-assistant.odiseo.io",
     "license": "MIT",
+    "support": {
+        "docs": "https://docs.shopping-assistant.odiseo.io",
+        "issues": "https://github.com/odiseoteam/sylius-shopping-assistant-plugin/issues",
+        "source": "https://github.com/odiseoteam/sylius-shopping-assistant-plugin"
+    },
     "require": {
         "php": "^8.2",
         "odiseoteam/ai-conversational-agent-bundle": "^0.5.2",

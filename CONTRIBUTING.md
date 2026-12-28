@@ -58,6 +58,21 @@ vendor/bin/deptrac analyse --config-file=deptrac.yaml
 etc/behat.sh                             # needs chromium and chromedriver for the @javascript ones
 ```
 
+## The documentation
+
+`docs/` is a VitePress site, for this plugin and for Pro:
+
+```bash
+cd docs
+npm install
+npm run docs:dev     # preview
+npm run docs:build   # fails on a dead link
+```
+
+- What's Pro goes with its topic, with the `Pro` badge in the title and in the sidebar.
+- `docs/parts/` holds the steps the two installation guides share.
+- Give each page a `description`: it's what `llms.txt` shows an AI agent to choose it.
+
 ## What CI enforces
 
 Every pull request runs Sylius 2.2 / 2.3 × PHP 8.2-8.4 on MySQL 8.4, plus a PostgreSQL 16
