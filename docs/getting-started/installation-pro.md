@@ -194,6 +194,12 @@ A "Critical dependency" warning from `typo-js` is harmless: it comes with EasyMD
 The admin menu has a **Shopping Assistant** section, with **Statistics**, **Conversations**,
 **Handoffs**, **Configuration**, **Rules** and **Knowledge**.
 
+## 10. Prepare it for your store
+
+<!--@include: ../parts/prepare.md-->
+
+With Pro, the policies and the guides can also be written [in the admin](/teaching/admin.md), without files.
+
 ## Next
 
 1. [Your first conversation](./first-conversation.md), and what to do before going live.

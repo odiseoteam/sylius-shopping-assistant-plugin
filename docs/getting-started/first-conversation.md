@@ -63,11 +63,9 @@ Use it to check your theme on every card. Without a fixture the page answers 404
 
 ## Before going live
 
-- [ ] Write the store's [knowledge](/teaching/knowledge.md): returns, shipping, payment, and a guide
-      for the categories where customers need help to choose.
-- [ ] Fill the [grounding lexicon](/configuration/reference.md#grounding) in your customers' language.
-- [ ] Set the [spend caps](/operations/spend.md) and the contact links shown when one is reached.
-- [ ] Write [how to reach you](/teaching/knowledge.md#how-to-reach-you), for what only a person can solve.
-- [ ] Tell customers which provider handles their conversation ([Privacy](/operations/privacy.md)).
-- [ ] Schedule `agent:prune` daily ([Console commands](/operations/console.md)).
-- [ ] Open it to a few people first, with a [restricted launch](/operations/restricted-launch.md).
+- Finish [preparing it for your store](./installation.md#_9-prepare-it-for-your-store): policies, buying
+  guides, how to reach you, search notes and grounding words.
+- Set the [spend caps](/operations/spend.md) and the contact links shown when one is reached.
+- Tell customers which provider handles their conversation ([Privacy](/operations/privacy.md)).
+- Schedule `agent:prune` daily ([Console commands](/operations/console.md)).
+- Open it to a few people first, with a [restricted launch](/operations/restricted-launch.md).

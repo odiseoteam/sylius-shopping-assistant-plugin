@@ -118,4 +118,8 @@ grep -rl agent-chat public/build --include='*.css'       # its styles, from entr
 
 The admin menu has a **Shopping Assistant** section, with **Statistics** and **Conversations**.
 
+## 9. Prepare it for your store
+
+<!--@include: ../parts/prepare.md-->
+
 Next: [Your first conversation](./first-conversation.md), and what to do before going live.
