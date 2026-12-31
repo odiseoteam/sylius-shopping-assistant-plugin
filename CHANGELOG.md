@@ -4,8 +4,9 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-<!-- version unreleased -->
 ## [Unreleased]
+
+## [0.8.0] - 2026-12-30
 
 ### Added
 
@@ -14,9 +15,16 @@ All notable changes to this project are documented here. The format is based on
   `OdiseoSyliusShoppingAssistantExtension::addExtender()`), `WidgetContributorInterface` (its
   Stimulus controllers, translation keys and values in the widget), the widget's `agent-chat:card`
   event for a card it does not know, `GuestConversationsClaimed`, and `AdminMenuListener::SECTION`.
+- `Settings\ContactLinks`: the contact links a channel shows (the configured `contact.links` or,
+  without them, its contact email and phone), as a service.
+- `Product::$imagePath`: the image's path, beside its URL.
+- The documentation site: <https://docs.shopping-assistant.odiseo.io>.
 
 ### Changed
 
+- Requires `odiseoteam/ai-conversational-agent-bundle` 0.5.4: with an older one, a long prompt is
+  counted at the short-prompt price and the spend caps let through more than their amount.
+- Product URLs are absolute (`ProductMapper`).
 - One migration per platform: `Version20261217120000` (MySQL) and `Version20261217120001`
   (PostgreSQL) create the whole schema and replace the earlier ones. A database that ran the
   earlier ones has the same schema: mark the two new versions as executed and remove the old ones
@@ -36,6 +44,11 @@ All notable changes to this project are documented here. The format is based on
 
 ### Fixed
 
+- After a cart change the assistant reads the cart's items, shipping, discount and total, instead
+  of the total alone. With the total alone it took the shipping for a difference it couldn't
+  explain to the customer.
+- A restored conversation waits for every Stimulus controller of the widget, so a card another
+  package draws is not lost on a page change.
 - An eval case whose customer `has_order` in a shipping state errored on a store with no order in
   it, as on Sylius' fixtures: the latest order of a shop user takes that state for the case, and
   the case's transaction undoes it.
