@@ -15,6 +15,16 @@ description: "What to check when the widget does not show, the model does not an
 | A theme that removes `sylius_shop.base.offcanvas` | The widget mounts on that hook |
 | **Assistant on** in the channel's configuration, with [Pro](/teaching/admin.md#general) | Off, the channel shows no widget |
 
+## The widget shows keys instead of texts
+
+Texts like `odiseo_shopping_assistant.shop.widget.launcher` mean Symfony kept the translations it cached
+before the plugin was installed. Delete the cache and build it again:
+
+```bash
+rm -rf var/cache/*
+bin/console cache:clear
+```
+
 ## The assistant shows the contact card at once
 
 It isn't set up: the turn model has no platform or no API key. Check the platform bridge is installed

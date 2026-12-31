@@ -96,6 +96,7 @@ Pro's own settings go in the first file, under the same `odiseo_sylius_shopping_
 **Check**: the application boots again, and lists the routes of both plugins:
 
 ```bash
+rm -rf var/cache/*   # cache:clear alone can keep translations from before the plugin
 bin/console cache:clear
 bin/console debug:router | grep -E '/agent|shopping-assistant'
 ```

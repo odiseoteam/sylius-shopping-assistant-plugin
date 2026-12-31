@@ -55,6 +55,7 @@ They're checked with the configuration, in the next step.
 **Check**: the application boots again, and lists the shop routes, under `/agent`, and the admin ones:
 
 ```bash
+rm -rf var/cache/*   # cache:clear alone can keep translations from before the plugin
 bin/console cache:clear
 bin/console debug:router | grep -E '/agent|shopping-assistant'
 ```
