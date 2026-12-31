@@ -18,6 +18,13 @@ An AI shopping assistant for Sylius 2. From a chat in the shop, customers ask in
 finds products, compares them, fills the cart, quotes shipping, answers the store's policies and tracks
 orders, with Claude or OpenAI and your own API key.
 
+<p align="center">
+    <a href="https://demo.shopping-assistant.odiseo.io">
+        <img src="docs/public/images/demo.gif" alt="A customer looks for a T-shirt, the assistant asks what they need, recommends two and adds one to the cart" width="820" />
+    </a>
+</p>
+<p align="center"><b><a href="https://demo.shopping-assistant.odiseo.io">Try the live demo →</a></b></p>
+
 ### What makes this plugin different?
 
 - ✅ **Grounded in the catalog** - It only acts on products a tool returned in the same conversation; it never makes one up
@@ -29,70 +36,33 @@ orders, with Claude or OpenAI and your own API key.
 - ✅ **Spend under control** - Caps per conversation, visitor, day and month, and rate limits
 - ✅ **Conversations and sales in the admin** - Every transcript, and statistics on carts, orders, assisted revenue and AI spend
 
-<details open>
-<summary>
- Screenshots
-</summary> <br />
-
-<p align="center">
-    <a href="https://docs.shopping-assistant.odiseo.io/features/assistant">
-        <img src="docs/public/images/chat.png" alt="The assistant recommending t-shirts in the shop" width="820" />
-    </a>
-</p>
+### Screenshots
 
 <table>
     <tr>
-        <td width="50%" align="center">
-            <a href="https://docs.shopping-assistant.odiseo.io/features/assistant#cards"><img src="docs/public/images/comparison.png" alt="A comparison of two products" /></a>
-            <br /><sub><b>Comparison:</b> Two products side by side, with a recommendation</sub>
+        <td width="25%" align="center" valign="top">
+            <a href="docs/public/images/comparison.png"><img src="docs/public/images/comparison.png" alt="A comparison of two products" width="200" /></a>
+            <br /><sub><b>Comparison</b></sub>
         </td>
-        <td width="50%" align="center">
-            <a href="https://docs.shopping-assistant.odiseo.io/features/assistant#cart"><img src="docs/public/images/checkout.png" alt="The cart before the checkout" /></a>
-            <br /><sub><b>Cart:</b> The Sylius cart, ready to check out</sub>
+        <td width="25%" align="center" valign="top">
+            <a href="docs/public/images/checkout.png"><img src="docs/public/images/checkout.png" alt="The cart before the checkout" width="200" /></a>
+            <br /><sub><b>Cart</b></sub>
         </td>
-    </tr>
-    <tr>
-        <td width="50%" align="center">
-            <a href="https://docs.shopping-assistant.odiseo.io/features/conversations"><img src="docs/public/images/conversation.png" alt="A conversation in the admin" /></a>
-            <br /><sub><b>Conversations:</b> The transcript, and the order it led to</sub>
+        <td width="25%" align="center" valign="top">
+            <a href="docs/public/images/conversation.png"><img src="docs/public/images/conversation.png" alt="A conversation in the admin" width="200" /></a>
+            <br /><sub><b>Conversations</b></sub>
         </td>
-        <td width="50%" align="center">
-            <a href="https://docs.shopping-assistant.odiseo.io/features/conversations"><img src="docs/public/images/statistics.png" alt="The assistant's statistics in the admin" /></a>
-            <br /><sub><b>Statistics:</b> Carts, orders, assisted revenue and AI spend</sub>
+        <td width="25%" align="center" valign="top">
+            <a href="docs/public/images/statistics.png"><img src="docs/public/images/statistics.png" alt="The assistant's statistics in the admin" width="200" /></a>
+            <br /><sub><b>Statistics</b></sub>
         </td>
     </tr>
 </table>
 
-</details>
-
 ## Getting Started
 
-### Install it in 5 steps ⚡
-
-1. ✅ Require the plugin
-2. ✅ Register the bundles, and import the routes and the configuration
-3. ✅ Connect Claude or OpenAI
-4. ✅ Run the migrations
-5. ✅ Add the widget to the build
-
-**[👉 Follow the installation guide](https://docs.shopping-assistant.odiseo.io/getting-started/installation)**
-
-### Quick Example
-
-```bash
-composer require --no-scripts \
-    odiseoteam/sylius-shopping-assistant-plugin \
-    symfony/ai-bundle symfony/ai-anthropic-platform
-```
-
-Once the remaining steps are done, talk to it from the terminal, with a real cart, or open the shop:
-
-```bash
-bin/console agent:chat
-```
-
-> [!IMPORTANT]
-> `--no-scripts` is on purpose: the application doesn't boot until the bundles and the configuration are in place.
+**[👉 Follow the installation guide](https://docs.shopping-assistant.odiseo.io/getting-started/installation)**: step by step,
+with a check after each one.
 
 ### Install it with an AI agent 🤖
 
@@ -163,7 +133,7 @@ The plugin is in `0.x`: a minor version may change the configuration or an inter
 
 This plugin is maintained by [Odiseo](https://odiseo.io/en?utm_source=github&utm_medium=readme&utm_campaign=sylius-shopping-assistant-plugin). Need help with it, or with any Sylius project?
 
-- 🎬 **[Live demo](https://odiseo.io/en/contact-us?utm_source=github&utm_medium=readme&utm_campaign=sylius-shopping-assistant-plugin)** - A live walkthrough of the free plugin and Shopping Assistant Pro
+- 🎬 **[Live demo](https://demo.shopping-assistant.odiseo.io)** - A store with this plugin and Shopping Assistant Pro, admin included
 - 🛠️ **[Sylius development](https://odiseo.io/en/contact-us?utm_source=github&utm_medium=readme&utm_campaign=sylius-shopping-assistant-plugin)** - Help with this plugin or any Sylius project
 - 🏪 **[Multi-vendor marketplace](https://odiseo.io/en/products/sylius-marketplace-plugin?utm_source=github&utm_medium=readme&utm_campaign=sylius-shopping-assistant-plugin)** - Turn your Sylius store into a marketplace
 - 🔌 **[More Sylius plugins](https://odiseo.io/en/products/sylius-plugins?utm_source=github&utm_medium=readme&utm_campaign=sylius-shopping-assistant-plugin)** - Browse all our Sylius plugins
