@@ -30,7 +30,7 @@ All notable changes to this project are documented here. The format is based on
   earlier ones has the same schema: mark the two new versions as executed and remove the old ones
   from the migrations table.
 - `RegisterDefaultAdaptersPass` binds a port only when no alias is set before it.
-- The launcher is a white pill, wide like a field to type in, with a speech bubble in a round
+- The launcher is a dark pill, wide like a field to type in, with a speech bubble in a round
   badge and "Ask the assistant", or "Ask {name}" with the name the channel sets; a store renames it
   through the `widget.launcher` translation. On a desktop it no longer folds; on a phone it folds
   to its badge while the reader scrolls down and opens again going back up or once they stop. The
